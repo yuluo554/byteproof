@@ -36,6 +36,53 @@
 条目是**已结构对齐后**的差异（旧仓 `internal/diff` 的产物形状），不是原始 YAML。
 格式解析、结构无关比较、默认值 profile 双侧施加属于工具面，器官不读文件、不联网、不读时钟。
 
+### 1.1 真实工件适配（R2.1c · 单包配置对）
+
+器官本身不读文件；`pack accept` / `receipt verify` 通过适配器
+`config-drift.json-pair/1`（`src/byteproof/pack/config_pair.py`）把**同一个工件里**的两份
+配置快照喂给它：
+
+| 项 | 约定 |
+|---|---|
+| 成员 | `config/old.json`（旧值）与 `config/new.json`（新值），路径写死，不从 manifest/profile 猜 |
+| 容器 | wheel / zip（`zipfile` 只读装载；tar/tar.gz 属 R2.1d+） |
+| 字节 | 适配器按条目名重读字节，必须与本次 `pack inspect`/重读条目的 `sha256` + `size_bytes` 相等，否则契约违约（rc3） |
+| 解析 | 标准库 `json`：UTF-8（无 BOM）、顶层必须是对象；重复键、`NaN`/`Infinity` 一律拒绝（rc2） |
+| diff | **叶子级**路径 diff，JSON Pointer（RFC 6901，`~`→`~0`、`/`→`~1`），数组用索引；产出 `changed` / `added` / `removed` |
+| 值族 | 适配层只标注族，归一/分类/gate 仍由本器官判定（§2） |
+| 器官输入 | `{"entries": [...], "params": {}}`——`params` 恒为 `{}`，R2.1c 不引入 profile 新字段 |
+
+**值族标注规则（适配层，确定性）**：
+
+1. JSON `null` → `null`（`state=null`）；空串 `""` → `null`（`state=empty`）；
+2. JSON 布尔 → `bool`（`true`/`false`）；JSON 数字 → `decimal`（浮点只保留解析后的双精度文本）；
+3. 字符串按顺序试：
+   - 纯数字字面量（`1` / `1.0` / `1e3`）→ `decimal`（先判十进制，才能让 `"1000"` 与 JSON `1000` 同族可比）；
+   - 路径提示量族（`/resources/`、`/capacity`、`/allocatable`、段名 `memory/cpu/storage/…`）→ `quantity`；
+   - 路径提示时长族（段名含 `duration/timeout/interval/delay/period/ttl/grace/deadline/…`）→ `duration`；
+   - 否则两族都能解析且值不同 → `unknown` + `ambiguous_unit_family`（不可判定，绝不静默判等）；
+   - 只 quantity 能解析 → `quantity`（`1Gi`、`512Mi`、`100m` 走这条）；只 duration 能解析 → `duration`（`30s`）；
+   - 都不行 → `string`。
+
+**失败语义（实测见 `tests/test_r2_config_pack.py`）**：
+
+| 情形 | 结论 |
+|---|---|
+| 缺 `config/old.json` 或 `config/new.json` | auditor `missing_reader` → 回执 `incomplete` rc1（**不得** `accepted`） |
+| JSON 非法 / 顶层非对象 / 重复键 / 非 UTF-8 | 输入不合法 rc2，不产出回执 |
+| 适配器读到的字节 ≠ 本次重读条目 | 契约违约 rc3 |
+| 成员在 profile 的 `required_entries` 里且 hash 不符 | `rejected`，`required_entry_hash_mismatch` |
+
+**这是单包内的“配置变更包”验收，不是两份独立交付物的对照**：没有第二个工件、没有第二份
+manifest，也不构成“双边/双交付复验完成”。回执里的 config finding 形状为
+`location.path = "config/new.json#/<JSON Pointer>"`（`removed` 指 `config/old.json`）、
+`location.entry_id = <fmt>:<artifact sha>!/config/new.json`、`location.field = 末段名`，
+证据里同时给出两侧规范化值与所属影响类。
+
+**本适配层不做**（仍属工具面，见 §6）：YAML/TOML/INI/.env/HCL 解析、结构无关 diff（键序/
+默认值等价）、跨值族判等（`"1Gi"` vs `1073741824` 不判等）、子树级对齐（子树被标量替换会
+表现为若干 `removed` + 一个 `added`）、空对象/空数组按 `{}`/`[]` 字样参比。
+
 ## 2. 判定顺序与等级
 
 **值族归一**（`value`）：

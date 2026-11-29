@@ -190,9 +190,28 @@ byteproof receipt verify --artifact dist/byteproof-0.1.0-py3-none-any.whl \
 它两次只读装载同一份字节（一次按 manifest 声明的 limits 重建 manifest 身份，一次按
 profile `budget` 重跑），再用 `pack accept` 的同一纯函数重算回执；被核回执的数字与结论
 都不进入重算。对照范围是 `identity + coverage + findings + result`，所以 `party` /
-`comparison` 的差异不会把 match 判成 mismatch。边界：只接通 `artifact-drift`、只支持
-wheel/zip、同机实测（不是 R2.2 的第二干净环境），也不回答 correctness。契约与实测见
-[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md) 与
+`comparison` 的差异不会把 match 判成 mismatch。
+
+第二器官真实适配（R2.1c：`config-drift` 单包配置对）：
+
+```bash
+# 工件（zip/wheel）里带 config/old.json 与 config/new.json 两份快照；
+# profile 的 required_auditors 写 organ=config-drift + input_adapter=config-drift.json-pair/1
+byteproof pack accept --artifact cfg-1.0.zip \
+  --manifest out/BP-CFG-1.manifest.json \
+  --profile out/BP-CFG-1.profile.json --out out/ --party sender
+```
+
+适配器只从真实 zip 读这两个条目（字节与本次重读条目的 sha256 钉死），做 JSON Pointer
+叶子级 diff 并标注值族，再交给器官判定影响类与 gate；`params` 恒为 `{}`，不引入 profile
+新字段、不改四份 schema、不改器官判定。缺成员 → `incomplete`；JSON 非法/非对象 → rc2；
+字节对不上 → rc3。这是**单包内的配置变更包**，不是两份独立交付物的双边对照，也不构成
+“双边复验完成/第二干净环境/安全已证明”。
+
+边界：已接通 `artifact-drift` 与 `config-drift` 两个器官（其余核心 4 个未接）、只支持
+wheel/zip（tar/tar.gz 未做）、同机实测（不是 R2.2 的第二干净环境），也不回答 correctness。
+契约与实测见 [`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)、
+[`docs/config-drift.md`](docs/config-drift.md) §1.1 与
 [`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md) §11。
 
 ---

@@ -202,6 +202,12 @@ findings 为 1 warn + 1 info；`status=accepted`，`exit_code=0`。
 本阶段只实测 `artifact-drift` 一条真实工件衔接；其余五项按上表登记为 R2.1/R2.2
 适配缺口，未用合成输入冒充真实工件读取。
 
+> **R2.1c 口径修正**：本表是 R2.0/R2.1a 的口径。R2.1c 已接通第二条真实衔接
+> `config-drift`（**单包配置对**：同一 zip/wheel 内的 `config/old.json` 与
+> `config/new.json`，JSON Pointer 叶子 diff + 值族标注；见 §12）。上表里 `config-drift`
+> 的 YAML/TOML 解析、结构无关 diff、双侧 profile 仍属工具面，未做；另 4 个核心器官
+> 仍未接（R2.1d+）。
+
 ## 6. Schema、正例、负例、文件名（实跑）
 
 临时 venv/系统 Python 的 `jsonschema 4.26.0`，四份 schema 均为 draft-07；
@@ -303,7 +309,8 @@ reserved-name extra guards: PASS
 2. **核心 6 只通了 1 条**：R2.1a 仍只接通 `artifact-drift`；`config-drift` /
    `contract-drift` / `depcheck-live` / `merge-fidelity` / `version-audit` 的工件适配器
    未接，profile 若把它们列为必需 -> `incomplete`（`required_auditor_missing_reader`），
-   不得 accepted。
+   不得 accepted。（R2.1c 起已接通 2 条：`artifact-drift` + `config-drift` 单包配置对；
+   其余 4 条仍未接，见 §12。）
 3. **artifact-drift 未分类 fact 会双 T12** -> R2.1a 在适配层固定只传
    `zip.mtime` / `zip.external_attr` / `zip.create_system`；并把同 path 同规则的多 fact
    命中合并为一条 finding（账本 id 唯一性仍由 `Report` 强制）。
@@ -499,3 +506,55 @@ compare  match exit=0 mismatches=0      # rc = 0
    findings+result`），所以“谁签的、上次比过没有”不会把 match 判成 mismatch。
 7. 部分失败保留：`invalid_input` / `contract_breach` 只写 `.staging/<id>.verify.json`
    诊断片段（`staged_only=true`），不覆盖上一次最终件、不冒充结论。
+
+## 12. R2.1c 实跑（`config-drift` 单包配置对）
+
+### 12.1 口径与适配
+
+| 项 | 值 |
+|---|---|
+| 适配器 | `config-drift.json-pair/1`（`src/byteproof/pack/config_pair.py`） |
+| 工件 | **真实 zip**（`zipfile` 构造，绝不入仓）：`config/old.json` + `config/new.json` + 普通条目 |
+| 读取 | 适配器按条目名重读字节，必须与本次重读条目的 `sha256` + `size_bytes` 相等（不等 → rc3） |
+| 器官输入 | `{entries, params}`，`params` 恒为 `{}`（不引入 profile 新字段） |
+| diff | JSON Pointer 叶子级（RFC 6901；数组用索引）；`changed` / `added` / `removed` |
+| 值族 | 适配层标注（quantity / duration / decimal / bool / null / string；两族皆可解析且不等 → `ambiguous_unit_family`），归一与分类仍由器官判定 |
+| 回执定位 | `location.path = "config/new.json#/<pointer>"`（`removed` 指 `config/old.json`）、`entry_id = zip:<整件 sha>!/config/new.json`、`field = 末段名` |
+
+### 12.2 判定矩阵（实跑，zip 头含构建时刻，不承诺逐字节复现）
+
+| 场景 | 事实 | 实测 |
+|---|---|---|
+| 资源收缩 | `resources.limits.memory: "1Gi" -> "512Mi"`（路径 `/spec/template/spec/containers/0/resources/limits/memory`） | `rejected` rc1；findings = `cfg-gate`(error,blocking) + `cfg-resource-shrink`(warn) + `cfg-summary`(info)；`blocking_reasons=["error_finding"]`；auditor `records=3`；必需条目 2/2、必需器官 1/1 checked |
+| 纯书写 | `maxSurge: "1.0" -> "1"` | `accepted` rc0；`cfg-cosmetic`(info) + `cfg-summary`(info)；阻断 0 |
+| 无差异 | 两份快照相同 | `accepted` rc0；只有 `cfg-summary`(info)，`summary.total=0` |
+| 不可判定 | 中性路径 `"5m" -> "6m"`（quantity 与 duration 都能解析且不等） | `cfg-indeterminate`(warn, reason=`ambiguous_unit_family`) + `cfg-gate`(error, reason=`indeterminate`) → `rejected` rc1 |
+| 新增键 | `spec.paused: true`（旧快照没有） | `cfg-config-change`(warn) + `cfg-gate`(error) → `rejected` rc1 |
+| 缺成员 | zip 里只有 `config/new.json` | auditor `missing_reader` → `incomplete` rc1，`required_auditor_missing_reader`；**不得 accepted** |
+| 内容非法 | JSON 非法 / 顶层数组 / 重复键 | rc2（输入不合法），不产出回执 |
+| 适配器伪造字节 | monkeypatch 返回与重读条目不符的字节 | rc3（契约违约），不产出回执 |
+| 内容篡改 | 改 zip 内 config 字节并重新 inspect，用旧 profile 验收 | `rejected`，两条 `required-entry-hash-mismatch` 分别定位 `config/old.json` / `config/new.json`；覆盖 summary `incomplete` |
+| 第二侧重验 | 同一份工件 + profile 重跑 | `comparison=match` rc0、`first_divergence=null`、`mismatch_count=0`、`recompute.status=rejected`（与回执一致） |
+| 伪造回执 | 改 `cfg-resource-shrink` 的 evidence 并重封摘要 | `mismatch` rc1，第一分歧 `kind=finding`、`field=findings.evidence` |
+
+### 12.3 R2.1c 边界（不得外推）
+
+1. **单包配置对不是双边**：没有第二个工件、没有第二份 manifest；不得写成“双边/双交付
+   复验完成”。
+2. 只接 JSON：YAML/TOML/INI/.env/HCL 解析、结构无关 diff、默认值 profile 双侧施加未做。
+3. 只新增 `config-drift` 一个器官适配；`contract-drift` / `depcheck-live` /
+   `merge-fidelity` / `version-audit` 与 tar/tar.gz 仍未做（R2.1d+）。
+4. 不做跨值族判等（`"1Gi"` vs `1073741824`）；空容器按 `{}`/`[]` 字样参比；子树被标量
+   替换会表现为若干 `removed` + 一个 `added`。
+5. 同机实测，不是第二干净环境（R2.2）；也不回答 correctness 或安全。
+6. 四份 schema、samples、`src/byteproof/auditors/*` 判定逻辑本批未改。
+
+### 12.4 计数对账（本地实跑）
+
+| 项 | 值 |
+|---|---|
+| 新增产品测试 | `tests/test_r2_config_pack.py` 20 项（CLI 判定面 + 适配器 unit + monkeypatch 哨兵） |
+| 全量测试 | **12320 passed + 1 skipped**（收集 12321；基线 12300+1，未削弱） |
+| 布局门 / 脱敏门 | `tools/check_sprint_layout.py` 全绿 / `tools/check_desensitized.py` 0 命中 |
+| `byteproof list` | 26（未新增器官） |
+| CI | 新 sha 5/5 success（run id / headSha / 各 job 见同批 `records/`） |

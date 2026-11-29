@@ -1,9 +1,10 @@
 # byteproof R2 · 双边工件验收契约
 
-> **状态：R2.1a 单包验收 MVP + R2.1b 第二侧重验（`receipt verify`）已实现。**
+> **状态：R2.1a 单包验收 MVP + R2.1b 第二侧重验（`receipt verify`）+ R2.1c 第二器官真实适配
+> （`config-drift` 单包配置对）已实现。**
 > `pack inspect` / `pack accept` 是可运行的产品命令（真实 wheel/zip 只读装载 +
 > 单侧 acceptance-receipt），`receipt verify` 从真实工件 + profile 重读重跑、对照被核
-> 回执并给出第一处分歧。四份 JSON Schema 在此前锁死形状，R2.1b **未改**任何 schema。
+> 回执并给出第一处分歧。四份 JSON Schema 在此前锁死形状，R2.1c **未改**任何 schema。
 >
 > 唯一产品亮点：**交付双方用同一份验收约定，各自离线生成同一张验收回执；争议定位到
 > 工件条目、字段或字节。** 不是泛化“缺陷账本”，也不是以预解析 JSON 冒充真实工件读取。
@@ -11,18 +12,21 @@
 > 真实样本与实测见 [`r2-artifact-gate.md`](r2-artifact-gate.md)；器官边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
 
-## 0. 本批范围（R2.1b）
+## 0. 本批范围（R2.1c）
 
-| 项 | R2.1b 状态 |
+| 项 | R2.1c 状态 |
 |---|---|
 | `pack inspect` | ✅ 实现（R2.1a）：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
 | `pack accept` | ✅ 实现（R2.1a）：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
 | `receipt verify` | ✅ 实现（R2.1b）：两次只读重读 → 重建 manifest → 重跑 profile 必需器官 → 与被核回执逐槽对照 → 第一处分歧 |
 | `receipt verify` 的对照范围 | `identity + coverage + findings + result`（与 `receipt_digest` 同范围）；**不看** `party` / `parties` / `comparison` |
 | `receipt verify` 的落盘 | match / mismatch / incomplete 发布 `<delivery_id>.verify.json`；invalid_input / contract_breach 只留 `.staging/` |
-| 核心 6 适配 | 只接通 `artifact-drift`（真实 wheel/zip）；其余 5 个若被 profile 必需 → `incomplete`（`reader_missing`） |
+| 核心 6 适配 | 已接通 **2 个**：`artifact-drift`（真实 wheel/zip 容器事实）、`config-drift`（单包配置对，R2.1c）；其余 4 个若被 profile 必需 → `incomplete`（`missing_reader`） |
+| `config-drift` 的工件口径 | **单包内配置对**：同一工件的 `config/old.json` 与 `config/new.json` 两份配置快照做结构化 diff。**不是**两份独立交付物的对照，不新增 `--baseline`，也不声称“双边/双交付复验完成” |
+| `config-drift` 的输入形状 | 器官仍只吃 `{entries, params}`；`params` 恒为 `{}`（不引入 profile 新字段），值族归一/分类/gate 全由器官判定 |
+| tar / tar.gz | ⛔ 未做（R2.1d）：读取器只支持 wheel/zip，tar 仍 `incomplete` |
 | 第二干净环境 | ⛔ 未做（R2.2）：所有实测均为同机，不构成“双边/双机”声明 |
-| 四份 schema | 未改；运行时校验按同一组硬约束实现（`src/byteproof/pack/contract.py`） |
+| 四份 schema | 未改（R2.1c 同样未改）；config-drift 只用 profile 既有的 `organ` / `version` / `input_adapter` / `required_checks` 表达 |
 
 ## 1. 主链路与职责
 
@@ -292,6 +296,8 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 - 不在读取器覆盖不全时出 `accepted`；
 - 不把 `receipt verify` 的 `match` 说成“双边复验完成/第二干净环境/安全已证明”：它只是
   **同机第二侧**按同一份 profile 重读重跑的对照结论；第二干净环境属 R2.2。
+- 不把单包配置对（`config/old.json` vs `config/new.json`）说成“两份独立交付物的双边对照”：
+  同一份工件里的两份快照只回答“这个配置变更包里的差异属于哪类影响、是否阻断”。
 
 ## 12. R2.1 / R2.2 待办（逐项状态）
 
@@ -300,7 +306,8 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 | 1 | 实现 `pack inspect`：真实 wheel 只读装载 + 条目事实 + RECORD 核对 | ✅ 已完成（wheel/zip；tar/tar.gz 读取器仍缺） |
 | 2 | 实现 `pack accept`：profile → 必需条目/器官 → 允许差 → receipt | ✅ 已完成（`artifact-drift` 适配器；回执三态与摘要闭包） |
 | 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ✅ 已完成（R2.1b；两次重读、重建 manifest、七轴槽位、五态对照） |
-| 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` 已接通；其余 5 个适配器未接（R2.1c） |
+| 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` + `config-drift`（单包配置对）已接通（R2.1c）；其余 4 个适配器未接（R2.1d+） |
+| 4b | `config-drift` 真实适配：单包 `config/old.json` / `config/new.json` + 值族标注 + 结构化 diff | ✅ 已完成（R2.1c；`config-drift.json-pair/1`；不改器官判定、不改四份 schema） |
 | 5 | 两个干净环境的重跑证明（R2.2 硬门） | ⛔ R2.2 |
 | 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖；verify 的 invalid/breach 只留 staging） |
 | 7 | tar / tar.gz 读取器 | ⛔ R2.1c/R2.2（当前 rc2，不冒充已读） |

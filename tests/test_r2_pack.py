@@ -876,8 +876,10 @@ def test_accept_unknown_adapter_incomplete(tmp_path, wheel_case):
 
 
 def test_accept_unsupported_organ_incomplete(tmp_path, wheel_case):
+    # R2.1c 起 `config-drift` 已接通（见 tests/test_r2_config_pack.py）；这里改用仍未接通的
+    # 核心器官 `contract-drift`，保持原判据（未实现器官 -> missing_reader + incomplete）。
     profile = make_profile(
-        wheel_case["required"], organ="config-drift", adapter="config-drift.config-files/1", checks=("config-value",)
+        wheel_case["required"], organ="contract-drift", adapter="contract-drift.schema-diff/1", checks=("contract-value",)
     )
     profile_path = write_json(Path(tmp_path) / "profile-organ.json", profile)
     rc, receipt, _ = run_accept(
@@ -887,7 +889,7 @@ def test_accept_unsupported_organ_incomplete(tmp_path, wheel_case):
     assert receipt["status"] == "incomplete"
     auditor = receipt["coverage"]["auditors"][0]
     assert auditor["status"] == "missing_reader"
-    assert any("R2.1b" in note for note in auditor["notes"])
+    assert any("未实现" in note for note in auditor["notes"])
 
 
 def test_accept_unknown_required_check_incomplete(tmp_path, wheel_case):

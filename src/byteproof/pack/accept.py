@@ -9,6 +9,11 @@
 path 生成第二条 ``drift-t12``，触发账本 id 冲突 -> rc3（R2.0 实测缺口）。同 path 同规则的
 多条 fact 命中在本层合并为一条 finding（账本 id 唯一性由 :class:`Report` 强制）。
 
+**config-drift 适配层（R2.1c）**：同一个工件内的 ``config/old.json`` / ``config/new.json``
+由 :mod:`byteproof.pack.config_pair` 从真实 zip 读字节、做 JSON Pointer 叶子 diff 并标注
+值族；影响分类、归一比较与 gate 全部由器官判定。这是**单包配置对**（配置变更包），
+不是两份独立交付物的双边对照。
+
 **无 ``--baseline`` 时的比较基准**（文档 §3）：left = manifest 声明的条目事实 + 已核验的
 条目字节，right = 重读 observed。因此它只回答"manifest 与实际工件是否一致"，
 **不**声称是版本间原始字节 residual；传 ``--baseline`` 才是两份真实工件之间的差异归因。
@@ -21,13 +26,18 @@ from pathlib import Path
 
 from byteproof import __version__
 from byteproof.auditors.artifact_drift import PACK as DRIFT_PACK
+from byteproof.auditors.config_drift import PACK as CONFIG_PACK
 from byteproof.core.basis import Basis, RuleMissing
 from byteproof.core.ledger import ERROR, EXIT_BLOCKED, EXIT_OK, ContractError, Report
-from byteproof.pack import contract, reader, store
+from byteproof.pack import config_pair, contract, reader, store
 
-#: 本批唯一接通的器官适配器（其余核心 5 的真实工件适配属 R2.1b+）。
+#: R2.1a 接通的器官：容器事实适配器（其余核心 5 的真实工件适配属 R2.1c+）。
 DRIFT_ORGAN = "artifact-drift"
 ADAPTER_ID = "artifact-drift.container-facts/1"
+
+#: R2.1c 接通的第二个器官：单包内 ``config/old.json`` / ``config/new.json`` 配置对。
+CONFIG_ORGAN = "config-drift"
+CONFIG_ADAPTER_ID = config_pair.ADAPTER_ID
 
 #: 器官已分类的容器事实键（多传会双 T12 -> 账本 id 冲突 rc3）。
 ORGAN_FACT_KEYS = ("zip.mtime", "zip.external_attr", "zip.create_system")
@@ -267,6 +277,7 @@ def accept_core(
                 observed=observed,
                 baseline_reading=baseline_reading,
                 profile=profile,
+                artifact_path=str(source),
                 artifact_name=source.name,
                 artifact_sha=observed_sha,
                 findings=findings,
@@ -434,6 +445,7 @@ def _evaluate_auditor(
     observed,
     baseline_reading,
     profile: dict,
+    artifact_path: str,
     artifact_name: str,
     artifact_sha: str,
     findings: list,
@@ -459,32 +471,88 @@ def _evaluate_auditor(
         block["notes"].append("覆盖不完整或必需条目未检，必需器官未执行")
         add(incomplete_reasons, "required_auditor_unchecked")
         return block
-    if organ != DRIFT_ORGAN:
-        block["status"] = "missing_reader"
-        block["notes"].append("本批未实现 %s 的真实工件适配器（R2.1b+）" % organ)
-        add(incomplete_reasons, "required_auditor_missing_reader")
-        return block
-    if required["version"] != str(DRIFT_PACK.version):
+    if organ == DRIFT_ORGAN:
+        return _evaluate_artifact_drift(
+            required,
+            block=block,
+            manifest=manifest,
+            observed=observed,
+            baseline_reading=baseline_reading,
+            profile=profile,
+            artifact_name=artifact_name,
+            artifact_sha=artifact_sha,
+            findings=findings,
+            blocking_reasons=blocking_reasons,
+            incomplete_reasons=incomplete_reasons,
+            add=add,
+        )
+    if organ == CONFIG_ORGAN:
+        return _evaluate_config_drift(
+            required,
+            block=block,
+            artifact_path=artifact_path,
+            observed=observed,
+            baseline_reading=baseline_reading,
+            artifact_name=artifact_name,
+            artifact_sha=artifact_sha,
+            findings=findings,
+            blocking_reasons=blocking_reasons,
+            incomplete_reasons=incomplete_reasons,
+            add=add,
+        )
+    block["status"] = "missing_reader"
+    block["notes"].append(
+        "本批未实现 %s 的真实工件适配器（R2.1c 只接通 %s/%s；其余核心适配属 R2.1d+）"
+        % (organ, DRIFT_ORGAN, CONFIG_ORGAN)
+    )
+    add(incomplete_reasons, "required_auditor_missing_reader")
+    return block
+
+
+def _prepare_organ(required: dict, pack, organ: str, adapter_id: str, block: dict, add, incomplete_reasons):
+    """版本 / 适配器 / 规则包 / ``required_checks`` 四项前置；失败填 ``block`` 并返回 ``None``。"""
+    if required["version"] != str(pack.version):
         block["status"] = "missing_reader"
         block["notes"].append(
-            "器官版本不符：profile=%s 本机=%s" % (required["version"], DRIFT_PACK.version)
+            "器官版本不符：profile=%s 本机=%s" % (required["version"], pack.version)
         )
         add(incomplete_reasons, "required_auditor_missing_reader")
-        return block
-    if required["input_adapter"] != ADAPTER_ID:
+        return None
+    if required["input_adapter"] != adapter_id:
         block["status"] = "missing_reader"
-        block["notes"].append("未知 input_adapter：%s（本批支持 %s）" % (required["input_adapter"], ADAPTER_ID))
+        block["notes"].append("未知 input_adapter：%s（本批支持 %s）" % (required["input_adapter"], adapter_id))
         add(incomplete_reasons, "required_auditor_missing_reader")
-        return block
-    basis_path = shipped_basis_path(DRIFT_ORGAN)
+        return None
+    basis_path = shipped_basis_path(organ)
     if basis_path is None:
-        raise contract.ContractBreach("随包规则包缺失：%s.basis.json" % DRIFT_ORGAN)
+        raise contract.ContractBreach("随包规则包缺失：%s.basis.json" % organ)
     basis = Basis.from_json(basis_path)
     missing_checks = sorted(set(required["required_checks"]) - set(basis.rule_ids()))
     if missing_checks:
         block["status"] = "missing_reader"
         block["notes"].append("required_checks 不在器官规则表：%s" % ", ".join(missing_checks))
         add(incomplete_reasons, "required_auditor_missing_reader")
+        return None
+    return basis
+
+
+def _evaluate_artifact_drift(
+    required: dict,
+    *,
+    block: dict,
+    manifest: dict,
+    observed,
+    baseline_reading,
+    profile: dict,
+    artifact_name: str,
+    artifact_sha: str,
+    findings: list,
+    blocking_reasons: list,
+    incomplete_reasons: list,
+    add,
+) -> dict:
+    basis = _prepare_organ(required, DRIFT_PACK, DRIFT_ORGAN, ADAPTER_ID, block, add, incomplete_reasons)
+    if basis is None:
         return block
 
     baseline_mode = baseline_reading is not None
@@ -526,6 +594,102 @@ def _evaluate_auditor(
     else:
         block["notes"].append("无 --baseline：比较基准=manifest 声明的事实 + 已核验条目字节")
     return block
+
+
+def _evaluate_config_drift(
+    required: dict,
+    *,
+    block: dict,
+    artifact_path: str,
+    observed,
+    baseline_reading,
+    artifact_name: str,
+    artifact_sha: str,
+    findings: list,
+    blocking_reasons: list,
+    incomplete_reasons: list,
+    add,
+) -> dict:
+    """单包配置对：真实 zip 两个成员 -> 器官输入 -> findings。
+
+    适配器的输入错误（JSON 非法 / 非对象 / 非 UTF-8）是**输入不合法**（rc2），
+    不在下面那个 ``(ContractError, RuleMissing, ValueError)`` 兜底里被降级成 organ failed；
+    成员缺失 -> ``missing_reader`` + incomplete（不得 accepted）。
+    """
+    basis = _prepare_organ(required, CONFIG_PACK, CONFIG_ORGAN, CONFIG_ADAPTER_ID, block, add, incomplete_reasons)
+    if basis is None:
+        return block
+    try:
+        subject = config_pair.build_subject(artifact_path, observed)
+    except config_pair.MemberMissing as exc:
+        block["status"] = "missing_reader"
+        block["notes"].append("适配器缺配置对成员：%s 不在工件中（或不是普通文件）" % exc.member)
+        add(incomplete_reasons, "required_auditor_missing_reader")
+        return block
+    try:
+        records = CONFIG_PACK.evaluate(subject, basis)
+        report = Report(
+            product="byteproof",
+            organ=CONFIG_ORGAN,
+            organ_version=str(CONFIG_PACK.version),
+            subject=artifact_name,
+            records=tuple(records),
+        )
+    except (ContractError, RuleMissing, ValueError) as exc:
+        block["status"] = "failed"
+        block["notes"].append("器官执行失败：%s: %s" % (type(exc).__name__, exc))
+        add(blocking_reasons, "required_auditor_failed")
+        return block
+
+    observed_paths = {entry["path"] for entry in observed["entries"]}
+    for record in report.records:
+        findings.append(_config_finding(record, observed["format"], artifact_sha, observed_paths))
+        if record.verdict == contract.SEVERITIES[0]:
+            add(blocking_reasons, "error_finding")
+    block["status"] = "checked"
+    block["records"] = len(report.records)
+    block["notes"].append(
+        "单包配置对：%s vs %s（真实 zip 条目 + JSON Pointer 叶子 diff；params 默认 {}）"
+        % (config_pair.OLD_MEMBER, config_pair.NEW_MEMBER)
+    )
+    if baseline_reading is not None:
+        block["notes"].append("config-drift 是单包内配置对：--baseline 不参与本器官判定")
+    return block
+
+
+def _config_finding(record, fmt: str, artifact_sha: str, observed_paths) -> dict:
+    """器官记录 -> receipt finding：location 指向成员文件 + JSON Pointer。"""
+    pointer = record.path if record.path and record.path != "<summary>" else ""
+    kind = record.evidence.get("kind")
+    if pointer:
+        member = config_pair.OLD_MEMBER if kind == "removed" else config_pair.NEW_MEMBER
+        anchor = "%s#%s" % (member, pointer)
+        location = {"path": anchor, "field": _last_pointer_segment(pointer)}
+    else:
+        member = config_pair.NEW_MEMBER
+        anchor = "<summary>"
+        location = {"path": member, "field": "summary"}
+    if member in observed_paths:
+        location["entry_id"] = "%s:%s!/%s" % (fmt, artifact_sha, member)
+    evidence = dict(record.evidence)
+    evidence["message"] = record.message
+    evidence["basis_ref"] = record.basis.as_dict() if record.basis is not None else None
+    evidence["pair"] = {"old": config_pair.OLD_MEMBER, "new": config_pair.NEW_MEMBER}
+    return {
+        "finding_id": "%s:%s@%s" % (CONFIG_ORGAN, record.rule_id, anchor),
+        "organ": CONFIG_ORGAN,
+        "rule_id": record.rule_id,
+        "severity": record.verdict,
+        "blocking": record.verdict == contract.SEVERITIES[0],
+        "location": location,
+        "evidence": evidence,
+    }
+
+
+def _last_pointer_segment(pointer: str) -> str:
+    index = pointer.rfind("/")
+    segment = pointer if index < 0 else pointer[index + 1 :]
+    return segment or "content"
 
 
 def _organ_fact_value(key: str, value) -> str:
