@@ -19,8 +19,15 @@
 byteproof list                          # 列出器官（slug / 版本 / 摘要）
 byteproof check <slug> --input <file>   # 跑一个器官
 byteproof check <slug> --input -        # stdin
+byteproof pack inspect --artifact <path> --delivery-id <id> --out <dir> [...]
+byteproof pack accept  --artifact <path> --manifest <path> --profile <path> --out <dir> [...]
 byteproof --version
 ```
+
+`pack` 是 R2 单包验收（真实工件只读装载 + 单侧回执），不是器官：它复用同一个
+`byteproof` 入口与同一组 0/1/2/3 退出码，但不进器官注册表、不出现在 `byteproof list`。
+命令细节与三态语义见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)；
+`receipt verify` 属 R2.1b，本批未实现。
 
 器官签名固定：
 
@@ -59,6 +66,12 @@ evaluate(subject: Mapping, basis: Basis) -> Iterable[Record]
 | 1 | 存在阻断性结论 | 至少一条 `error` |
 | 2 | 输入不合法 | 输入文件缺失/非法 JSON/缺 `input_fields` 声明键/器官参数键未知 |
 | 3 | 契约违约 | 无依据下 `error`、规则包版本缺失、规则缺失（`RuleMissing`）、器官不存在 |
+
+`pack inspect` / `pack accept` 沿用同一组码，但按 R2 契约聚合：`0` 验收通过
+（inspect 则要求 manifest `coverage=complete`）；`1` `rejected` / `incomplete` /
+必需项未检；`2` 工件不可读、JSON 非法、manifest/profile 缺字段；`3` 状态/覆盖/身份
+自相矛盾、schema 硬约束违约（如 `delivery_id=CON`）、`receipt_digest` 不自洽。
+该聚合口径**不改变**单器官 `check` 的语义。
 
 > **与 clauseproof 的一处口径差**：clauseproof 当前把「条文库缺该条款」归到退出码 2
 > （输入问题），本产品按 `SKELETON-SPEC` §5 把「规则包缺失」归到 3。待 clauseproof

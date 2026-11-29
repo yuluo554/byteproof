@@ -1,10 +1,12 @@
-# byteproof R2 · 真实工件与验收契约门（R2.0 实测）
+# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a 实跑）
 
-> 本页记录 R2.0「真实工件与验收契约门」的实跑证据：真实 wheel 构建、只读 manifest、
+> 本页记录 R2 的真实工件实跑证据。**R2.0 段**：真实 wheel 构建、只读 manifest、
 > 受控篡改/允许噪声、核心 6 输入适配缺口、四份 schema 正负例与文件名负控。
+> **R2.1a 段（§10）**：`pack inspect` / `pack accept` 已实现后的实测命令、真实 wheel
+> 回执、mtime 噪声 budget 矩阵、内容篡改定位、适配层事实过滤与边界。
 >
-> **不实现** `pack inspect` / `pack accept` / `receipt verify` 产品命令；不新增器官；
-> 不改 `src/` / `tests/`。样本只提交 manifest 示例，**不提交 wheel**。
+> `receipt verify` 仍属 R2.1b（未实现）；本页所有实测均为**同机**，不构成 R2.2 的
+> “第二干净环境”声明。样本只提交 manifest 示例，**不提交 wheel**。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)，边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
@@ -27,6 +29,8 @@
 | 全量测试 | 12158 passed + 1 skipped | 12158 passed, 1 skipped | ✅ |
 | 新增产品测试 | 0 | 0 | ✅ |
 | wheel 入仓 | 0 | 0（仅 manifest 示例） | ✅ |
+| R2.1a `pack inspect` / `pack accept` | 真实 wheel 可只读装载并出三态回执 | 258/258 条目、2/2 必需条目、1/1 必需器官；§10 | ✅ |
+| R2.1a `receipt verify` | 属 R2.1b | 未实现（不产出 `.verify.json`） | ⛔ 本批不做 |
 
 ## 1. 开工基线（逐项复核）
 
@@ -284,19 +288,122 @@ reserved-name extra guards: PASS
 | 新增产品测试 | 0 |
 | 产品仓新增提交 | 1（文档/契约） |
 
-## 9. 未解问题
+## 9. R2.0 未解问题（R2.1a 收口状态）
 
-1. **产品命令未实现**：`pack inspect` / `pack accept` / `receipt verify` 仍是目标契约；
-   本阶段不新增运行时代码与产品测试。
-2. **核心 6 只通了 1 条**：仅 `artifact-drift` 完成真实 wheel 衔接；`config-drift` /
-   `contract-drift` / `depcheck-live` / `merge-fidelity` / `version-audit` 的适配器未接，
-   未用合成 JSON 冒充。
-3. **artifact-drift 未分类 fact 会双 T12**：适配层需过滤或器官扩展 fact 分类；
-   本阶段不改 `src/`，登记为 R2.1 硬前置。
-4. **双回执是同机双目录**：不是 R2.2 的第二干净环境；R2.2 必须另机重跑并比对。
-5. **轮子不可逐字节复现**：manifest 记录的是本批临时构建的 wheel sha；
-   审计可重建同版本 wheel，但不保证 zip 时间戳等导致整件 sha 相同。
-6. **本轮 schema/负例/文件名检查是临时工具**：位于 `%TEMP%`，未入产品测试；
-   R2.1 必须把这些断言迁成产品测试，避免只靠文档口径。
-7. **未做**：漏洞扫描、许可证法律意见、运行时沙箱、会话过程取证；这些不在本阶段
-   `accepted` 的语义内。
+1. **产品命令未实现** -> R2.1a 已实现 `pack inspect` / `pack accept`；`receipt verify`
+   仍是 R2.1b，未实现（见 §10）。
+2. **核心 6 只通了 1 条**：R2.1a 仍只接通 `artifact-drift`；`config-drift` /
+   `contract-drift` / `depcheck-live` / `merge-fidelity` / `version-audit` 的工件适配器
+   未接，profile 若把它们列为必需 -> `incomplete`（`required_auditor_missing_reader`），
+   不得 accepted。
+3. **artifact-drift 未分类 fact 会双 T12** -> R2.1a 在适配层固定只传
+   `zip.mtime` / `zip.external_attr` / `zip.create_system`；并把同 path 同规则的多 fact
+   命中合并为一条 finding（账本 id 唯一性仍由 `Report` 强制）。
+4. **双回执是同机双目录**：R2.1a 仍是同机；R2.2 才做第二干净环境。
+5. **轮子不可逐字节复现**：R2.1a 的真实 wheel 证据同样记录本次构建的 sha，不承诺复现。
+6. **本轮 schema/负例/文件名检查是临时工具** -> 与 manifest/profile/receipt 相关的
+   运行时校验已迁成产品测试（`tests/test_r2_pack.py`，含与 `docs/schemas` 的机械对账）；
+   `receipt verify` 相关负例仍属 R2.1b。
+
+## 10. R2.1a 实跑（pack inspect / pack accept）
+
+### 10.1 真实 wheel（本批构建，绝不入仓）
+
+```console
+$ git archive --format=tar HEAD | tar -x -C %TEMP%\r2-byteproof-r21a\src
+$ cd %TEMP%\r2-byteproof-r21a\src
+$ py -3.12 -m pip wheel --no-deps --no-build-isolation -w ../dist .
+Created wheel for byteproof: filename=byteproof-0.1.0-py3-none-any.whl
+  size=823485 sha256=5d746d7f0d61737fc9c2399cbf332ffaddeb555b7af8ebc9096529b6e8966df9
+```
+
+| 项 | 值 |
+|---|---|
+| wheel 文件名 | `byteproof-0.1.0-py3-none-any.whl` |
+| 字节数 | 823485 |
+| 整件 sha256 | `5d746d7f0d61737fc9c2399cbf332ffaddeb555b7af8ebc9096529b6e8966df9` |
+| 条目数 / RECORD 行 | 258 / 258（`record_verified=true`，`mismatches=0`） |
+| wheel 是否入仓 | **否**（只提交代码/测试/文档） |
+
+### 10.2 命令与实测（真实 wheel）
+
+```console
+$ byteproof pack inspect --artifact dist/byteproof-0.1.0-py3-none-any.whl \
+    --delivery-id BP-R2-WHEEL-R21A --out evidence/ \
+    --source-label "git archive HEAD (7bf5f1a)" \
+    --build-command "python -m pip wheel --no-deps --no-build-isolation ."
+manifest :: BP-R2-WHEEL-R21A
+artifact  byteproof-0.1.0-py3-none-any.whl (wheel, 823485 B)
+sha256    5d746d7f0d61737fc9c2399cbf332ffaddeb555b7af8ebc9096529b6e8966df9
+reader    python-zipfile 3.12.10 (CPython, read-only) unchanged=true
+coverage  complete 258/258 entries, 2886351 B
+record    verified=true rows=258 mismatches=0
+# rc = 0
+```
+
+`pack accept` 用同一份 manifest + profile（必需条目 = `byteproof/__init__.py` 与
+`byteproof/data/artifact-drift.basis.json`，必需器官 = `artifact-drift`）：
+
+```console
+$ byteproof pack accept --artifact dist/byteproof-0.1.0-py3-none-any.whl \
+    --manifest evidence/BP-R2-WHEEL-R21A.manifest.json \
+    --profile evidence/profile-strict.json --out evidence/out-accept/
+receipt :: BP-R2-WHEEL-R21A (sender)
+status  accepted exit=0
+entries 2/2 checked
+auditors 1/1 checked
+findings error=0 warn=0 info=1
+digest  a1eaa8137da1fe6aed5ce17cdd028e1698ce4807e3dd4bf6fc2a7aa00fb47e1b
+# rc = 0
+```
+
+接受的唯一 finding 是 `drift-cause`（info）：`minimal_cause_set=[]`、`residue_bytes=0`
+——**只说明 manifest 声明与重读一致**，不是版本间差异结论。
+
+### 10.3 篡改 / 噪声矩阵（同一真实 wheel 的受控副本）
+
+| 场景 | 副本做法 | profile | 结论 |
+|---|---|---|---|
+| 原始 | — | budget `[]` | `accepted` rc0，2/2 条目、1/1 器官 |
+| 仅 mtime 噪声 | 重打包，所有条目时间 +1h，内容与 RECORD 不变 | budget `["T1"]` | **accepted rc0**：258 条 `drift-t1` warn + 1 info，无 `drift-unbudgeted` |
+| 同一噪声 | 同上 | budget `[]` | **rejected rc1**：1 条 `drift-unbudgeted` error（evidence `unbudgeted=["T1"]`）+ 258 warn |
+| 内容篡改 | 改 `byteproof/__init__.py` 1 处字节并同步 RECORD，重打包 | budget `[]`，`--baseline` 原 wheel | **rejected rc1**：`required_entry_hash_mismatch` + `drift-t12`（error）定位 `byteproof/__init__.py`（`location.field=content`）与 RECORD |
+
+内容篡改回执摘要 `d7c137d1af6159413dab365bbddcf3a4d11f116776042928b66c55f028f17bf0`；
+同输入两次运行摘要一致，`--party sender` 与 `--party receiver` 的 `receipt_digest` 相同
+（`party` 与 `comparison` 不进摘要）。
+
+### 10.4 适配层事实过滤（R2.0 缺口的处理）
+
+- 只传器官已分类的三个键：`zip.mtime`（T1）、`zip.external_attr`（T3/T7）、
+  `zip.create_system`（T7）；`zip.crc32` / `zip.compress_size` / `zip.compress_type` /
+  `zip.flag_bits` 一律不传，避免同 path 双 `drift-t12` -> 账本 id 冲突 rc3。
+- **实测修正**：manifest 里的 `zip.external_attr` 是 hex 字符串（`"81b60000"`），而
+  `attribute.classify_fact` 用 `int(value)` 取权限位；直接传 hex 会 `ValueError` -> 0，
+  把任何 external_attr 差异误判成 T12。适配层统一转成**十进制字符串**后再传。
+- 同 path 同规则的多 fact 命中（如 external_attr 的 T7 + create_system 的 T7）合并为
+  一条 finding，`evidence.merged_keys` 记录被合并的键；合并只发生在同 id 上，
+  `Report` 仍会对任何残留重复 id 报契约违约。
+- 器官输入 `data` 传**原始字节**（同进程调用，不走 JSON/base64），因此 `residue_bytes`
+  是真实字节数，不是 base64 字符数。
+
+### 10.5 无 `--baseline` 时的比较基准（明确声明）
+
+不传 `--baseline` 时：left = **manifest 声明的条目事实** + 已核验的条目字节，
+right = 重读 observed。因此它只回答「manifest 与实际工件是否一致」；
+`residue_bytes=0` **不是**“两份工件原始字节 residual 为 0”，也**不是**版本间结论。
+非 profile 必需条目的内容变化在无 baseline 时不可判（manifest 已被重读核验为自洽）；
+要覆盖全量差异必须传 `--baseline`。该边界在 R2.1a 测试里有正反两条锁定
+（`test_accept_non_required_content_change_needs_baseline`）。
+
+### 10.6 R2.1a 边界（不得外推）
+
+1. `receipt verify` 未实现：不做第二侧重读对照，`comparison.agreement` 恒为
+   `not_compared`；`counterpart` 以本侧摘要占位（显式标 `not_compared`），不冒充已比对。
+2. `party` 身份是固定标签（`sender` / `receiver` + `byteproof <version>`），不是密码学
+   主体；双方应传**同一字节**的 manifest/profile（`identity.*.sha256` 按文件字节计）。
+3. 读取器只支持 wheel/zip；tar/tar.gz 的 profile -> `incomplete`（`reader_missing`）。
+4. 核心 6 只有 `artifact-drift` 接通；其余 5 个若为必需 -> `incomplete`。
+5. 同机实测，不是第二干净环境（R2.2）。
+6. 不做安全结论：`accepted` 只表示“按该 profile 的必需项与允许差通过”，不表示漏洞、
+   许可证或运行时行为正确。

@@ -1,11 +1,14 @@
 """byteproof 唯一入口：``byteproof <subcommand> ...``。
 
-子命令只有两个（器官不得自带 CLI，新增能力一律作为 auditor 注册）：
+子命令三组（器官不得自带 CLI，新增能力一律作为 auditor 注册）：
 
     byteproof list [--json]
     byteproof check <slug> --input <file|-> [--basis <file>] [--json]
+    byteproof pack inspect|accept ...      # R2.1a 单包验收（契约见 docs/r2-byteproof-contract.md）
 
 退出码见 :mod:`byteproof.core.ledger`：0 无阻断 / 1 有阻断 / 2 输入不合法 / 3 契约违约。
+``pack`` 沿用同一组 0/1/2/3，但语义按 R2 契约聚合：0 验收通过 / 1 rejected 或
+incomplete / 2 输入非法 / 3 契约违约。
 
 **规则包从哪来**：``--basis`` 给了就用它；没给就找随包分发的
 ``byteproof/data/<slug>.basis.json``（器官自己的规则包）；两者都没有才是空规则包
@@ -27,6 +30,8 @@ from byteproof.auditors import load_builtin
 from byteproof.core.basis import Basis, RuleMissing
 from byteproof.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractError, Report
 from byteproof.core.registry import PackMissing, all_packs, get
+from byteproof.pack.accept import accept_and_write, inspect_artifact
+from byteproof.pack.contract import ContractBreach
 
 PRODUCT = "byteproof"
 
@@ -56,6 +61,31 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument("--input", required=True, help="输入 JSON 路径；- 表示 stdin")
     check_parser.add_argument("--basis", help="规则包 JSON 路径（缺省=空规则包）")
     check_parser.add_argument("--json", action="store_true", help="机器可读输出")
+
+    pack_parser = subparsers.add_parser("pack", help="R2 工件验收：pack inspect / pack accept")
+    pack_sub = pack_parser.add_subparsers(dest="pack_command", metavar="{inspect,accept}")
+
+    inspect_parser = pack_sub.add_parser("inspect", help="只读装载真实工件，生成 artifact-manifest")
+    inspect_parser.add_argument("--artifact", required=True, help="真实工件路径（本批支持 .whl / .zip）")
+    inspect_parser.add_argument("--delivery-id", required=True, help="交付逻辑 ID（同时是落盘文件名基名）")
+    inspect_parser.add_argument("--out", required=True, help="输出目录（只写 <id>.manifest.json 与 .staging/）")
+    inspect_parser.add_argument("--source-label", help="来源标签（提交号/仓内相对身份）；不得写本机绝对路径")
+    inspect_parser.add_argument("--build-command", help="构建命令标签；缺省记 <not-recorded>")
+    inspect_parser.add_argument("--json", action="store_true", help="机器可读输出（artifact-manifest）")
+
+    accept_parser = pack_sub.add_parser("accept", help="按 profile 验收真实工件，生成 acceptance-receipt")
+    accept_parser.add_argument("--artifact", required=True, help="真实工件路径（本批支持 .whl / .zip）")
+    accept_parser.add_argument("--manifest", required=True, help="artifact-manifest JSON 路径")
+    accept_parser.add_argument("--profile", required=True, help="acceptance-profile JSON 路径")
+    accept_parser.add_argument("--out", required=True, help="输出目录（只写 <id>.receipt.json 与 .staging/）")
+    accept_parser.add_argument("--baseline", help="可选基线工件：传了才做两份真实工件之间的差异归因")
+    accept_parser.add_argument(
+        "--party",
+        choices=("sender", "receiver"),
+        default="sender",
+        help="本回执由哪一侧生成（默认 sender）",
+    )
+    accept_parser.add_argument("--json", action="store_true", help="机器可读输出（acceptance-receipt）")
     return parser
 
 
@@ -71,12 +101,14 @@ def main(argv=None) -> int:
             return _cmd_list(args)
         if args.command == "check":
             return _cmd_check(args)
-    except (ContractError, PackMissing, RuleMissing) as exc:
-        # 契约违约：无依据下 error、规则包版本缺失、规则/器官不存在
+        if args.command == "pack":
+            return _cmd_pack(args)
+    except (ContractError, ContractBreach, PackMissing, RuleMissing) as exc:
+        # 契约违约：无依据下 error、规则包版本缺失、规则/器官不存在、R2 对象自相矛盾
         print("%s: %s" % (type(exc).__name__, exc), file=sys.stderr)
         return EXIT_CONTRACT
     except (OSError, ValueError) as exc:
-        # 输入不合法：文件缺失、JSON 解析失败、必填字段缺
+        # 输入不合法：文件缺失、JSON 解析失败、必填字段缺、工件不可读
         print("输入不合法：%s" % exc, file=sys.stderr)
         return EXIT_INPUT
     return EXIT_INPUT
@@ -116,6 +148,93 @@ def _cmd_check(args) -> int:
         for line in report.as_lines():
             print(line)
     return report.exit_code()
+
+
+def _cmd_pack(args) -> int:
+    if args.pack_command == "inspect":
+        return _cmd_pack_inspect(args)
+    if args.pack_command == "accept":
+        return _cmd_pack_accept(args)
+    print("用法：byteproof pack {inspect,accept} ...", file=sys.stderr)
+    return EXIT_INPUT
+
+
+def _cmd_pack_inspect(args) -> int:
+    manifest, final, exit_code = inspect_artifact(
+        args.artifact,
+        args.delivery_id,
+        args.out,
+        source_label=args.source_label,
+        build_command=args.build_command,
+    )
+    if args.json:
+        print(json.dumps(manifest, ensure_ascii=False, indent=2))
+        return exit_code
+    coverage = manifest["coverage"]
+    record = manifest["format_facts"]
+    print("manifest :: %s" % manifest["delivery_id"])
+    print(
+        "artifact  %s (%s, %d B)"
+        % (manifest["artifact"]["filename"], manifest["artifact"]["format"], manifest["artifact"]["size_bytes"])
+    )
+    print("sha256    %s" % manifest["artifact"]["sha256"])
+    print(
+        "reader    %s %s (%s, %s) unchanged=%s"
+        % (
+            manifest["reader"]["id"],
+            manifest["reader"]["version"],
+            manifest["reader"]["implementation"],
+            manifest["reader"]["mode"],
+            str(manifest["reader"]["artifact_unchanged"]).lower(),
+        )
+    )
+    print(
+        "coverage  %s %d/%d entries, %d B"
+        % (coverage["status"], coverage["entries_read"], coverage["entries_total"], coverage["uncompressed_bytes_read"])
+    )
+    if "wheel.record_verified" in record:
+        print(
+            "record    verified=%s rows=%s mismatches=%d"
+            % (
+                str(record["wheel.record_verified"]).lower(),
+                record.get("wheel.record_rows", 0),
+                len(record.get("wheel.record_mismatches") or []),
+            )
+        )
+    print("entries   %d" % len(manifest["entries"]))
+    print("out       %s" % os.path.basename(final))
+    return exit_code
+
+
+def _cmd_pack_accept(args) -> int:
+    receipt, exit_code, digest, final = accept_and_write(
+        args.artifact,
+        args.manifest,
+        args.profile,
+        args.out,
+        baseline=args.baseline,
+        party=args.party,
+    )
+    if args.json:
+        print(json.dumps(receipt, ensure_ascii=False, indent=2))
+        return exit_code
+    coverage = receipt["coverage"]["summary"]
+    result = receipt["result"]
+    print("receipt :: %s (%s)" % (receipt["delivery_id"], receipt["party"]["side"]))
+    print("status  %s exit=%d" % (receipt["status"], receipt["exit_code"]))
+    print("entries %d/%d checked" % (coverage["required_entry_checked"], coverage["required_entry_total"]))
+    print("auditors %d/%d checked" % (coverage["required_auditor_checked"], coverage["required_auditor_total"]))
+    print(
+        "findings error=%d warn=%d info=%d"
+        % (result["error_count"], result["warn_count"], result["info_count"])
+    )
+    if result["blocking_reasons"]:
+        print("blocking %s" % ", ".join(result["blocking_reasons"]))
+    if result["incomplete_reasons"]:
+        print("incomplete %s" % ", ".join(result["incomplete_reasons"]))
+    print("digest  %s" % digest)
+    print("out     %s" % os.path.basename(final))
+    return exit_code
 
 
 def _load_basis(path, slug: str) -> Basis:

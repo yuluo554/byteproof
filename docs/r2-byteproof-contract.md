@@ -1,14 +1,25 @@
-# byteproof R2 · 双边工件验收契约（R2.0）
+# byteproof R2 · 双边工件验收契约
 
-> **状态：R2.0 目标契约。** 本页定义 `artifact-manifest` / `acceptance-profile` /
-> `acceptance-receipt` / `receipt-verify` 四个对象与落盘规则；`pack inspect` /
-> `pack accept` / `receipt verify` **尚未实现**，本阶段不新增运行时代码、不新增产品测试。
+> **状态：R2.1a 单包验收 MVP 已实现。** `pack inspect` / `pack accept` 已是可运行的
+> 产品命令（真实 wheel/zip 只读装载 + 单侧 acceptance-receipt）；`receipt verify`
+> **仍属 R2.1b，未实现**。四份 JSON Schema 在本批之前锁死形状，本批**未改**任何 schema。
 >
 > 唯一产品亮点：**交付双方用同一份验收约定，各自离线生成同一张验收回执；争议定位到
 > 工件条目、字段或字节。** 不是泛化“缺陷账本”，也不是以预解析 JSON 冒充真实工件读取。
 >
 > 真实样本与实测见 [`r2-artifact-gate.md`](r2-artifact-gate.md)；器官边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
+
+## 0. 本批范围（R2.1a）
+
+| 项 | R2.1a 状态 |
+|---|---|
+| `pack inspect` | ✅ 实现：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
+| `pack accept` | ✅ 实现：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
+| `receipt verify` | ⛔ 未实现（R2.1b）：不做第二侧重读对照，不产出 `.verify.json` |
+| 核心 6 适配 | 只接通 `artifact-drift`（真实 wheel/zip）；其余 5 个若被 profile 必需 → `incomplete`（`reader_missing`） |
+| 第二干净环境 | ⛔ 未做（R2.2）：本批所有实测均为同机，不构成“双边/双机”声明 |
+| 四份 schema | 未改；运行时校验按同一组硬约束实现（`src/byteproof/pack/contract.py`） |
 
 ## 1. 主链路与职责
 
@@ -22,7 +33,9 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 
 - 读取器负责字节 → 条目事实；器官只判已结构化的工件事实；profile 决定验收政策。
 - 器官不读路径、不联网、不读时钟、不自行决定接收结论（`docs/byteproof.md` §2、§4）。
-- 本阶段不实现上述命令；四份 JSON Schema 与样本先行锁死形状、状态与退出码。
+- R2.1a 实现前两条（`pack inspect` / `pack accept`）；`receipt verify` 仍只有契约与
+  schema，命令属 R2.1b。R2.1a 的实测命令、适配层事实过滤与边界见
+  [`r2-artifact-gate.md`](r2-artifact-gate.md) §10。
 
 ## 2. 四对象与落盘
 
@@ -226,14 +239,15 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 - 不读取 Agent 会话过程做评价（那是 traceproof）；
 - 不把“整件哈希相同”扩大成“所有语义均正确”；
 - 不在读取器覆盖不全时出 `accepted`；
-- 本阶段不实现 `pack inspect` / `pack accept` / `receipt verify` 产品命令，
-  不新增器官、不改 `src/` 与 `tests/`。
+- `receipt verify` 未实现（R2.1b）：不得把单侧回执说成“双边复验完成”。
 
-## 12. R2.1 / R2.2 待办（本阶段未做）
+## 12. R2.1 / R2.2 待办（逐项状态）
 
-1. 实现 `pack inspect`：真实 wheel 只读装载 + 条目事实 + RECORD 核对；
-2. 实现 `pack accept`：profile → 必需条目/器官 → 允许差 → receipt；
-3. 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧；
-4. 核心 6 的输入适配器与 12 个负例对应的运行时校验；
-5. 两个干净环境的重跑证明（R2.2 硬门）；
-6. 失败暂存/恢复与异常路径测试（R2.1）。
+| # | 待办 | R2.1a 状态 |
+|---|---|---|
+| 1 | 实现 `pack inspect`：真实 wheel 只读装载 + 条目事实 + RECORD 核对 | ✅ 已完成（wheel/zip；tar/tar.gz 读取器仍缺） |
+| 2 | 实现 `pack accept`：profile → 必需条目/器官 → 允许差 → receipt | ✅ 已完成（`artifact-drift` 适配器；回执三态与摘要闭包） |
+| 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ⛔ R2.1b |
+| 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` 已接通；manifest/profile/receipt 负例已迁成产品测试；其余 5 个适配器未接 |
+| 5 | 两个干净环境的重跑证明（R2.2 硬门） | ⛔ R2.2 |
+| 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖） |

@@ -139,6 +139,27 @@ PYTHONPATH=src py -3.12 -m byteproof.cli check timeseries-anomaly \
 （逐条账本见 [`docs/timeseries-anomaly.md`](docs/timeseries-anomaly.md) §3）。
 `--json` 给机器可读账本（同一输入两次运行字节一致），`--input -` 读 stdin。
 
+单包验收（R2.1a：`pack inspect` / `pack accept`，真实 wheel/zip 只读装载）：
+
+```bash
+# 1) 只读装载真实工件 -> artifact-manifest（.staging/ 先写，通过后原子发布）
+byteproof pack inspect --artifact dist/byteproof-0.1.0-py3-none-any.whl \
+  --delivery-id BP-R2-WHEEL-001 --out out/ --source-label "git archive HEAD (<sha>)"
+
+# 2) 按 profile 重读验收 -> acceptance-receipt（accepted / rejected / incomplete）
+byteproof pack accept --artifact dist/byteproof-0.1.0-py3-none-any.whl \
+  --manifest out/BP-R2-WHEEL-001.manifest.json \
+  --profile out/BP-R2-WHEEL-001.profile.json \
+  --out out/ --party sender
+```
+
+`pack accept` 不信任 manifest 里的数字：条目事实一律从工件重读；manifest 与重读不一致
+即契约违约（退出码 3）。内容差要传 `--baseline <旧工件>` 才做两份真实工件之间的差异归因；
+不传时比较基准只回答「manifest 与实际工件是否一致」，不声称版本间原始字节 residual。
+`receipt verify`（第二侧重读对照）属 R2.1b，尚未实现；契约与实测边界见
+[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md) 与
+[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)。
+
 ---
 
 ## 为什么需要它
