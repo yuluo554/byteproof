@@ -21,13 +21,24 @@ byteproof check <slug> --input <file>   # 跑一个器官
 byteproof check <slug> --input -        # stdin
 byteproof pack inspect --artifact <path> --delivery-id <id> --out <dir> [...]
 byteproof pack accept  --artifact <path> --manifest <path> --profile <path> --out <dir> [...]
+byteproof receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <path> --out <dir> [...]
 byteproof --version
 ```
 
-`pack` 是 R2 单包验收（真实工件只读装载 + 单侧回执），不是器官：它复用同一个
-`byteproof` 入口与同一组 0/1/2/3 退出码，但不进器官注册表、不出现在 `byteproof list`。
-命令细节与三态语义见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)；
-`receipt verify` 属 R2.1b，本批未实现。
+`pack` / `receipt` 是 R2 双边验收（真实工件只读装载 + 单侧回执 + 第二侧重验），不是器官：
+它们复用同一个 `byteproof` 入口与同一组 0/1/2/3 退出码，但不进器官注册表、
+不出现在 `byteproof list`。命令细节、五态对照与第一处分歧顺序见
+[`r2-byteproof-contract.md`](r2-byteproof-contract.md) §6；实测见
+[`r2-artifact-gate.md`](r2-artifact-gate.md) §11。
+
+`receipt verify`（R2.1b）的边界：
+
+- 只以**真实工件字节 + profile** 重算；`recompute.trusted_receipt_numbers` /
+  `trusted_receipt_results` 恒为 `false`，被核回执只当对照对象；
+- 必需器官只有 `artifact-drift` 接通；其余 5 个若为 profile 必需 → `incomplete`；
+- 读取器只有 wheel/zip；tar/tar.gz 与不可读容器 → 输入不合法（rc2），不是"第二侧已验"；
+- 同机实测，**不是**第二干净环境（R2.2）；`integrity.scope` 恒为
+  `artifact_and_inputs`，不回答 correctness。
 
 器官签名固定：
 

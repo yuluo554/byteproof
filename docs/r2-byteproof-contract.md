@@ -1,8 +1,9 @@
 # byteproof R2 · 双边工件验收契约
 
-> **状态：R2.1a 单包验收 MVP 已实现。** `pack inspect` / `pack accept` 已是可运行的
-> 产品命令（真实 wheel/zip 只读装载 + 单侧 acceptance-receipt）；`receipt verify`
-> **仍属 R2.1b，未实现**。四份 JSON Schema 在本批之前锁死形状，本批**未改**任何 schema。
+> **状态：R2.1a 单包验收 MVP + R2.1b 第二侧重验（`receipt verify`）已实现。**
+> `pack inspect` / `pack accept` 是可运行的产品命令（真实 wheel/zip 只读装载 +
+> 单侧 acceptance-receipt），`receipt verify` 从真实工件 + profile 重读重跑、对照被核
+> 回执并给出第一处分歧。四份 JSON Schema 在此前锁死形状，R2.1b **未改**任何 schema。
 >
 > 唯一产品亮点：**交付双方用同一份验收约定，各自离线生成同一张验收回执；争议定位到
 > 工件条目、字段或字节。** 不是泛化“缺陷账本”，也不是以预解析 JSON 冒充真实工件读取。
@@ -10,15 +11,17 @@
 > 真实样本与实测见 [`r2-artifact-gate.md`](r2-artifact-gate.md)；器官边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
 
-## 0. 本批范围（R2.1a）
+## 0. 本批范围（R2.1b）
 
-| 项 | R2.1a 状态 |
+| 项 | R2.1b 状态 |
 |---|---|
-| `pack inspect` | ✅ 实现：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
-| `pack accept` | ✅ 实现：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
-| `receipt verify` | ⛔ 未实现（R2.1b）：不做第二侧重读对照，不产出 `.verify.json` |
+| `pack inspect` | ✅ 实现（R2.1a）：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
+| `pack accept` | ✅ 实现（R2.1a）：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
+| `receipt verify` | ✅ 实现（R2.1b）：两次只读重读 → 重建 manifest → 重跑 profile 必需器官 → 与被核回执逐槽对照 → 第一处分歧 |
+| `receipt verify` 的对照范围 | `identity + coverage + findings + result`（与 `receipt_digest` 同范围）；**不看** `party` / `parties` / `comparison` |
+| `receipt verify` 的落盘 | match / mismatch / incomplete 发布 `<delivery_id>.verify.json`；invalid_input / contract_breach 只留 `.staging/` |
 | 核心 6 适配 | 只接通 `artifact-drift`（真实 wheel/zip）；其余 5 个若被 profile 必需 → `incomplete`（`reader_missing`） |
-| 第二干净环境 | ⛔ 未做（R2.2）：本批所有实测均为同机，不构成“双边/双机”声明 |
+| 第二干净环境 | ⛔ 未做（R2.2）：所有实测均为同机，不构成“双边/双机”声明 |
 | 四份 schema | 未改；运行时校验按同一组硬约束实现（`src/byteproof/pack/contract.py`） |
 
 ## 1. 主链路与职责
@@ -33,9 +36,9 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 
 - 读取器负责字节 → 条目事实；器官只判已结构化的工件事实；profile 决定验收政策。
 - 器官不读路径、不联网、不读时钟、不自行决定接收结论（`docs/byteproof.md` §2、§4）。
-- R2.1a 实现前两条（`pack inspect` / `pack accept`）；`receipt verify` 仍只有契约与
-  schema，命令属 R2.1b。R2.1a 的实测命令、适配层事实过滤与边界见
-  [`r2-artifact-gate.md`](r2-artifact-gate.md) §10。
+- R2.1a 实现前两条（`pack inspect` / `pack accept`），R2.1b 实现第三条
+  （`receipt verify`）；实测命令、适配层事实过滤与边界见
+  [`r2-artifact-gate.md`](r2-artifact-gate.md) §10 / §11。
 
 ## 2. 四对象与落盘
 
@@ -182,6 +185,50 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 `integrity` 与 `recompute` **分开**：前者是字节与输入摘要，后者才是语义结论；
 `integrity.scope=correctness` 是契约违约（schema 拒绝），不得把“哈希对上了”写成“内容正确”。
 
+### 6.1 重验怎么算（R2.1b 实现口径）
+
+```text
+receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <path> --out <dir>
+```
+
+1. **不信任回执**：被核回执只当对照对象；`recompute.trusted_receipt_numbers` /
+   `trusted_receipt_results` 恒为 `false`，两个值都不参与重算。
+2. **两次只读重读**（各用各的上限，both 过只读门）：
+   * 用被核 manifest **自己声明的** `coverage.limits` 重读 → 重建 manifest 身份；
+   * 用 profile 的 `budget` 重读 → 与 `pack accept` 同一重跑口径。
+3. **重建 manifest**：条目 hash、容器事实、覆盖、读取器事实全部从字节重算，只继承
+   `delivery_id` 与 `derived_from`（来源标签没有字节可复原，属声明不属工件事实）。
+4. **重跑**：以重建 manifest + profile 走 `pack accept` 的同一纯函数（`accept_core`），
+   并复用第 2 步的重读事实，因此 `recompute` 的每个数字都来自本轮字节。
+5. **对照**：按 §6 的确定性顺序逐槽比较，`sequence` 是槽位序号（从 0 起），
+   `first_divergence` 取最小序号，`mismatch_count` 是不等槽位总数。
+
+具体槽位（每一格是一个 `sequence`）：
+
+| 轴 | 槽位 |
+|---|---|
+| ① artifact | `identity.artifact.sha256`、`filename`、`format`、`size_bytes` |
+| ② 必需条目 | 每个 path（UTF-8 字节序）：`expected_sha256`、`observed_sha256`、`status`；某侧缺行则整行一格 |
+| ③ 必需器官 | 每个 organ（字典序）：`status`、`records`、`version`；再比 `coverage.manifest_status` 与 `summary` 五项 |
+| ④ findings | 两侧各按 `(location.path, rule_id, finding_id)` 排序后逐项比；命中后再定位首个不同字段 |
+| ⑤ result | `error_count` / `warn_count` / `info_count` / `blocking_count`、`blocking_reasons` / `incomplete_reasons`、回执 `status` |
+| ⑥ 输入摘要 | `identity.profile.sha256`、`identity.manifest.sha256`、`reread.recomputed_manifest_sha256` |
+| ⑦ 回执摘要 | 被核回执自身 `receipt_digest` 是否自洽、是否等于重算回执的摘要 |
+
+**对照范围**恒为 `identity + coverage + findings + result`（即 `receipt_digest` 的范围），
+所以 `party` / `parties` / `comparison` 任何改动都不判 mismatch。`identity.artifact.filename`
+属 identity：换文件名（即使字节相同）是身份变化，会在 ① 的第二个槽位暴露。
+
+**裁量口径**：
+
+- 被核回执结构/状态闭包违约（缺字段、enum 越界、`accepted` 带 incomplete、只改计数不加
+  缺陷…）→ `contract_breach`（rc3），不发布 verify；
+- 被核回执**自洽**但结论与重算不同（伪造得很像）→ `mismatch`（rc1），第一处分歧定位；
+- `receipt_digest` 与自身内容不符但内容本身合法 → 仍按 `mismatch` 处理，定位在 ⑦
+  （回执文件的摘要闭包也是要核的事实，不因为一次编辑就放弃对照）；
+- 重算本身 incomplete（缺读取器/覆盖不全/超预算）→ `comparison.status=incomplete`（rc1），
+  即使被核回执也声明 incomplete 且逐槽一致，也**不得**记成 `match`（0 只留给通过）。
+
 ## 7. 聚合退出码
 
 | 码 | 含义 | 触发 |
@@ -215,6 +262,10 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
    必须在 R2.1 测试中覆盖。
 5. 逻辑 ID 与文件名分离：`delivery_id` 是逻辑 ID，也是文件名基名；不得把
    工件 sha、时间戳、序号拼进文件名。
+6. `receipt verify` 的发布面：`match` / `mismatch` / `incomplete` 是正式结论，可发布
+   `<delivery_id>.verify.json`；`invalid_input`（rc2）/ `contract_breach`（rc3）不是结论，
+   只把带 `staged_only=true` 的诊断片段留在 `.staging/<delivery_id>.verify.json`，
+   **不覆盖**上一次最终件。诊断片段不是契约对象，不得被当成 verify 结果引用。
 
 ## 10. 核心 / 可选 / 归档边界
 
@@ -239,15 +290,17 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 - 不读取 Agent 会话过程做评价（那是 traceproof）；
 - 不把“整件哈希相同”扩大成“所有语义均正确”；
 - 不在读取器覆盖不全时出 `accepted`；
-- `receipt verify` 未实现（R2.1b）：不得把单侧回执说成“双边复验完成”。
+- 不把 `receipt verify` 的 `match` 说成“双边复验完成/第二干净环境/安全已证明”：它只是
+  **同机第二侧**按同一份 profile 重读重跑的对照结论；第二干净环境属 R2.2。
 
 ## 12. R2.1 / R2.2 待办（逐项状态）
 
-| # | 待办 | R2.1a 状态 |
+| # | 待办 | 状态 |
 |---|---|---|
 | 1 | 实现 `pack inspect`：真实 wheel 只读装载 + 条目事实 + RECORD 核对 | ✅ 已完成（wheel/zip；tar/tar.gz 读取器仍缺） |
 | 2 | 实现 `pack accept`：profile → 必需条目/器官 → 允许差 → receipt | ✅ 已完成（`artifact-drift` 适配器；回执三态与摘要闭包） |
-| 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ⛔ R2.1b |
-| 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` 已接通；manifest/profile/receipt 负例已迁成产品测试；其余 5 个适配器未接 |
+| 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ✅ 已完成（R2.1b；两次重读、重建 manifest、七轴槽位、五态对照） |
+| 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` 已接通；其余 5 个适配器未接（R2.1c） |
 | 5 | 两个干净环境的重跑证明（R2.2 硬门） | ⛔ R2.2 |
-| 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖） |
+| 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖；verify 的 invalid/breach 只留 staging） |
+| 7 | tar / tar.gz 读取器 | ⛔ R2.1c/R2.2（当前 rc2，不冒充已读） |

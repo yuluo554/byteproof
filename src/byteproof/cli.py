@@ -4,11 +4,13 @@
 
     byteproof list [--json]
     byteproof check <slug> --input <file|-> [--basis <file>] [--json]
-    byteproof pack inspect|accept ...      # R2.1a 单包验收（契约见 docs/r2-byteproof-contract.md）
+    byteproof pack inspect|accept ...      # R2.1a 单包验收
+    byteproof receipt verify ...           # R2.1b 第二侧重读重跑 + 第一处分歧
+    （契约见 docs/r2-byteproof-contract.md）
 
 退出码见 :mod:`byteproof.core.ledger`：0 无阻断 / 1 有阻断 / 2 输入不合法 / 3 契约违约。
-``pack`` 沿用同一组 0/1/2/3，但语义按 R2 契约聚合：0 验收通过 / 1 rejected 或
-incomplete / 2 输入非法 / 3 契约违约。
+``pack`` 与 ``receipt`` 沿用同一组 0/1/2/3，但语义按 R2 契约聚合：0 验收通过 /
+1 rejected 或 incomplete 或 verify mismatch / 2 输入非法 / 3 契约违约。
 
 **规则包从哪来**：``--basis`` 给了就用它；没给就找随包分发的
 ``byteproof/data/<slug>.basis.json``（器官自己的规则包）；两者都没有才是空规则包
@@ -32,6 +34,7 @@ from byteproof.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractEr
 from byteproof.core.registry import PackMissing, all_packs, get
 from byteproof.pack.accept import accept_and_write, inspect_artifact
 from byteproof.pack.contract import ContractBreach
+from byteproof.pack.verify import verify_artifact
 
 PRODUCT = "byteproof"
 
@@ -86,6 +89,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="本回执由哪一侧生成（默认 sender）",
     )
     accept_parser.add_argument("--json", action="store_true", help="机器可读输出（acceptance-receipt）")
+
+    receipt_parser = subparsers.add_parser("receipt", help="R2 回执重验：receipt verify（第二侧重读重跑）")
+    receipt_sub = receipt_parser.add_subparsers(dest="receipt_command", metavar="{verify}")
+
+    verify_parser = receipt_sub.add_parser(
+        "verify", help="重读真实工件并重跑 profile 必需器官，对照被核回执，输出第一处分歧"
+    )
+    verify_parser.add_argument("--artifact", required=True, help="真实工件路径（与 pack accept 同一份字节）")
+    verify_parser.add_argument("--manifest", required=True, help="artifact-manifest JSON 路径（被核声明的来源标签）")
+    verify_parser.add_argument("--profile", required=True, help="acceptance-profile JSON 路径（验收政策）")
+    verify_parser.add_argument("--receipt", required=True, help="被核 acceptance-receipt JSON 路径（只当对照对象）")
+    verify_parser.add_argument("--out", required=True, help="输出目录（只写 <id>.verify.json 与 .staging/）")
+    verify_parser.add_argument(
+        "--party-id", default="verifier", help="重验方身份（1–80 字符，默认 verifier；写进 verifier.party_id）"
+    )
+    verify_parser.add_argument("--json", action="store_true", help="机器可读输出（receipt-verify）")
     return parser
 
 
@@ -103,6 +122,8 @@ def main(argv=None) -> int:
             return _cmd_check(args)
         if args.command == "pack":
             return _cmd_pack(args)
+        if args.command == "receipt":
+            return _cmd_receipt(args)
     except (ContractError, ContractBreach, PackMissing, RuleMissing) as exc:
         # 契约违约：无依据下 error、规则包版本缺失、规则/器官不存在、R2 对象自相矛盾
         print("%s: %s" % (type(exc).__name__, exc), file=sys.stderr)
@@ -234,6 +255,82 @@ def _cmd_pack_accept(args) -> int:
         print("incomplete %s" % ", ".join(result["incomplete_reasons"]))
     print("digest  %s" % digest)
     print("out     %s" % os.path.basename(final))
+    return exit_code
+
+
+def _cmd_receipt(args) -> int:
+    if args.receipt_command == "verify":
+        return _cmd_receipt_verify(args)
+    print("用法：byteproof receipt {verify} ...", file=sys.stderr)
+    return EXIT_INPUT
+
+
+def _cmd_receipt_verify(args) -> int:
+    verify, exit_code, final = verify_artifact(
+        args.artifact,
+        args.manifest,
+        args.profile,
+        args.receipt,
+        args.out,
+        party_id=args.party_id,
+    )
+    if args.json:
+        print(json.dumps(verify, ensure_ascii=False, indent=2))
+        return exit_code
+    reread = verify["reread"]
+    comparison = verify["comparison"]
+    recompute = verify["recompute"]
+    print("verify  :: %s (%s)" % (verify["delivery_id"], verify["verifier"]["party_id"]))
+    print(
+        "artifact %s sha=%s entries=%d/%d unchanged=%s"
+        % (
+            verify["artifact"]["filename"],
+            verify["artifact"]["sha256"],
+            reread["entries_read"],
+            reread["entries_total"],
+            str(reread["artifact_unchanged"]).lower(),
+        )
+    )
+    print(
+        "manifest claimed=%s recomputed=%s match=%s"
+        % (
+            reread["claimed_manifest_sha256"],
+            reread["recomputed_manifest_sha256"],
+            str(reread["manifest_match"]).lower(),
+        )
+    )
+    print(
+        "recompute %s entries=%d/%d auditors=%d/%d findings error=%d warn=%d info=%d"
+        % (
+            recompute["status"],
+            recompute["coverage_summary"]["required_entry_checked"],
+            recompute["coverage_summary"]["required_entry_total"],
+            recompute["coverage_summary"]["required_auditor_checked"],
+            recompute["coverage_summary"]["required_auditor_total"],
+            recompute["finding_counts"]["error"],
+            recompute["finding_counts"]["warn"],
+            recompute["finding_counts"]["info"],
+        )
+    )
+    print(
+        "compare  %s exit=%d mismatches=%d"
+        % (comparison["status"], verify["exit_code"], comparison["mismatch_count"])
+    )
+    first = comparison["first_divergence"]
+    if first is not None:
+        anchor = first.get("path") or first.get("entry_id") or ""
+        print(
+            "first    #%d %s %s%s"
+            % (
+                first["sequence"],
+                first["kind"],
+                first.get("field") or "",
+                (" @" + anchor) if anchor else "",
+            )
+        )
+        print("  left   %r" % (first["left_value"],))
+        print("  right  %r" % (first["right_value"],))
+    print("out      %s" % os.path.basename(final))
     return exit_code
 
 

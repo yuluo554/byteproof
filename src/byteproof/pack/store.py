@@ -90,23 +90,45 @@ def check_output_dir(out_dir: str) -> None:
         _check_output_file(entry)
 
 
-def stage_and_publish(out_dir: str, delivery_id: str, kind: str, payload, validate=None) -> str:
-    """先写暂存件，校验通过才原子替换最终件；失败不覆盖旧最终件。"""
+def serialize(payload) -> str:
+    """四类结论文件的唯一序列化公式（落盘与重算摘要共用同一份字节形态）。"""
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def _write_staging(base: Path, delivery_id: str, kind: str, payload) -> tuple:
     name = _safe_file_name(delivery_id, kind)
-    base = _base_dir(out_dir)
     check_output_dir(str(base))
     base.mkdir(parents=True, exist_ok=True)
     staging_dir = _checked_child(base, STAGING_DIR)
     staging_dir.mkdir(exist_ok=True)
     staging = _checked_child(staging_dir, name)
     final = _checked_child(base, name)
-    text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     with staging.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
+        handle.write(serialize(payload))
+    return staging, final
+
+
+def stage_and_publish(out_dir: str, delivery_id: str, kind: str, payload, validate=None) -> str:
+    """先写暂存件，校验通过才原子替换最终件；失败不覆盖旧最终件。"""
+    staging, final = _write_staging(_base_dir(out_dir), delivery_id, kind, payload)
     if validate is not None:
         validate(payload)
     os.replace(staging, final)
     return str(final)
+
+
+def stage_only(out_dir: str, delivery_id: str, kind: str, payload) -> str:
+    """只写暂存件、**不发布**（``receipt verify`` 的 invalid/breach 诊断路径）。
+
+    契约 §9.2：contract_breach / invalid_input 不是正式结论，半成品只留在
+    ``.staging/``；同名暂存件会被下一次成功运行替换。写入失败不抛（诊断不能
+    反过来把真正的失败码改掉），返回路径或空串。
+    """
+    try:
+        staging, _ = _write_staging(_base_dir(out_dir), delivery_id, kind, payload)
+    except (OSError, ValueError, ContractBreach):
+        return ""
+    return str(staging)
 
 
 def read_json_object(path: str, label: str) -> dict:

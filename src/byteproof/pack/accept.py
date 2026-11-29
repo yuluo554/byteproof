@@ -77,7 +77,41 @@ def accept_artifact(
     manifest = store.read_json_object(manifest_path, "manifest")
     contract.validate_profile(profile)
     contract.validate_manifest(manifest)
+    receipt, digest = accept_core(
+        artifact=artifact,
+        manifest=manifest,
+        manifest_sha256=reader.file_sha256(manifest_path),
+        profile=profile,
+        profile_sha256=reader.file_sha256(profile_path),
+        baseline=baseline,
+        party=party,
+    )
+    return receipt, receipt["exit_code"], digest
 
+
+def accept_core(
+    *,
+    artifact: str,
+    manifest: dict,
+    manifest_sha256: str,
+    profile: dict,
+    profile_sha256: str,
+    baseline=None,
+    party: str = "sender",
+    reading=None,
+):
+    """纯重算核心（``pack accept`` 与 ``receipt verify`` 共用）：读/复用重读 → 回执。
+
+    调用方负责读文件、校验 manifest/profile，并给出两者的**文件 sha256**
+    （回执 identity 用它）。``reading`` 给了就直接用这次重读结果（``receipt verify``
+    复用同一份重读事实，保证"重算数值来自重读"）；不给则本函数自己
+    ``reader.read_entries``。
+
+    契约不变：manifest 只当"待核对的声明"，条目事实一律来自重读；manifest 与重读
+    不一致即契约违约（``pack accept`` 的对外语义由 :func:`accept_artifact` 保持）。
+    """
+    if party not in contract.SIDES:
+        raise contract.InputInvalid("--party 只允许 sender/receiver：%r" % (party,))
     if manifest["delivery_id"] != profile["delivery_id"]:
         raise contract.ContractBreach(
             "manifest.delivery_id 与 profile.delivery_id 不一致：%s != %s"
@@ -93,8 +127,12 @@ def accept_artifact(
     source = Path(artifact)
     if not source.is_file():
         raise contract.InputInvalid("工件不存在或不是文件：%s" % artifact)
-    observed_sha = reader.file_sha256(str(source))
-    observed_size = source.stat().st_size
+    if reading is None:
+        observed_sha = reader.file_sha256(str(source))
+        observed_size = source.stat().st_size
+    else:
+        observed_sha = reading["sha256"]
+        observed_size = reading["size_bytes"]
     if observed_sha != manifest["artifact"]["sha256"]:
         raise contract.ContractBreach(
             "工件整件 sha256 与 manifest 不一致（identity 违约）：%s != %s"
@@ -119,7 +157,8 @@ def accept_artifact(
     observed = None
     baseline_reading = None
     if reader_ready:
-        observed = reader.read_entries(str(source), limits=profile["budget"])
+        # reading 给了就复用调用方那次重读（receipt verify 与它自己的 reread 是同一份事实）。
+        observed = reading if reading is not None else reader.read_entries(str(source), limits=profile["budget"])
         if observed["format"] != fmt:
             raise contract.ContractBreach(
                 "工件容器格式与 profile 不一致：文件名判定 %s，profile=%s" % (observed["format"], fmt)
@@ -291,10 +330,10 @@ def accept_artifact(
             "size_bytes": observed_size,
             "sha256": observed_sha,
         },
-        "profile": {"delivery_id": profile["delivery_id"], "sha256": reader.file_sha256(profile_path)},
+        "profile": {"delivery_id": profile["delivery_id"], "sha256": profile_sha256},
         "manifest": {
             "delivery_id": manifest["delivery_id"],
-            "sha256": reader.file_sha256(manifest_path),
+            "sha256": manifest_sha256,
             "status": manifest["coverage"]["status"],
         },
     }
@@ -334,7 +373,7 @@ def accept_artifact(
     # 不冒充"已经比对过"（真正的对照属 receipt verify / R2.1b）。
     receipt["comparison"]["counterpart"]["receipt_digest"] = digest
     contract.validate_receipt(receipt)
-    return receipt, receipt["exit_code"], digest
+    return receipt, digest
 
 
 def accept_and_write(

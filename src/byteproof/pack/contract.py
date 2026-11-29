@@ -26,9 +26,9 @@ PROFILE_SCHEMA = "byteproof.r2.profile/1"
 RECEIPT_SCHEMA = "byteproof.r2.receipt/1"
 VERIFY_SCHEMA = "byteproof.r2.verify/1"
 
-#: 四类结论文件后缀（verify 属 R2.1b，不实现）。
+#: 四类结论文件后缀。
 KINDS = ("manifest", "profile", "receipt", "verify")
-IMPLEMENTED_KINDS = ("manifest", "receipt")
+IMPLEMENTED_KINDS = ("manifest", "receipt", "verify")
 
 STAGING_DIR = ".staging"
 
@@ -64,6 +64,18 @@ INCOMPLETE_REASONS = frozenset(
     )
 )
 DIVERGENCE_KINDS = ("artifact_sha256", "entry_hash", "coverage", "finding", "status", "field")
+
+#: ``receipt verify`` 的五态对照结论（与 receipt-verify schema 的 enum 逐项一致）。
+COMPARISONS = ("match", "mismatch", "incomplete", "invalid_input", "contract_breach")
+
+#: 对照结论 -> 聚合退出码（契约 §6/§7）：只有 match 是 0，两种 incomplete 面都是 1。
+COMPARISON_EXIT = {"match": 0, "mismatch": 1, "incomplete": 1, "invalid_input": 2, "contract_breach": 3}
+
+#: ``recompute.source`` 常量：只以真实工件 + profile 为语义输入。
+RECOMPUTE_SOURCE = "artifact+profile"
+
+#: ``integrity.scope`` 常量：只回答字节/输入摘要，不回答 correctness。
+INTEGRITY_SCOPE = "artifact_and_inputs"
 
 #: profile ``allowances.metadata_facts[].fact`` 白名单（与 schema enum 逐项一致）。
 METADATA_FACT_KEYS = (
@@ -119,6 +131,19 @@ RECEIPT_REQUIRED = (
     "findings",
     "result",
     "receipt_digest",
+    "comparison",
+    "exit_code",
+)
+VERIFY_REQUIRED = (
+    "schema",
+    "delivery_id",
+    "verifier",
+    "artifact",
+    "profile_ref",
+    "receipt_ref",
+    "reread",
+    "recompute",
+    "integrity",
     "comparison",
     "exit_code",
 )
@@ -529,10 +554,14 @@ def canonical_json(payload) -> str:
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def sha256_of_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def receipt_digest(receipt: Mapping) -> str:
     """``identity + coverage + findings + result`` 的规范 JSON 之 sha256（不含 party/comparison）。"""
     payload = {key: receipt[key] for key in ("identity", "coverage", "findings", "result")}
-    return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+    return sha256_of_text(canonical_json(payload))
 
 
 def seal_receipt(receipt: dict) -> dict:
@@ -542,7 +571,13 @@ def seal_receipt(receipt: dict) -> dict:
     return receipt
 
 
-def validate_receipt(receipt) -> dict:
+def validate_receipt(receipt, check_digest: bool = True) -> dict:
+    """回执形状 + 状态闭包 + 摘要自洽。
+
+    ``check_digest=False`` 只给 ``receipt verify`` 用：被核回执是**对照对象**，
+    它自己的 ``receipt_digest`` 与内容不自洽时必须能被定位成第一处分歧，
+    而不是让重验直接停在"输入违约"。``pack accept`` 恒用默认值。
+    """
     _need_keys(receipt, "receipt", RECEIPT_REQUIRED)
     _no_extra_keys(receipt, "receipt", RECEIPT_REQUIRED)
     _need_const(receipt["schema"], "receipt.schema", RECEIPT_SCHEMA)
@@ -776,7 +811,7 @@ def validate_receipt(receipt) -> dict:
             _breach("receipt.status=incomplete 必须 exit_code=1")
 
     _need_sha(receipt["receipt_digest"], "receipt.receipt_digest")
-    if receipt["receipt_digest"] != receipt_digest(receipt):
+    if check_digest and receipt["receipt_digest"] != receipt_digest(receipt):
         _breach("receipt.receipt_digest 与 identity+coverage+findings+result 的规范摘要不一致")
 
     comparison = _need_object(receipt["comparison"], "receipt.comparison")
@@ -816,3 +851,225 @@ def validate_receipt(receipt) -> dict:
     if receipt["exit_code"] not in (0, 1, 2, 3):
         _breach("receipt.exit_code 只允许 0/1/2/3（实际 %r）" % (receipt["exit_code"],))
     return receipt
+
+
+# ── receipt-verify ─────────────────────────────────────────────────────────
+def _need_divergence(value, where: str):
+    divergence = _need_object(value, where)
+    keys = ("kind", "sequence", "left_value", "right_value")
+    _need_keys(divergence, where, keys)
+    _no_extra_keys(divergence, where, keys + ("path", "entry_id", "field", "byte_offset"))
+    _need_enum(divergence["kind"], where + ".kind", DIVERGENCE_KINDS)
+    _need_int(divergence["sequence"], where + ".sequence")
+    for label in ("left_value", "right_value"):
+        item = divergence[label]
+        if item is not None and not isinstance(item, (str, int, bool)):
+            _breach("%s.%s 只允许字符串/整数/布尔/null" % (where, label))
+    for label, maximum in (("path", 1024), ("entry_id", 2048), ("field", 512)):
+        if label in divergence:
+            _need_str(divergence[label], "%s.%s" % (where, label), maximum=maximum)
+    if "byte_offset" in divergence:
+        _need_int(divergence["byte_offset"], where + ".byte_offset")
+    return divergence
+
+
+def validate_verify(verify) -> dict:
+    """``receipt-verify`` 形状 + 对照闭包。
+
+    除 schema 的 const/enum/required 外，这里拒绝四类"看起来通过"的写法：
+
+    * ``recompute.trusted_receipt_numbers`` / ``trusted_receipt_results`` 为真
+      （把被核回执的数字/结论当输入）；
+    * ``integrity.scope`` 写成 ``correctness``（把哈希一致冒充内容正确）；
+    * ``comparison.status`` 与 ``exit_code`` 不对应（``match`` 必须 0，``mismatch`` /
+      ``incomplete`` 必须 1，``invalid_input`` 必须 2，``contract_breach`` 必须 3）；
+    * ``match`` 却带第一处分歧或 ``mismatch_count`` 为 0，或 ``incomplete`` 而重算
+      并不 incomplete。
+    """
+    _need_keys(verify, "verify", VERIFY_REQUIRED)
+    _no_extra_keys(verify, "verify", VERIFY_REQUIRED)
+    _need_const(verify["schema"], "verify.schema", VERIFY_SCHEMA)
+    _need_delivery_id(verify["delivery_id"], "verify.delivery_id")
+
+    verifier = _need_object(verify["verifier"], "verify.verifier")
+    verifier_keys = ("party_id", "tool")
+    _need_keys(verifier, "verify.verifier", verifier_keys)
+    _no_extra_keys(verifier, "verify.verifier", verifier_keys)
+    _need_str(verifier["party_id"], "verify.verifier.party_id", maximum=80)
+    _need_str(verifier["tool"], "verify.verifier.tool", maximum=80)
+
+    artifact = _need_object(verify["artifact"], "verify.artifact")
+    artifact_keys = ("filename", "format", "size_bytes", "sha256")
+    _need_keys(artifact, "verify.artifact", artifact_keys)
+    _no_extra_keys(artifact, "verify.artifact", artifact_keys)
+    _need_str(artifact["filename"], "verify.artifact.filename", maximum=255)
+    if not FILE_NAME_RE.match(artifact["filename"]):
+        _breach("verify.artifact.filename 不得含路径分隔符或盘符冒号")
+    _need_enum(artifact["format"], "verify.artifact.format", FORMATS)
+    _need_int(artifact["size_bytes"], "verify.artifact.size_bytes", minimum=1)
+    _need_sha(artifact["sha256"], "verify.artifact.sha256")
+
+    for label in ("profile_ref",):
+        ref = _need_object(verify[label], "verify.%s" % label)
+        ref_keys = ("delivery_id", "sha256")
+        _need_keys(ref, "verify.%s" % label, ref_keys)
+        _no_extra_keys(ref, "verify.%s" % label, ref_keys)
+        _need_delivery_id(ref["delivery_id"], "verify.%s.delivery_id" % label)
+        _need_sha(ref["sha256"], "verify.%s.sha256" % label)
+        if ref["delivery_id"] != verify["delivery_id"]:
+            _breach("verify.%s.delivery_id 必须等于 verify.delivery_id" % label)
+
+    receipt_ref = _need_object(verify["receipt_ref"], "verify.receipt_ref")
+    receipt_ref_keys = ("delivery_id", "sha256", "status", "receipt_digest", "artifact_sha256", "manifest_sha256")
+    _need_keys(receipt_ref, "verify.receipt_ref", receipt_ref_keys)
+    _no_extra_keys(receipt_ref, "verify.receipt_ref", receipt_ref_keys)
+    _need_delivery_id(receipt_ref["delivery_id"], "verify.receipt_ref.delivery_id")
+    if receipt_ref["delivery_id"] != verify["delivery_id"]:
+        _breach("verify.receipt_ref.delivery_id 必须等于 verify.delivery_id")
+    _need_enum(receipt_ref["status"], "verify.receipt_ref.status", STATUSES)
+    for key in ("sha256", "receipt_digest", "artifact_sha256", "manifest_sha256"):
+        _need_sha(receipt_ref[key], "verify.receipt_ref.%s" % key)
+
+    reread = _need_object(verify["reread"], "verify.reread")
+    reread_keys = (
+        "artifact_sha256_before",
+        "artifact_sha256_after",
+        "artifact_unchanged",
+        "entries_total",
+        "entries_read",
+        "claimed_manifest_sha256",
+        "recomputed_manifest_sha256",
+        "manifest_match",
+    )
+    _need_keys(reread, "verify.reread", reread_keys)
+    _no_extra_keys(reread, "verify.reread", reread_keys)
+    for key in ("artifact_sha256_before", "artifact_sha256_after"):
+        _need_sha(reread[key], "verify.reread.%s" % key)
+    _need_const(reread["artifact_unchanged"], "verify.reread.artifact_unchanged", True)
+    total = _need_int(reread["entries_total"], "verify.reread.entries_total")
+    read = _need_int(reread["entries_read"], "verify.reread.entries_read")
+    if read > total:
+        _breach("verify.reread.entries_read 不得大于 entries_total（%d > %d）" % (read, total))
+    for key in ("claimed_manifest_sha256", "recomputed_manifest_sha256"):
+        _need_sha(reread[key], "verify.reread.%s" % key)
+    if not isinstance(reread["manifest_match"], bool):
+        _breach("verify.reread.manifest_match 必须是布尔")
+    if reread["manifest_match"] != (reread["claimed_manifest_sha256"] == reread["recomputed_manifest_sha256"]):
+        _breach("verify.reread.manifest_match 必须等于两份 manifest 摘要是否相等")
+    if reread["artifact_sha256_before"] != reread["artifact_sha256_after"]:
+        _breach("verify.reread 读取前后工件 sha256 必须相等（只读门）")
+    if reread["artifact_sha256_before"] != artifact["sha256"]:
+        _breach("verify.reread 的工件 sha256 必须等于 verify.artifact.sha256")
+
+    recompute = _need_object(verify["recompute"], "verify.recompute")
+    recompute_keys = (
+        "performed",
+        "trusted_receipt_numbers",
+        "trusted_receipt_results",
+        "source",
+        "status",
+        "coverage_summary",
+        "finding_counts",
+        "first_divergence",
+    )
+    _need_keys(recompute, "verify.recompute", recompute_keys)
+    _no_extra_keys(recompute, "verify.recompute", recompute_keys)
+    _need_const(recompute["performed"], "verify.recompute.performed", True)
+    _need_const(recompute["trusted_receipt_numbers"], "verify.recompute.trusted_receipt_numbers", False)
+    _need_const(recompute["trusted_receipt_results"], "verify.recompute.trusted_receipt_results", False)
+    _need_const(recompute["source"], "verify.recompute.source", RECOMPUTE_SOURCE)
+    _need_enum(recompute["status"], "verify.recompute.status", STATUSES)
+
+    summary = _need_object(recompute["coverage_summary"], "verify.recompute.coverage_summary")
+    summary_keys = (
+        "required_entry_total",
+        "required_entry_checked",
+        "required_auditor_total",
+        "required_auditor_checked",
+        "status",
+    )
+    _need_keys(summary, "verify.recompute.coverage_summary", summary_keys)
+    _no_extra_keys(summary, "verify.recompute.coverage_summary", summary_keys)
+    for key in summary_keys[:-1]:
+        _need_int(summary[key], "verify.recompute.coverage_summary.%s" % key)
+    _need_enum(summary["status"], "verify.recompute.coverage_summary.status", MANIFEST_STATUSES)
+    if summary["required_entry_checked"] > summary["required_entry_total"]:
+        _breach("verify.recompute.coverage_summary.required_entry_checked 不得大于总数")
+    if summary["required_auditor_checked"] > summary["required_auditor_total"]:
+        _breach("verify.recompute.coverage_summary.required_auditor_checked 不得大于总数")
+    if summary["status"] == "complete" and (
+        summary["required_entry_checked"] != summary["required_entry_total"]
+        or summary["required_auditor_checked"] != summary["required_auditor_total"]
+    ):
+        _breach("verify.recompute.coverage_summary.status=complete 要求必需项全部 checked")
+
+    counts = _need_object(recompute["finding_counts"], "verify.recompute.finding_counts")
+    counts_keys = ("error", "warn", "info", "blocking")
+    _need_keys(counts, "verify.recompute.finding_counts", counts_keys)
+    _no_extra_keys(counts, "verify.recompute.finding_counts", counts_keys)
+    for key in counts_keys:
+        _need_int(counts[key], "verify.recompute.finding_counts.%s" % key)
+    if counts["blocking"] > counts["error"]:
+        _breach("verify.recompute.finding_counts.blocking 不得大于 error（只有 error 可阻断）")
+    if recompute["status"] == "accepted" and (counts["error"] or counts["blocking"]):
+        _breach("verify.recompute.status=accepted 不得带 error/blocking 缺陷")
+    if recompute["status"] == "accepted" and summary["status"] != "complete":
+        _breach("verify.recompute.status=accepted 要求重算覆盖 complete")
+
+    recompute_first = recompute["first_divergence"]
+    if recompute_first is not None:
+        _need_divergence(recompute_first, "verify.recompute.first_divergence")
+
+    integrity = _need_object(verify["integrity"], "verify.integrity")
+    integrity_keys = ("scope", "artifact_sha256_recheck", "profile_sha256_recheck", "manifest_sha256_recheck")
+    _need_keys(integrity, "verify.integrity", integrity_keys)
+    _no_extra_keys(integrity, "verify.integrity", integrity_keys)
+    _need_const(integrity["scope"], "verify.integrity.scope", INTEGRITY_SCOPE)
+    for key in integrity_keys[1:]:
+        if not isinstance(integrity[key], bool):
+            _breach("verify.integrity.%s 必须是布尔" % key)
+    if integrity["artifact_sha256_recheck"] != (
+        verify["artifact"]["sha256"] == receipt_ref["artifact_sha256"]
+    ):
+        _breach("verify.integrity.artifact_sha256_recheck 必须等于重读 sha256 与回执声明是否相等")
+    if integrity["manifest_sha256_recheck"] != (
+        reread["claimed_manifest_sha256"] == receipt_ref["manifest_sha256"]
+    ):
+        _breach("verify.integrity.manifest_sha256_recheck 必须等于 manifest 文件摘要与回执声明是否相等")
+
+    comparison = _need_object(verify["comparison"], "verify.comparison")
+    comparison_keys = ("status", "first_divergence", "mismatch_count")
+    _need_keys(comparison, "verify.comparison", comparison_keys)
+    _no_extra_keys(comparison, "verify.comparison", comparison_keys)
+    _need_enum(comparison["status"], "verify.comparison.status", COMPARISONS)
+    mismatches = _need_int(comparison["mismatch_count"], "verify.comparison.mismatch_count")
+    comparison_first = comparison["first_divergence"]
+    if comparison_first is not None:
+        _need_divergence(comparison_first, "verify.comparison.first_divergence")
+    if comparison_first != recompute_first:
+        _breach("verify.comparison.first_divergence 必须与 recompute.first_divergence 一致")
+    if mismatches and comparison_first is None:
+        _breach("verify.comparison.mismatch_count > 0 时必须给出 first_divergence")
+
+    state = comparison["status"]
+    if state == "match":
+        if comparison_first is not None or mismatches:
+            _breach("verify.comparison.status=match 要求 first_divergence=null 且 mismatch_count=0")
+        if recompute["status"] != receipt_ref["status"]:
+            _breach("verify.comparison.status=match 要求重算状态与被核回执一致")
+        if not all(integrity[key] for key in integrity_keys[1:]):
+            _breach("verify.comparison.status=match 要求三项输入摘要重核全部为真")
+    elif state == "mismatch":
+        if comparison_first is None or not mismatches:
+            _breach("verify.comparison.status=mismatch 必须给出 first_divergence 且 mismatch_count≥1")
+    elif state == "incomplete":
+        if recompute["status"] != "incomplete":
+            _breach("verify.comparison.status=incomplete 要求重算也是 incomplete")
+
+    _need_int(verify["exit_code"], "verify.exit_code")
+    if verify["exit_code"] != COMPARISON_EXIT[state]:
+        _breach(
+            "verify.exit_code 必须与 comparison.status 对应：%s -> %d（实际 %r）"
+            % (state, COMPARISON_EXIT[state], verify["exit_code"])
+        )
+    return verify

@@ -29,7 +29,7 @@
 
 ---
 
-## R2 主体：双边工件验收（**目标契约，`pack` 命令尚未实现**）
+## R2 主体：双边工件验收（`pack inspect` / `pack accept` / `receipt verify` 已实现）
 
 > 交付双方用**同一份验收约定**，各自离线生成**同一张验收回执**；争议定位到工件条目、
 > 字段或字节。不是泛化“缺陷账本”，也不以预解析 JSON 冒充真实工件读取。
@@ -51,12 +51,31 @@
    `trusted_receipt_numbers` / `trusted_receipt_results` 必须为 `false`；
    `integrity`（字节/输入摘要）与 `recompute`（语义）分开。
 
-聚合退出码沿用 **0/1/2/3**：0 = accepted 且无阻断；1 = rejected/incomplete/必需未检/
-verify mismatch；2 = 输入不合法；3 = 契约违约。该口径不改变单器官 `check` 的语义。
-26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
+```console
+$ byteproof pack inspect --artifact demo-1.0-py3-none-any.whl --delivery-id BP-R2-WHEEL-001 --out out
+$ byteproof pack accept  --artifact demo-1.0-py3-none-any.whl \
+    --manifest out/BP-R2-WHEEL-001.manifest.json \
+    --profile out/BP-R2-WHEEL-001.profile.json --out out
+$ byteproof receipt verify --artifact demo-1.0-py3-none-any.whl \
+    --manifest out/BP-R2-WHEEL-001.manifest.json \
+    --profile out/BP-R2-WHEEL-001.profile.json \
+    --receipt out/BP-R2-WHEEL-001.receipt.json --out out [--json]
+```
 
-- 契约：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
-- 真实工件门实测（wheel 258 条目、篡改/噪声、12 负例）：[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)
+`receipt verify` 的五态对照：`match`(0) / `mismatch`(1) / `incomplete`(1) /
+`invalid_input`(2) / `contract_breach`(3)。第一处分歧的确定性顺序是
+**① 整件 sha → ② 必需条目（path UTF-8 序）→ ③ 必需器官（字典序）→ ④ findings
+（path, rule_id, finding_id）→ ⑤ result 计数与原因 → ⑥ profile/manifest 摘要 →
+⑦ 回执摘要**；`match` 时 `first_divergence=null`。`match`/`mismatch`/`incomplete` 发布
+`<delivery_id>.verify.json`；`invalid_input`/`contract_breach` 只留 `.staging/` 诊断。
+
+聚合退出码沿用 **0/1/2/3**：0 = accepted 且无阻断；1 = rejected/incomplete/必需未检/
+verify mismatch 或 verify incomplete；2 = 输入不合法；3 = 契约违约。该口径不改变单器官
+`check` 的语义。26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
+
+- 契约（含 §6.1 重验口径与七轴槽位）：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
+- 真实工件门实测（R2.0 wheel 258 条目/12 负例、R2.1a 回执、R2.1b verify 264 条目）：
+  [`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)
 - 器官边界与输入适配缺口：[`docs/r2-organ-boundaries.md`](docs/r2-organ-boundaries.md)
 - manifest 示例（来自真实 wheel，不含 wheel）：[`samples/r2-contract/artifact-manifest.example.json`](samples/r2-contract/artifact-manifest.example.json)
 
@@ -156,9 +175,25 @@ byteproof pack accept --artifact dist/byteproof-0.1.0-py3-none-any.whl \
 `pack accept` 不信任 manifest 里的数字：条目事实一律从工件重读；manifest 与重读不一致
 即契约违约（退出码 3）。内容差要传 `--baseline <旧工件>` 才做两份真实工件之间的差异归因；
 不传时比较基准只回答「manifest 与实际工件是否一致」，不声称版本间原始字节 residual。
-`receipt verify`（第二侧重读对照）属 R2.1b，尚未实现；契约与实测边界见
+
+第二侧重验（R2.1b：`receipt verify`）：
+
+```bash
+# 3) 重读工件 + 重跑 profile 必需器官 -> 与被核回执对照 -> receipt-verify
+byteproof receipt verify --artifact dist/byteproof-0.1.0-py3-none-any.whl \
+  --manifest out/BP-R2-WHEEL-001.manifest.json \
+  --profile out/BP-R2-WHEEL-001.profile.json \
+  --receipt out/BP-R2-WHEEL-001.receipt.json \
+  --out out/ --party-id verifier [--json]
+```
+
+它两次只读装载同一份字节（一次按 manifest 声明的 limits 重建 manifest 身份，一次按
+profile `budget` 重跑），再用 `pack accept` 的同一纯函数重算回执；被核回执的数字与结论
+都不进入重算。对照范围是 `identity + coverage + findings + result`，所以 `party` /
+`comparison` 的差异不会把 match 判成 mismatch。边界：只接通 `artifact-drift`、只支持
+wheel/zip、同机实测（不是 R2.2 的第二干净环境），也不回答 correctness。契约与实测见
 [`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md) 与
-[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)。
+[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md) §11。
 
 ---
 

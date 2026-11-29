@@ -1,12 +1,14 @@
-# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a 实跑）
+# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a/R2.1b 实跑）
 
 > 本页记录 R2 的真实工件实跑证据。**R2.0 段**：真实 wheel 构建、只读 manifest、
 > 受控篡改/允许噪声、核心 6 输入适配缺口、四份 schema 正负例与文件名负控。
 > **R2.1a 段（§10）**：`pack inspect` / `pack accept` 已实现后的实测命令、真实 wheel
 > 回执、mtime 噪声 budget 矩阵、内容篡改定位、适配层事实过滤与边界。
+> **R2.1b 段（§11）**：`receipt verify` 已实现后的实测命令、真实 wheel 的 match 正例、
+> 七轴第一处分歧矩阵（工件字节 / 回执摘要 / manifest / profile / 缺适配器 / 自相矛盾）。
 >
-> `receipt verify` 仍属 R2.1b（未实现）；本页所有实测均为**同机**，不构成 R2.2 的
-> “第二干净环境”声明。样本只提交 manifest 示例，**不提交 wheel**。
+> 本页所有实测均为**同机**，不构成 R2.2 的“第二干净环境”声明。样本只提交 manifest
+> 示例，**不提交 wheel**。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)，边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
@@ -30,7 +32,7 @@
 | 新增产品测试 | 0 | 0 | ✅ |
 | wheel 入仓 | 0 | 0（仅 manifest 示例） | ✅ |
 | R2.1a `pack inspect` / `pack accept` | 真实 wheel 可只读装载并出三态回执 | 258/258 条目、2/2 必需条目、1/1 必需器官；§10 | ✅ |
-| R2.1a `receipt verify` | 属 R2.1b | 未实现（不产出 `.verify.json`） | ⛔ 本批不做 |
+| R2.1b `receipt verify` | 第二侧重读重跑 + 第一处分歧 | 264/264 条目重读、`match` rc0；七轴篡改矩阵全部定位；§11 | ✅ |
 
 ## 1. 开工基线（逐项复核）
 
@@ -180,6 +182,12 @@ findings 为 1 warn + 1 info；`status=accepted`，`exit_code=0`。
 **边界**：以上两侧回执在同一主机、两个独立临时目录生成；这不是 R2.2 的“第二干净环境”
 声明。R2.2 必须在另一干净环境重跑并比对字节/语义。
 
+> **R2.1b 口径修正（以 §11 为准）**：上面对“篡改 manifest 条目 hash”的第一处分歧预期
+> 是 R2.0 的草案。实现后的 `receipt verify` 用**重读字节重建 manifest**、不把被改
+> manifest 当比较基准，所以改 manifest 会先落在 ⑥ 输入摘要（`identity.manifest.sha256`
+> 与 `reread.recomputed_manifest_sha256`），② 条目轴只比“回执声明的必需条目 vs 重读”。
+> 两条都定位得到，但序号不同；契约顺序见 `r2-byteproof-contract.md` §6.1。
+
 ## 5. 核心 6 的真实输入适配缺口
 
 | 器官 | 器官现有输入 | 真实工件缺口（不得假定器官已读文件） |
@@ -290,8 +298,8 @@ reserved-name extra guards: PASS
 
 ## 9. R2.0 未解问题（R2.1a 收口状态）
 
-1. **产品命令未实现** -> R2.1a 已实现 `pack inspect` / `pack accept`；`receipt verify`
-   仍是 R2.1b，未实现（见 §10）。
+1. **产品命令未实现** -> R2.1a 已实现 `pack inspect` / `pack accept`，R2.1b 已实现
+   `receipt verify`（见 §10 / §11）。
 2. **核心 6 只通了 1 条**：R2.1a 仍只接通 `artifact-drift`；`config-drift` /
    `contract-drift` / `depcheck-live` / `merge-fidelity` / `version-audit` 的工件适配器
    未接，profile 若把它们列为必需 -> `incomplete`（`required_auditor_missing_reader`），
@@ -303,7 +311,8 @@ reserved-name extra guards: PASS
 5. **轮子不可逐字节复现**：R2.1a 的真实 wheel 证据同样记录本次构建的 sha，不承诺复现。
 6. **本轮 schema/负例/文件名检查是临时工具** -> 与 manifest/profile/receipt 相关的
    运行时校验已迁成产品测试（`tests/test_r2_pack.py`，含与 `docs/schemas` 的机械对账）；
-   `receipt verify` 相关负例仍属 R2.1b。
+   `receipt verify` 的运行时校验见 `tests/test_r2_verify.py`（含 verify schema 对账 +
+   自带极小 schema 校验器，不引第三方依赖）。
 
 ## 10. R2.1a 实跑（pack inspect / pack accept）
 
@@ -398,8 +407,9 @@ right = 重读 observed。因此它只回答「manifest 与实际工件是否一
 
 ### 10.6 R2.1a 边界（不得外推）
 
-1. `receipt verify` 未实现：不做第二侧重读对照，`comparison.agreement` 恒为
-   `not_compared`；`counterpart` 以本侧摘要占位（显式标 `not_compared`），不冒充已比对。
+1. `receipt verify` 在 R2.1b 已实现（§11）：第二侧重读重跑 + 第一处分歧；但仍是**同机**，
+   且重算只覆盖 `artifact-drift`。R2.1a 阶段的单侧回执里 `comparison.agreement` 仍恒为
+   `not_compared`、`counterpart` 以本侧摘要占位（显式标 `not_compared`），不冒充已比对。
 2. `party` 身份是固定标签（`sender` / `receiver` + `byteproof <version>`），不是密码学
    主体；双方应传**同一字节**的 manifest/profile（`identity.*.sha256` 按文件字节计）。
 3. 读取器只支持 wheel/zip；tar/tar.gz 的 profile -> `incomplete`（`reader_missing`）。
@@ -407,3 +417,85 @@ right = 重读 observed。因此它只回答「manifest 与实际工件是否一
 5. 同机实测，不是第二干净环境（R2.2）。
 6. 不做安全结论：`accepted` 只表示“按该 profile 的必需项与允许差通过”，不表示漏洞、
    许可证或运行时行为正确。
+
+## 11. R2.1b 实跑（receipt verify）
+
+> 本节全部实测在**同一台主机**的 `%TEMP%` 多个独立输出目录完成。**不是** R2.2 的
+> “第二干净环境”声明，也不构成“双边复验完成/安全已证明”。
+
+### 11.1 真实 wheel（本批构建，绝不入仓）
+
+```console
+$ # 工作树（= 本批提交内容）复制到 %TEMP%\r2-byteproof-r21b\src（不含 .git/.venv/tests）
+$ cd %TEMP%\r2-byteproof-r21b\src
+$ py -3.12 -m pip wheel --no-deps --no-build-isolation -w ../dist .
+Created wheel for byteproof: filename=byteproof-0.1.0-py3-none-any.whl
+  size=860502 sha256=f8c9f3c542d40ebda3177d9f49a2d1fb9d7d3c5554d1c0a6fa65e1574fbf73c2
+$ .venv/Scripts/byteproof.exe pack inspect --artifact <wheel> \
+    --delivery-id BP-R2-WHEEL-R21B --out <out>
+# rc = 0
+```
+
+| 项 | 实测 |
+|---|---|
+| 工件 | `byteproof-0.1.0-py3-none-any.whl`，860502 B |
+| 整件 sha256 | `f8c9f3c5…73c2` |
+| 条目 | **264 / 264**（`coverage=complete`，RECORD 264 行核对通过） |
+| 读取 | 前后 sha 一致（`artifact_unchanged=true`），未压缩字节 3021478 B |
+| 轮子可复现性 | 不承诺逐字节复现；每次构建记录当时 sha |
+
+profile：必需条目 2 个（`byteproof/__init__.py` + `byteproof/data/artifact-drift.basis.json`）、
+必需器官 1 个（`artifact-drift` v1，adapter `artifact-drift.container-facts/1`，
+`required_checks=["drift-t12"]`）、`allowances.metadata_facts=[zip.mtime/T1]`、`budget=["T1"]`。
+
+### 11.2 正例：inspect → accept → verify
+
+```console
+$ .venv/Scripts/byteproof.exe pack accept --artifact <wheel> --manifest <manifest> \
+    --profile <profile> --out <out>
+receipt :: BP-R2-WHEEL-R21B (sender)
+status  accepted exit=0        entries 2/2 checked        auditors 1/1 checked
+findings error=0 warn=0 info=1 digest  7413968b…76e7
+$ .venv/Scripts/byteproof.exe receipt verify --artifact <wheel> --manifest <manifest> \
+    --profile <profile> --receipt <receipt> --out <out>
+verify  :: BP-R2-WHEEL-R21B (verifier)
+manifest claimed=1d45ca96…e3fc recomputed=1d45ca96…e3fc match=true
+recompute accepted entries=2/2 auditors=1/1 findings error=0 warn=0 info=1
+compare  match exit=0 mismatches=0      # rc = 0
+```
+
+| 槽 | 实测 |
+|---|---|
+| `comparison` | `status=match`、`first_divergence=null`、`mismatch_count=0`、`exit_code=0` |
+| `reread` | 264/264；`artifact_sha256_before == after`；`manifest_match=true`（claimed=recomputed=`1d45ca96…e3fc`） |
+| `recompute` | `performed=true`、`source=artifact+profile`、两个 `trusted_*=false`、`status=accepted`、coverage 2/2 + 1/1、`finding_counts={error:0,warn:0,info:1,blocking:0}` |
+| `integrity` | `scope=artifact_and_inputs`，三项重核全 `true` |
+| `receipt_ref` | `status=accepted`、`receipt_digest=7413968b…76e7`、`sha256=1894341e…8c5f` |
+| 落盘 | `BP-R2-WHEEL-R21B.verify.json` 发布；`.staging/` 空 |
+
+### 11.3 篡改/输入矩阵（同机实测，逐项对撞）
+
+| 探针 | 做法 | 实测 |
+|---|---|---|
+| 工件字节变化（条目不变） | 同一 wheel 追加 16 字节（文件名不变，zip 仍可读） | `mismatch` rc1；第一分歧 `sequence=0`、`kind=artifact_sha256`、`identity.artifact.sha256`（`f8c9f3c5…` vs `f47b948f…`）；`manifest_match=false`；`recompute.status=accepted`（重算不吃旧回执的结论）；`mismatch_count=4` |
+| 回执摘要单独改 | `receipt_digest=0…0` | `mismatch` rc1；第一分歧 `sequence=35`、`field=receipt_digest`；`mismatch_count=2`（自洽 + 与重算摘要） |
+| manifest 容器事实改 | 改一条 `zip.mtime` | `mismatch` rc1；第一分歧 `sequence=33`、`field=identity.manifest.sha256`；`manifest_match=false`；`mismatch_count=3` |
+| profile 必需条目 hash 改 | 改 `required_entries[0].sha256` | `mismatch` rc1；第一分歧 `sequence=4`、`kind=entry_hash`、`coverage.required_entries.expected_sha256 @byteproof/__init__.py`；`recompute.status=rejected`；`mismatch_count=11` |
+| 必需器官缺适配器（profile 与回执同源） | `organ=merge-fidelity` | `incomplete` rc1；`first_divergence=null`、`mismatch_count=0`；`recompute.status=incomplete`（auditor 0/1）—— 双方一致但仍是 **incomplete，不得 match** |
+| 回执只改计数不加缺陷 | `result.error_count=1` | `contract_breach` rc3；`receipt.result.error_count 必须等于 findings 里 error 条数`；不发布最终件，`.staging/` 留 `staged_only=true` 诊断 |
+| 缺回执文件 | 指向不存在的路径 | rc2；`.staging/` 诊断 `comparison.status=invalid_input`；不发布最终件 |
+
+### 11.4 R2.1b 边界（不得外推）
+
+1. `receipt verify` 的 `match` 是**同机第二侧**的对照结论：证明“同一份字节 + 同一份 profile
+   重跑得到同一张回执”，**不**证明双边/双机（R2.2）或安全。
+2. 重算只覆盖 `artifact-drift` 一条真实适配；其余核心 5 个若为必需 -> `incomplete`。
+3. 读取器只有 wheel/zip；tar/tar.gz 与不可读容器 -> rc2（与 `pack inspect` 同口径），
+   不是“第二侧已验”。
+4. 带 `--baseline` 的回执（版本间差异归因）不可从 artifact+profile 复现，会以
+   `mismatch` 出现；`receipt verify` 不接 `--baseline`。
+5. `identity.artifact.filename` 属身份：即使字节相同，换文件名也是 `mismatch`（①第二槽）。
+6. 回执的 `party` / `parties` / `comparison` 不参与对照（范围 = `identity+coverage+
+   findings+result`），所以“谁签的、上次比过没有”不会把 match 判成 mismatch。
+7. 部分失败保留：`invalid_input` / `contract_breach` 只写 `.staging/<id>.verify.json`
+   诊断片段（`staged_only=true`），不覆盖上一次最终件、不冒充结论。
