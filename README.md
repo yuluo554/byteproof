@@ -27,6 +27,39 @@
 > - 本 README 下文的 `errcode-atlas …` 示例是**旧包历史示例**，已改为 `python -m errcode_atlas …` 模块方式；
 >   新入口 `byteproof` 只提供 `list` / `check`，不迁旧子命令
 
+---
+
+## R2 主体：双边工件验收（**目标契约，`pack` 命令尚未实现**）
+
+> 交付双方用**同一份验收约定**，各自离线生成**同一张验收回执**；争议定位到工件条目、
+> 字段或字节。不是泛化“缺陷账本”，也不以预解析 JSON 冒充真实工件读取。
+
+| 对象 | 落盘文件名 | 作用 |
+|---|---|---|
+| `artifact-manifest` | `<delivery_id>.manifest.json` | 工件身份、规范条目 ID、内容 hash、格式事实、覆盖/未读区域 |
+| `acceptance-profile` | `<delivery_id>.profile.json` | 验收范围、必需条目/器官、允许差、budget、政策版本 |
+| `acceptance-receipt` | `<delivery_id>.receipt.json` | `accepted` / `rejected` / `incomplete`、覆盖矩阵、缺陷位置/规则/证据、双方对照 |
+| `receipt-verify` | `<delivery_id>.verify.json` | 从真实工件 + profile 重读重跑，第一处分歧 |
+
+三条设计红线：
+
+1. **真实工件**：manifest 必须来自真实工件字节的只读读取（记录读取前后 sha256），
+   未支持/未覆盖区域显式标记；缺必检读取器或覆盖不全只能是 `incomplete`，不得 `accepted`。
+2. **政策驱动**：允许差、budget、必需条目/器官只在 profile；内容 hash 变化永不允许，
+   T12 不得进 budget；缺必检项不得通过。
+3. **重验不信任回执**：`receipt-verify` 只以真实工件 + profile 重算，
+   `trusted_receipt_numbers` / `trusted_receipt_results` 必须为 `false`；
+   `integrity`（字节/输入摘要）与 `recompute`（语义）分开。
+
+聚合退出码沿用 **0/1/2/3**：0 = accepted 且无阻断；1 = rejected/incomplete/必需未检/
+verify mismatch；2 = 输入不合法；3 = 契约违约。该口径不改变单器官 `check` 的语义。
+26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
+
+- 契约：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
+- 真实工件门实测（wheel 258 条目、篡改/噪声、12 负例）：[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)
+- 器官边界与输入适配缺口：[`docs/r2-organ-boundaries.md`](docs/r2-organ-boundaries.md)
+- manifest 示例（来自真实 wheel，不含 wheel）：[`samples/r2-contract/artifact-manifest.example.json`](samples/r2-contract/artifact-manifest.example.json)
+
 ```console
 $ byteproof list
 artifact-drift               1          构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集

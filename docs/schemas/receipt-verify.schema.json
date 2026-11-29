@@ -1,0 +1,414 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://yuluo554.github.io/byteproof/schemas/receipt-verify.schema.json",
+  "title": "byteproof R2 receipt verify",
+  "description": "R2.0 目标契约（byteproof.r2.verify/1）：从真实工件 + profile 重读重跑，给出是否与回执一致及第一处分歧。receipt verify 命令尚未实现。文档：docs/r2-byteproof-contract.md",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "delivery_id",
+    "verifier",
+    "artifact",
+    "profile_ref",
+    "receipt_ref",
+    "reread",
+    "recompute",
+    "integrity",
+    "comparison",
+    "exit_code"
+  ],
+  "properties": {
+    "schema": {
+      "const": "byteproof.r2.verify/1"
+    },
+    "delivery_id": {
+      "$ref": "#/definitions/delivery_id"
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["party_id", "tool"],
+      "properties": {
+        "party_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "artifact": {
+      "$ref": "#/definitions/artifact"
+    },
+    "profile_ref": {
+      "$ref": "#/definitions/input_ref"
+    },
+    "receipt_ref": {
+      "description": "被验证的回执身份与摘要。verify 只把它当对照对象，不当作计算输入。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery_id",
+        "sha256",
+        "status",
+        "receipt_digest",
+        "artifact_sha256",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "delivery_id": {
+          "$ref": "#/definitions/delivery_id"
+        },
+        "sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "status": {
+          "enum": ["accepted", "rejected", "incomplete"]
+        },
+        "receipt_digest": {
+          "$ref": "#/definitions/sha256"
+        },
+        "artifact_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "#/definitions/sha256"
+        }
+      }
+    },
+    "reread": {
+      "description": "重读事实：读取前后工件哈希、条目数与 manifest 摘要对照。artifact_unchanged 只能为 true。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_sha256_before",
+        "artifact_sha256_after",
+        "artifact_unchanged",
+        "entries_total",
+        "entries_read",
+        "claimed_manifest_sha256",
+        "recomputed_manifest_sha256",
+        "manifest_match"
+      ],
+      "properties": {
+        "artifact_sha256_before": {
+          "$ref": "#/definitions/sha256"
+        },
+        "artifact_sha256_after": {
+          "$ref": "#/definitions/sha256"
+        },
+        "artifact_unchanged": {
+          "const": true
+        },
+        "entries_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entries_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claimed_manifest_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "recomputed_manifest_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "manifest_match": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recompute": {
+      "description": "语义重算：只以真实工件 + profile 为输入。trusted_receipt_numbers/results 必须为 false。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "performed",
+        "trusted_receipt_numbers",
+        "trusted_receipt_results",
+        "source",
+        "status",
+        "coverage_summary",
+        "finding_counts",
+        "first_divergence"
+      ],
+      "properties": {
+        "performed": {
+          "const": true
+        },
+        "trusted_receipt_numbers": {
+          "const": false
+        },
+        "trusted_receipt_results": {
+          "const": false
+        },
+        "source": {
+          "const": "artifact+profile"
+        },
+        "status": {
+          "enum": ["accepted", "rejected", "incomplete"]
+        },
+        "coverage_summary": {
+          "$ref": "#/definitions/coverage_summary"
+        },
+        "finding_counts": {
+          "$ref": "#/definitions/finding_counts"
+        },
+        "first_divergence": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/divergence"
+            },
+            {
+              "const": null
+            }
+          ]
+        }
+      }
+    },
+    "integrity": {
+      "description": "完整性面：只回答字节与输入摘要是否重读一致，scope 不得写成 correctness。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "artifact_sha256_recheck",
+        "profile_sha256_recheck",
+        "manifest_sha256_recheck"
+      ],
+      "properties": {
+        "scope": {
+          "const": "artifact_and_inputs"
+        },
+        "artifact_sha256_recheck": {
+          "type": "boolean"
+        },
+        "profile_sha256_recheck": {
+          "type": "boolean"
+        },
+        "manifest_sha256_recheck": {
+          "type": "boolean"
+        }
+      }
+    },
+    "comparison": {
+      "description": "重算结论与回执声明的对照；第一处分歧必须落在最小序号。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "first_divergence", "mismatch_count"],
+      "properties": {
+        "status": {
+          "enum": ["match", "mismatch", "incomplete", "invalid_input", "contract_breach"]
+        },
+        "first_divergence": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/divergence"
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "mismatch_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "match"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "first_divergence": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "mismatch"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "first_divergence": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "mismatch_count": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "exit_code": {
+      "description": "0 = match；1 = mismatch/incomplete/必需未检；2 = 输入不合法；3 = 契约违约。",
+      "enum": [0, 1, 2, 3]
+    }
+  },
+  "definitions": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filename", "format", "size_bytes", "sha256"],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "pattern": "^[^\\\\/:*?\"<>|]+$",
+          "maxLength": 255
+        },
+        "format": {
+          "enum": ["wheel", "zip", "tar", "tar.gz"]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/definitions/sha256"
+        }
+      }
+    },
+    "input_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivery_id", "sha256"],
+      "properties": {
+        "delivery_id": {
+          "$ref": "#/definitions/delivery_id"
+        },
+        "sha256": {
+          "$ref": "#/definitions/sha256"
+        }
+      }
+    },
+    "coverage_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_entry_total",
+        "required_entry_checked",
+        "required_auditor_total",
+        "required_auditor_checked",
+        "status"
+      ],
+      "properties": {
+        "required_entry_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_entry_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_auditor_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_auditor_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": ["complete", "incomplete"]
+        }
+      }
+    },
+    "finding_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error", "warn", "info", "blocking"],
+      "properties": {
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocking": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "divergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "sequence", "left_value", "right_value"],
+      "properties": {
+        "kind": {
+          "enum": ["artifact_sha256", "entry_hash", "coverage", "finding", "status", "field"]
+        },
+        "sequence": {
+          "description": "确定性排序下的第一处分歧序号（从 0 起）；必须是最小序号。",
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "byte_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "left_value": {
+          "type": ["string", "integer", "boolean", "null"]
+        },
+        "right_value": {
+          "type": ["string", "integer", "boolean", "null"]
+        }
+      }
+    },
+    "delivery_id": {
+      "description": "交付逻辑 ID：同时是四个落盘文件的基名。拒绝 Windows 保留设备名 CON/PRN/AUX/NUL/COM1-9/LPT1-9（任意大小写）以及「保留名 + 扩展名」形态；不得含冒号。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(?![Cc][Oo][Nn](?:$|[.]))(?![Pp][Rr][Nn](?:$|[.]))(?![Aa][Uu][Xx](?:$|[.]))(?![Nn][Uu][Ll](?:$|[.]))(?![Cc][Oo][Mm][1-9](?:$|[.]))(?![Ll][Pp][Tt][1-9](?:$|[.]))(?!.*[.]$)[A-Za-z0-9][A-Za-z0-9._-]*$"
+    }
+  }
+}
