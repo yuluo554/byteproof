@@ -33,7 +33,7 @@ windows-latest]` 的两条独立 runner，`--os-label` 直接取 `${{ matrix.os 
 
 ```text
 build (ubuntu-latest)                        ← wheel 只在这里构建一次
-  checkout → setup-python 3.12
+  checkout → setup-python 3.12.10（四个 job 同一个补丁版本，见 §3.1）
   pip install -e ".[dev]" "setuptools>=68" wheel
   pip wheel --no-deps --no-build-isolation -w bundle/dist .
   pack inspect  → bundle/artifacts/<id>.manifest.json
@@ -83,6 +83,47 @@ wheel 的 zip 头带构建时刻，`pip wheel` **不承诺逐字节可复现**�
 `tools/r2_double_env.py` 的 `profile` / `accept` 模式在装配前也会自己核一遍
 `manifest.artifact.sha256 == 传入 wheel 的 sha256`，不一致直接 rc2 ——
 「拿 A 的 manifest 去验收 B」不能静默通过。
+
+### 3.1 受控变量：`reader.version` 是 Python **补丁版本**，且在哈希覆盖范围内
+
+这是 R2.2a 首推（run 46375991976）抓到的那一格，口径必须写死，否则“同一份字节”会被
+误读成“必然同一份 manifest”：
+
+```text
+manifest.reader.version = "%d.%d.%d" % sys.version_info[:3]      # src/byteproof/pack/reader.py
+```
+
+- 它是**生成方（`pack inspect`）运行时的 Python 补丁版本**，不是读取器协议版本；
+- 它在 `manifest` 里，因此进 `manifest` 的摘要，进而进 `receipt.identity.manifest.sha256`
+  与 `receipt_digest`；
+- `receipt verify` 按契约 §6.1 第 3 步**从字节重算**读取器事实，再用「claimed vs recomputed
+  的规范 JSON 摘要」做逐字节对照（`reread.manifest_match`、槽位 ⑥
+  `identity.manifest.sha256`）。
+
+于是：**两个环境的 Python 补丁版本不同 ⇒ 同一份 wheel、同一份 profile 也会得到不同的
+manifest 摘要 ⇒ `comparison=mismatch`（rc1）。** 首推实测：
+
+| 侧 | Python | claimed manifest sha256 | recomputed manifest sha256 | verify |
+|---|---|---|---|---|
+| build + accept (ubuntu-latest) | 3.12.16 | `2f42d92b…a862c3` | `2f42d92b…a862c3` | `match` rc0 |
+| accept (windows-latest) | 3.12.10 | `2f42d92b…a862c3` | `e4aee67c…d85d622` | `mismatch` rc1（第一分歧 `#34 reread.recomputed_manifest_sha256`） |
+
+整份 manifest 的差异只有 **1 个键**：`.reader.version`（`3.12.16` -> `3.12.10`）。
+265 个条目、`receipt.status=accepted`、`receipt_digest` 两侧**完全一致**。
+
+**处置（R2.2a-fix1）**：四个 job 的 `setup-python` 统一钉 `python-version: "3.12.10"`。
+理由不是“让门变绿”，而是**把补丁版本从被测变量里拿掉**：R2.2 要比的是 OS / 文件系统 /
+路径 / 容器环境，不是 Python 补丁差异。两条纪律配套：
+
+1. **不降级口径**：没有 skip、没有 allow-list、没有“忽略 `reader.version`”，
+   `receipt verify` 与 `compare` 的判定面一个字节都没放宽；
+2. **不是同机双目录**：两侧仍在 ubuntu-latest / windows-latest 两个独立 runner（`compare` 的
+   `distinct_env_labels` 仍然拒绝同标签）。
+
+仍未消除的前提（写在这里，别当已解决）：**跨补丁版本的互验能力并未被证明**。
+本 workflow 只证明“补丁版本相同时，两个 OS 环境一致”；若要证明“不同补丁版本也能互验”，
+必须改 `reader_identity` 的口径（把验证方运行时版本与工件事实分开）或改 verify 的对照范围
+—— 两者都动 `src/**` 与 R2.1 语义，属 R2.2b，不在本批授权内。
 
 ## 4. 两个 runner 上各跑什么
 
@@ -180,6 +221,8 @@ right_value}`；`match=false` 时它一定非 `null`。
 | 两侧 `os_label` 相同 | **不允许**（没有第二环境） |
 | 两侧读完的整件 sha 与 bundle 不同 | **不允许**（不是同一份字节） |
 | 两侧 `verify.comparison` 不是 `match` | **不允许**（回执不可复现） |
+| 两侧 Python **补丁版本**不同 | **不允许混用**：`manifest.reader.version` 在哈希覆盖内，补丁不同则 manifest 摘要必不同 → `mismatch`（§3.1）。workflow 因此把补丁钉死成同一个 |
+| 用 skip / allow / 忽略 `reader.version` 让门变绿 | **不允许**（那是放宽 verify/compare 的口径，不是控制变量） |
 
 本批同机演练实测：同 party 的 receipt / verify 在两个目录里**逐字节相同**
 （`observed.receipt_bytes_equal` / `verify_bytes_equal` 四格全 `true`）——这是比「语义一致」
@@ -246,11 +289,13 @@ $ gh run download <run-id> -n r2-caveat  -D <dir>     # caveat/summary.json 的�
    「同一 wheel 在两个环境里带不同元数据噪声、由 budget 放行」的矩阵未做（R2.2b）。
 4. **单一交付 ID**：只有一个 `BP-R2-DOUBLE-001`、一份 profile、一份 wheel；
    没有多包/多 profile/第二工件。
-5. **不是安全结论**：`accepted` 只表示「按该 profile 的必需项与允许差通过」，
+5. **跨补丁版本互验未证明**：workflow 把 Python 补丁钉成同一个（§3.1），所以本批只回答
+   「补丁相同 + OS 不同是否一致」；「补丁不同能否互验」没有测，也不宣称。
+6. **不是安全结论**：`accepted` 只表示「按该 profile 的必需项与允许差通过」，
    不回答漏洞、许可证或运行时行为。
-6. **wheel 不逐字节可复现**：不同 run 构建出的 wheel sha256 不同（zip 头带时刻）。
+7. **wheel 不逐字节可复现**：不同 run 构建出的 wheel sha256 不同（zip 头带时刻）。
    本批的「同一份字节」由**单次构建 + artifact 分发**保证，不由构建可复现保证。
-7. **两个 runner 是 GitHub 托管的干净环境**，不是「两台物理机」或「两个网络域」；
+8. **两个 runner 是 GitHub 托管的干净环境**，不是「两台物理机」或「两个网络域」；
    它证明的是「离开本机仍然一致」，不证明供应链或网络隔离。
 
 ## 10. 本地复现（不代替 CI 结论）

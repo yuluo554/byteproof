@@ -88,6 +88,15 @@ receipt verify  在另一侧重读原工件与 profile → 重跑 → 对照回�
 | `coverage` | 是 | 覆盖状态、条目数、未读区域、不支持区域、读取上限 |
 | `entries` | 是 | 规范条目清单：`id` / `path` / `kind` / `size_bytes` / `sha256` / `facts` |
 
+**`reader.version` 是 Python 补丁版本，且在哈希覆盖内**（R2.2a-fix1 实测口径）：
+`reader_identity` 用 `"%d.%d.%d" % sys.version_info[:3]`，所以它记录的是**生成方运行时**的
+Python 补丁版本，并且随 manifest 摘要进入 `receipt.identity.manifest.sha256` 与
+`receipt_digest`；`receipt verify` 又从自己的运行时重算该字段再做摘要对照。因此
+**两个环境的补丁版本不同时，同一份 wheel 也会得到不同 manifest 摘要 → `comparison=mismatch`**，
+这是契约的既有行为、不是抖动。跨环境互验必须让验证方与出证方跑同一个补丁版本
+（`r2-double-env.yml` 因此把四个 job 钉成 `3.12.10`）；要取消这个前提得改
+`reader_identity` 的口径或 verify 的对照范围，属 R2.2b。
+
 **规范条目 ID**：
 
 ```text

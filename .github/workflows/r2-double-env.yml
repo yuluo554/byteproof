@@ -13,6 +13,18 @@ name: r2-double-env
 #   3. **只上传结论对象**：receipt / verify / profile / manifest / 摘要 JSON。wheel 只在
 #      `r2-bundle` 里作为**本次 run 的临时分发件**出现，绝不入仓（build job 不 `git add`）。
 #
+#   4. **四个 job 的 Python 补丁版本必须钉死同一个**（`3.12.10`，不是 `3.12`）。
+#      原因（R2.2a 首推实测，run 46375991976）：`pack inspect` 把
+#      `manifest.reader.version` 写成 **Python 补丁版本**（`reader_identity` 里
+#      `"%d.%d.%d" % sys.version_info[:3]`），而它属于 manifest 的哈希覆盖字段；
+#      `receipt verify` 从字节重算 manifest 后按摘要逐字节对照。于是 `3.12` 在两个 runner
+#      上解析出不同补丁（ubuntu 3.12.16 / windows 3.12.10）时，同一份 wheel、同一份 profile
+#      也会得到 manifest 摘要 2f42d92b… vs e4aee67c… -> `comparison=mismatch`。
+#      **这不是产品判定缺陷，而是双环境没控制 reader 版本**：R2.2 要比的是 OS / 文件系统 /
+#      路径 / 容器变量，不是 Python 补丁差异。所以这里把补丁钉成同一个（两侧仍是**两个独立
+#      runner**，不是同机双目录），并**不**用 skip / allow / 忽略 reader.version 去放宽
+#      verify 或 compare 的口径。
+#
 # 四个 job 的依赖是线性的：build → accept×2 → compare；caveat 只依赖 build。
 # 任一 accept 红 = 这个工件在某个干净环境里没过自己声明的 profile，compare 不跑。
 # compare 红 = 两侧语义有实质差异（或两侧其实是同一个环境），这必须是红的。
@@ -42,7 +54,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
       # dev extra 给 `.[dev]`（pytest 用不上，但 profile/accept 要用装好的包）；
       # setuptools/wheel 显式装：`pip install -e` 走的是隔离构建，不会把后端留在本环境，
       # 而下一步 `--no-build-isolation` 需要本环境里真有 setuptools。
@@ -94,7 +106,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
       - name: 安装 dev extra
         run: python -m pip install --disable-pip-version-check -e ".[dev]"
       - uses: actions/download-artifact@v4
@@ -126,7 +138,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
       - name: 安装 dev extra
         run: python -m pip install --disable-pip-version-check -e ".[dev]"
       - uses: actions/download-artifact@v4
@@ -167,7 +179,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
       - name: 安装 dev extra
         run: python -m pip install --disable-pip-version-check -e ".[dev]"
       - uses: actions/download-artifact@v4
