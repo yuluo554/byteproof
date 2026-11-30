@@ -120,68 +120,49 @@ src/byteproof/data/<slug>.thresholds.json   # 阈值/等级台账（与运行期
 **显式清单而不是扫描**：扫描式加载会把「器官忘了登记」变成静默空跑。
 **规则包必须随包分发**：`pip wheel` 后包里 `data/` 为空就等于"装上了但审不了"。
 
-## 7. 示例（已迁入 13 个器官）
+## 7. 示例（活跃 15 个器官：核心 6 + 可选 9）
 
 ```console
 $ byteproof list
-artifact-drift                   1          构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集
-barcode-preflight                1          条码印前账本：GS1 校验/语义 + 符号可行性 + 静区/放大率/DPI/条高/颜色 + 阈值三态
-bookmark-doctor                  1          收藏夹体检账本：三态失效判定（规则优先+保守冲突+锚点硬门）+ URL 规范化去重 + 未访问画像分档
-browser-history-vault            1          浏览器历史档案账本：隐私门禁（私密排除/敏感打码）+ 会话切分 + 覆盖缺口 + 遗忘宝藏四条件 + 主题聚类 + 字 n-gram 检索
-cert-ledger                      1          证书台账缺陷账本：去重配对 + 过期/强度/权限/孤儿/重复 + 容器信号 + 基线差异
-chart-integrity                  1          图表工件缺陷账本：九条反误导规则 + 逐值溯源 + 样本量门禁 + 误差棒来源
-circuit-detective                1          黑盒电路账本：三值 unit-delay 仿真 + NOT/AND/OR 精确 DP 最少门求解 + 种子确定性关卡 + 全表比对判定 + CRC16 回放短码
-crsscope                        1          空间参考账本：声明-内容一致性五项 + GCJ-02/BD-09 假设评分与三段残差 + 跨实现差分 + RFC 7946 结构七项 + 瓦片轴序五项
-config-drift                     1          配置差异账本：值族归一 + 六类影响分类 + semver 子类 + gate 门禁
-contract-drift                   1          契约差异账本：R1–R7 规则 + 三值 severity + 七档 policy + 四态 blast_radius
-duplicate-docs                   1          文档工件缺陷账本：正文归一化后按精确 Jaccard 判同源重复
-fund-quarter-report              1          基金季报工件缺陷账本：五态 diff 异常行 + 经理分类 + 规模缺失/零值 + 合规与披露
-image-oracle                     1          图像呈现预言账本：方向矩阵 + 双重旋转三条件 + ICC/色彩体检 + 容器结构 + 消费者矩阵
-media-trace                      1          MP4 时间轴账本：结构自洽 + 时长/编辑表 + stts/tfdt + priming/裁剪 + display matrix
-media-type-check                 1          MIME 工件缺陷账本：头宽/编码字/传输编码/容器/归属五域的条款一致性
-mojibake-forensics               1          乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁
-timeseries-anomaly               1          时序工件缺陷账本：时间轴完整性 + 采样形状 + 四个确定性检测器命中段
-version-audit                    1          npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集
-depcheck-live                    1          已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移
-http-semantics                   1          HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键
-merge-fidelity                   1          Merge 保真度账本：机械树复算三分类（夹带/吞掉/冲突解）+ 跨分支三态对齐 + revert 校验与重放
-sqltrace                         1          SQL 血缘账本：值/控制双通道分型 + 窗口强制口径 + 写入者普查五节 + lineage diff 闸门 + 零静默诊断
-subset-audit                     1          字体子集产物账本：覆盖三分类（缺源/丢产物）+ GSUB/GPOS 三元组与连字差分 + name 存活与 OS/2 位域过度声明
-subtitle-preflight               1          字幕体检账本：时序 T01–T12（含 fps 漂移拟合）+ 可读性 R01–R07 + 卫生 S01–S10 + 编码回退 + 可逆修复白名单
-testdeck                         1          测试历史账本：JUnit 原因码/降级 + 四类分型（精确有理数）+ p50/p95 回归三态 + 两次 run diff 三类 + 失败优先树 + 门禁
-thesis-audit                     1          论文审计账本：参考文献八条格式规则 + 引用对账 + 去重与伪造信号 + AIGC 分档 + 结构/术语/图表/学校格式 + 确定性 RNG
+artifact-drift               1          构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集
+cert-ledger                  1          证书台账缺陷账本：去重配对 + 过期/强度/权限/孤儿/重复 + 容器信号 + 基线差异
+config-drift                 1          配置差异账本：值族归一 + 六类影响分类 + semver 子类 + gate 门禁
+contract-drift               1          契约差异账本：R1–R7 规则 + 三值 severity + 七档 policy + 四态 blast_radius
+depcheck-live                1          已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移
+http-semantics               1          HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键
+image-oracle                 1          图像呈现预言账本：方向矩阵 + 双重旋转三条件 + ICC/色彩体检 + 容器结构 + 消费者矩阵
+media-trace                  1          MP4 时间轴账本：结构自洽 + 时长/编辑表 + stts/tfdt + priming/裁剪 + display matrix
+media-type-check             1          MIME 工件缺陷账本：头宽/编码字/传输编码/容器/归属五域的条款一致性
+merge-fidelity               1          Merge 保真度账本：机械树复算三分类（夹带/吞掉/冲突解）+ 跨分支三态对齐 + revert 校验与重放
+mojibake-forensics           1          乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁
+sqltrace                     1          SQL 血缘账本：值/控制双通道分型 + 窗口强制口径 + 写入者普查五节 + lineage diff 闸门 + 零静默诊断
+subset-audit                 1          字体子集产物账本：覆盖三分类（缺源/丢产物）+ GSUB/GPOS 三元组与连字差分 + name 存活与 OS/2 位域过度声明
+testdeck                     1          测试历史账本：JUnit 原因码/降级 + 四类分型（精确有理数）+ p50/p95 回归三态 + 两次 run diff 三类 + 失败优先树 + 门禁
+version-audit                1          npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集
 
-$ byteproof check no-such --input samples/timeseries-anomaly.minimal.json
+$ byteproof check no-such --input samples/artifact-drift.minimal.json
 PackMissing: 未注册的器官：no-such          # 退出码 3
 ```
 
 | 器官 | 版本 | 文档 |
 |---|---|---|
 | `artifact-drift` | 1 | [`artifact-drift.md`](artifact-drift.md) |
-| `barcode-preflight` | 1 | [`barcode-preflight.md`](barcode-preflight.md) |
-| `bookmark-doctor` | 1 | [`bookmark-doctor.md`](bookmark-doctor.md) |
-| `browser-history-vault` | 1 | [`browser-history-vault.md`](browser-history-vault.md) |
-| `circuit-detective` | 1 | [`circuit-detective.md`](circuit-detective.md) |
-| `crsscope` | 1 | [`crsscope.md`](crsscope.md) |
 | `cert-ledger` | 1 | [`cert-ledger.md`](cert-ledger.md) |
-| `chart-integrity` | 1 | [`chart-integrity.md`](chart-integrity.md) |
 | `config-drift` | 1 | [`config-drift.md`](config-drift.md) |
 | `contract-drift` | 1 | [`contract-drift.md`](contract-drift.md) |
-| `duplicate-docs` | 1 | [`duplicate-docs.md`](duplicate-docs.md) |
-| `fund-quarter-report` | 1 | [`fund-quarter-report.md`](fund-quarter-report.md) |
 | `image-oracle` | 1 | [`image-oracle.md`](image-oracle.md) |
 | `media-trace` | 1 | [`media-trace.md`](media-trace.md) |
 | `media-type-check` | 1 | [`media-type-check.md`](media-type-check.md) |
 | `mojibake-forensics` | 1 | [`mojibake-forensics.md`](mojibake-forensics.md) |
-| `timeseries-anomaly` | 1 | [`timeseries-anomaly.md`](timeseries-anomaly.md) |
 | `version-audit` | 1 | [`version-audit.md`](version-audit.md) |
 | `depcheck-live` | 1 | [`depcheck-live.md`](depcheck-live.md) |
 | `http-semantics` | 1 | [`http-semantics.md`](http-semantics.md) |
 | `merge-fidelity` | 1 | [`merge-fidelity.md`](merge-fidelity.md) |
 | `sqltrace` | 1 | [`sqltrace.md`](sqltrace.md) |
 | `subset-audit` | 1 | [`subset-audit.md`](subset-audit.md) |
-| `subtitle-preflight` | 1 | [`subtitle-preflight.md`](subtitle-preflight.md) |
 | `testdeck` | 1 | [`testdeck.md`](testdeck.md) |
-| `thesis-audit` | 1 | [`thesis-audit.md`](thesis-audit.md) |
 
 器官表按 `_workspace/target-map-20261125.tsv` 的 ②byteproof 行逐个补齐。
+R2.3b 已从活跃面退场 11 个归档器官（清单与处置见
+[`r2-organ-boundaries.md`](r2-organ-boundaries.md) §4）；Stage 2 台账、历史审计与
+既有 waiver 不动。

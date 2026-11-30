@@ -132,12 +132,12 @@ def test_builtin_modules_sorted_unique():
     assert "testdeck" in BUILTIN_MODULES
 
 
-def test_list_reaches_25(capsys):
+def test_list_reaches_15(capsys):
     from byteproof import cli
 
     assert cli.main(["list"]) == 0
     lines = [line for line in capsys.readouterr().out.splitlines() if line.strip()]
-    assert len(lines) >= 25
+    assert len(lines) >= 15
     assert any(line.startswith("testdeck ") for line in lines)
 
 

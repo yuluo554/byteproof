@@ -341,7 +341,8 @@ verify 给 rc0，而回执的 `result.status` 与 verify 的 `recompute.status` 
 
 ## 10. 核心 / 可选 / 归档边界
 
-26 个器官维持 6 / 9 / 11 三分，本阶段不删不退场：
+R2.0–R2.2 期间 26 个器官维持 6 / 9 / 11 三分；R2.3b 已退场归档 11，
+活跃面 15（核心 6 + 可选 9）：
 
 - **核心 6**：`artifact-drift`、`config-drift`、`contract-drift`、`depcheck-live`、
   `merge-fidelity`、`version-audit`；
@@ -351,8 +352,9 @@ verify 给 rc0，而回执的 `result.status` 与 verify 的 `recompute.status` 
   `chart-integrity`、`circuit-detective`、`crsscope`、`duplicate-docs`、
   `fund-quarter-report`、`subtitle-preflight`、`thesis-audit`、`timeseries-anomaly`。
 
-可选器官只有在 profile 明确 `required_auditors` 时才进入验收分母；归档器官不进入
-首期主链路。详见 [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
+可选器官只有在 profile 明确 `required_auditors` 时才进入验收分母（未启用时 receipt 记
+`not_required`，不得写成 accepted）；归档器官已于 R2.3b 退场，不进入首期主链路。
+详见 [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
 
 ## 11. 不做什么
 

@@ -73,7 +73,9 @@ $ byteproof receipt verify --artifact demo-1.0-py3-none-any.whl \
 verify mismatch 或 verify incomplete；2 = 输入不合法；3 = 契约违约。该口径不改变单器官
 `check` 的语义。**`receipt verify` 的 0 只表示 `comparison=match`**（被核回执被准确复现），
 不表示工件 accepted —— 一条 rejected 回执被准确复现时 verify 也是 rc0，收货结论看
-`result.status` 与 `recompute.status`。26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
+`result.status` 与 `recompute.status`。活跃面 **15 个器官（核心 6 + 可选 9）**；11 个归档器官
+已在 R2.3b 退场（[`docs/r2-organ-boundaries.md`](docs/r2-organ-boundaries.md) §4），
+历史审计、Stage 2 台账与既有 waiver 不动。
 
 - 契约（含 §6.1 重验口径、§6.2 rejected 口径与七轴槽位）：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
 - 真实工件门实测（R2.0 wheel 258 条目/12 负例、R2.1a 回执、R2.1b verify 264 条目、R2.2a 双环境）：
@@ -86,31 +88,20 @@ verify mismatch 或 verify incomplete；2 = 输入不合法；3 = 契约违约�
 ```console
 $ byteproof list
 artifact-drift               1          构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集
-barcode-preflight            1          条码印前账本：GS1 校验/语义 + 符号可行性 + 静区/放大率/DPI/条高/颜色 + 阈值三态
-bookmark-doctor              1          收藏夹体检账本：三态失效判定（规则优先+保守冲突+锚点硬门）+ URL 规范化去重 + 未访问画像分档
-browser-history-vault        1          浏览器历史档案账本：隐私门禁（私密排除/敏感打码）+ 会话切分 + 覆盖缺口 + 遗忘宝藏四条件 + 主题聚类 + 字 n-gram 检索
-circuit-detective             1          黑盒电路账本：三值 unit-delay 仿真 + NOT/AND/OR 精确 DP 最少门求解 + 种子确定性关卡 + 全表比对判定 + CRC16 回放短码
-crsscope                      1          空间参考账本：声明-内容一致性五项 + GCJ-02/BD-09 假设评分与三段残差 + 跨实现差分 + RFC 7946 结构七项 + 瓦片轴序五项
 cert-ledger                  1          证书台账缺陷账本：去重配对 + 过期/强度/权限/孤儿/重复 + 容器信号 + 基线差异
-chart-integrity              1          图表工件缺陷账本：九条反误导规则 + 逐值溯源 + 样本量门禁 + 误差棒来源
 config-drift                 1          配置差异账本：值族归一 + 六类影响分类 + semver 子类 + gate 门禁
 contract-drift               1          契约差异账本：R1–R7 规则 + 三值 severity + 七档 policy + 四态 blast_radius
-duplicate-docs               1          文档工件缺陷账本：正文归一化后按精确 Jaccard 判同源重复
-fund-quarter-report          1          基金季报工件缺陷账本：五态 diff 异常行 + 经理分类 + 规模缺失/零值 + 合规与披露
+depcheck-live                1          已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移
+http-semantics               1          HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键
 image-oracle                 1          图像呈现预言账本：方向矩阵 + 双重旋转三条件 + ICC/色彩体检 + 容器结构 + 消费者矩阵
 media-trace                  1          MP4 时间轴账本：结构自洽 + 时长/编辑表 + stts/tfdt + priming/裁剪 + display matrix
 media-type-check             1          MIME 工件缺陷账本：头宽/编码字/传输编码/容器/归属五域的条款一致性
-mojibake-forensics           1          乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁
-timeseries-anomaly           1          时序工件缺陷账本：时间轴完整性 + 采样形状 + 四个确定性检测器命中段
-version-audit                1          npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集
-depcheck-live                1          已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移
-http-semantics               1          HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键
 merge-fidelity               1          Merge 保真度账本：机械树复算三分类（夹带/吞掉/冲突解）+ 跨分支三态对齐 + revert 校验与重放
+mojibake-forensics           1          乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁
 sqltrace                     1          SQL 血缘账本：值/控制双通道分型 + 窗口强制口径 + 写入者普查五节 + lineage diff 闸门 + 零静默诊断
 subset-audit                 1          字体子集产物账本：覆盖三分类（缺源/丢产物）+ GSUB/GPOS 三元组与连字差分 + name 存活与 OS/2 位域过度声明
-subtitle-preflight           1          字幕体检账本：时序 T01–T12（含 fps 漂移拟合）+ 可读性 R01–R07 + 卫生 S01–S10 + 编码回退 + 可逆修复白名单
 testdeck                     1          测试历史账本：JUnit 原因码/降级 + 四类分型（精确有理数）+ p50/p95 回归三态 + 两次 run diff 三类 + 失败优先树 + 门禁
-thesis-audit                 1          论文审计账本：参考文献八条格式规则 + 引用对账 + 去重与伪造信号 + AIGC 分档 + 结构/术语/图表/学校格式 + 确定性 RNG
+version-audit                1          npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集
 ```
 
 契约（唯一入口 / 缺陷账本 / 退出码）见 [`docs/byteproof.md`](docs/byteproof.md)。
@@ -120,46 +111,35 @@ thesis-audit                 1          论文审计账本：参考文献八条�
 | 器官（auditor） | 来源 | 状态 |
 |---|---|---|
 | `artifact-drift` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/artifact-drift.md)） |
-| `barcode-preflight` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/barcode-preflight.md)） |
-| `bookmark-doctor` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/bookmark-doctor.md)） |
-| `browser-history-vault` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/browser-history-vault.md)） |
-| `circuit-detective` | 迁自 target-map ② 行（Node/mjs 源） | 已迁入 v1（[文档](docs/circuit-detective.md)） |
-| `crsscope` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/crsscope.md)） |
 | `cert-ledger` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/cert-ledger.md)） |
-| `chart-integrity` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/chart-integrity.md)） |
 | `config-drift` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/config-drift.md)） |
 | `contract-drift` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/contract-drift.md)） |
-| `duplicate-docs` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/duplicate-docs.md)） |
-| `fund-quarter-report` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/fund-quarter-report.md)） |
 | `image-oracle` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/image-oracle.md)） |
 | `media-trace` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/media-trace.md)） |
 | `media-type-check` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/media-type-check.md)） |
 | `mojibake-forensics` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/mojibake-forensics.md)） |
-| `timeseries-anomaly` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/timeseries-anomaly.md)） |
 | `version-audit` | 迁自 target-map ② 行（Node/mjs 源） | 已迁入 v1（[文档](docs/version-audit.md)） |
 | `depcheck-live` | 迁自 target-map ② 行（Node/mjs 源） | 已迁入 v1（[文档](docs/depcheck-live.md)） |
 | `http-semantics` | 迁自 target-map ② 行（MCP 壳留旧仓，只迁判定） | 已迁入 v1（[文档](docs/http-semantics.md)） |
 | `merge-fidelity` | 迁自 target-map ② 行 | 已迁入 v1（[文档](docs/merge-fidelity.md)） |
 | `sqltrace` | 迁自 target-map ② 行（sqlglot 解析留输入层） | 已迁入 v1（[文档](docs/sqltrace.md)） |
 | `subset-audit` | 迁自 target-map ② 行（fontTools 读取留输入层；license-gate 不迁） | 已迁入 v1（[文档](docs/subset-audit.md)） |
-| `subtitle-preflight` | 迁自 target-map ② 行（Node/mjs 源；SRT/VTT/ASS 解析留输入层，报告渲染留宿主） | 已迁入 v1（[文档](docs/subtitle-preflight.md)） |
 | `testdeck` | 迁自 target-map ② 行（SQLite 读写留输入层；CLI/TUI/导出留宿主） | 已迁入 v1（[文档](docs/testdeck.md)） |
-| `thesis-audit` | 迁自 target-map ② 行（docx 读取/GUI/CLI 留输入层与宿主） | 已迁入 v1（[文档](docs/thesis-audit.md)） |
-| — | ② 全部 23 个 auditor 迁入完成 | — |
+| — | 活跃面：核心 6 + 可选 9 = 15（R2.3b 退场 11 个归档器官） | — |
 
-跑一次审计（工件 = 时序长表解析后的 JSON；规则包随包分发，不需要额外参数）：
+跑一次审计（工件 = 构建产物差异条目树解析后的 JSON；规则包随包分发，不需要额外参数）：
 
 ```bash
 # 装好后用新入口：
-byteproof check timeseries-anomaly --input samples/timeseries-anomaly.minimal.json
+byteproof check artifact-drift --input samples/artifact-drift.minimal.json
 
 # 源码树未装包时用模块方式：
-PYTHONPATH=src py -3.12 -m byteproof.cli check timeseries-anomaly \
-  --input samples/timeseries-anomaly.minimal.json
+PYTHONPATH=src py -3.12 -m byteproof.cli check artifact-drift \
+  --input samples/artifact-drift.minimal.json
 ```
 
-该命令在本仓当前状态下 **7 条记录、全部 `warn`、阻断 0 条、退出码 0**
-（逐条账本见 [`docs/timeseries-anomaly.md`](docs/timeseries-anomaly.md) §3）。
+该命令在本仓当前状态下 **1 条记录（`info`）、阻断 0 条、退出码 0**
+（逐条账本见 [`docs/artifact-drift.md`](docs/artifact-drift.md)）。
 `--json` 给机器可读账本（同一输入两次运行字节一致），`--input -` 读 stdin。
 
 单包验收（R2.1a：`pack inspect` / `pack accept`，真实 wheel/zip 只读装载）：

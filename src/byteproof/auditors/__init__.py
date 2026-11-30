@@ -21,22 +21,14 @@ from typing import Tuple
 
 #: 已迁入的内置器官模块名（相对 ``byteproof.auditors``）。按 slug 字典序维护。
 #:
-#: 模块名用下划线、slug 用连字符（``timeseries_anomaly`` <-> ``timeseries-anomaly``）：
+#: 模块名用下划线、slug 用连字符（``depcheck_live`` <-> ``depcheck-live``）：
 #: Python 包名不能带 ``-``，而账本与 README 里的 slug 必须能当命令行参数用。
 BUILTIN_MODULES: Tuple[str, ...] = (
     "artifact_drift",
-    "barcode_preflight",
-    "bookmark_doctor",
-    "browser_history_vault",
     "cert_ledger",
-    "chart_integrity",
-    "circuit_detective",
     "config_drift",
     "contract_drift",
-    "crsscope",
     "depcheck_live",
-    "duplicate_docs",
-    "fund_quarter_report",
     "http_semantics",
     "image_oracle",
     "media_trace",
@@ -45,10 +37,7 @@ BUILTIN_MODULES: Tuple[str, ...] = (
     "mojibake_forensics",
     "sqltrace",
     "subset_audit",
-    "subtitle_preflight",
     "testdeck",
-    "thesis_audit",
-    "timeseries_anomaly",
     "version_audit",
 )
 

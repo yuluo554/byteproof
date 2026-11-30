@@ -741,10 +741,10 @@ def test_cli_check_empty_basis_contract_rc3():
 
 
 def test_builtin_modules_sorted_and_includes_subset_audit():
-    # 计数不写死（器官数随批次增长，接线下限由本批钉住：≥23）
+    # 计数不写死（器官数随批次增长，接线下限由本批钉住：R2.3b 活跃面 15）
     assert "subset_audit" in BUILTIN_MODULES
     assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
-    assert len(BUILTIN_MODULES) >= 23
+    assert len(BUILTIN_MODULES) >= 15
 
 
 def test_pack_registered_contract_fields():

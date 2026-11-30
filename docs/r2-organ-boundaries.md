@@ -1,25 +1,24 @@
-# byteproof R2 · 器官边界（核心 6 / 可选 9 / 归档 11）
+# byteproof R2 · 器官边界（核心 6 / 可选 9；归档 11 已退场）
 
-> R2.0 只定义边界与输入适配缺口；**不删器官、不改器官、不新增器官**。
-> 26 个器官的分类沿用 R2 计划 §B.2 与 D22 决策（运维仓归档）；R2.3 才按批退场，
-> 历史记录不动。
+> R2.0 定义边界与输入适配缺口；**R2.3b 已按单批审计退场 11 个归档器官**。
+> 活跃面 = **15 = 核心 6 + 可选 9**；历史记录（Stage 2 台账、历史审计、已裁决行、
+> 5 个存量 waiver）不动。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)；真实样本见
 > [`r2-artifact-gate.md`](r2-artifact-gate.md)。
 
-## 1. 三分总表（26 = 6 + 9 + 11）
+## 1. 活跃面总表（15 = 6 + 9）
 
 | 分类 | 数量 | 名单 |
 |---|---:|---|
 | 主体核心 | 6 | `artifact-drift`、`config-drift`、`contract-drift`、`depcheck-live`、`merge-fidelity`、`version-audit` |
 | 可选扩展 | 9 | `cert-ledger`、`http-semantics`、`image-oracle`、`media-trace`、`media-type-check`、`mojibake-forensics`、`sqltrace`、`subset-audit`、`testdeck` |
-| 归档出活跃面 | 11 | `barcode-preflight`、`bookmark-doctor`、`browser-history-vault`、`chart-integrity`、`circuit-detective`、`crsscope`、`duplicate-docs`、`fund-quarter-report`、`subtitle-preflight`、`thesis-audit`、`timeseries-anomaly` |
 
-- **本阶段不退场**：11 个归档器官仍在 `byteproof list` 中，仍可 `check`；
-  只是不进入 R2 首期工件验收主链路。
-- 可选 9 只有被 profile 的 `required_auditors` 明确调用时才进入验收分母；
-  “在 list 里”不等于“在验收里”。
-- 归档 11 不因本阶段被删除、被改文档、被移出注册表；R2.3 的单批审计另做。
+- 可选 9 **不是**默认验收项：只有被 profile 的 `required_auditors` 明确调用时才进入
+  验收分母；未启用时 receipt 记 `not_required`，**不得写成 accepted**。
+- 可选器官不因归档 11 退场而被删除；“在 list 里”不等于“在验收里”。
+- 归档 11 已于 R2.3b 从注册表、`src/`、`data/`、样例、现行文档与测试中退场，
+  处置见 §4；其历史台账与 waiver 不删不改。
 
 ## 2. 核心 6 的真实输入形状与适配缺口
 
@@ -96,9 +95,9 @@
 | `testdeck` | 交付包含 JUnit/测试历史，需原因码/分型/回归/失败树 | 不做 CI 平台操控 |
 
 启用条件：profile 明示 `organ` + `version` + `input_adapter` + `required_checks`；
-未启用的可选器官在 receipt 中为 `not_required`，不计入必需覆盖。
+未启用的可选器官在 receipt 中为 `not_required`，不计入必需覆盖，**不得记为 accepted**。
 
-## 4. 归档 11 的处置
+## 4. 归档 11 的退场处置（R2.3b）
 
 | 器官 | 为何不进入首期工件验收 |
 |---|---|
@@ -114,8 +113,13 @@
 | `thesis-audit` | 论文格式/引用审计 |
 | `timeseries-anomaly` | 时序异常检测 |
 
-本阶段：仍在注册表、仍可单器官 `check`；不删文档、不改测试、不登 waiver、
-不退活跃面。R2.3 才按单批审计执行退场；Stage 2 台账、历史审计与 5 个存量 waiver 不动。
+R2.3b 已把这 11 个器官从活跃面退场：移出 `BUILTIN_MODULES`，删除器官子包、
+`src/byteproof/data/<slug>.*`、器官专属样例、`docs/<slug>.md` 与对应测试；
+`byteproof list` 现为 15。
+
+**不动的历史面**：Stage 2 台账、历史审计、已裁决行与 5 个存量 waiver
+（其中包含 `duplicate-docs` / `timeseries-anomaly`）原样保留；不重写
+`criterion-verdicts` 数字。退场只表示不再参与活跃验收，不表示历史缺陷被平反。
 
 ## 5. 六条硬规则
 
