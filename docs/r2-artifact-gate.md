@@ -1,4 +1,4 @@
-# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a/R2.1b 实跑）
+# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a/R2.1b 实跑 + R2.2a 双环境）
 
 > 本页记录 R2 的真实工件实跑证据。**R2.0 段**：真实 wheel 构建、只读 manifest、
 > 受控篡改/允许噪声、核心 6 输入适配缺口、四份 schema 正负例与文件名负控。
@@ -6,8 +6,11 @@
 > 回执、mtime 噪声 budget 矩阵、内容篡改定位、适配层事实过滤与边界。
 > **R2.1b 段（§11）**：`receipt verify` 已实现后的实测命令、真实 wheel 的 match 正例、
 > 七轴第一处分歧矩阵（工件字节 / 回执摘要 / manifest / profile / 缺适配器 / 自相矛盾）。
+> **R2.2a 段（§13）**：同一份 wheel 在两个独立 CI runner 上各自出回执、第三环境对照；
+> rejected 回执的 verify 口径（`match` + rc0 **≠** accepted）。
 >
-> 本页所有实测均为**同机**，不构成 R2.2 的“第二干净环境”声明。样本只提交 manifest
+> §1—§12 的实测均为**同机**，不构成“第二干净环境”声明；“两个干净环境”的证明面只在
+> §13 的 workflow 与 [`r2-second-env.md`](r2-second-env.md)。样本只提交 manifest
 > 示例，**不提交 wheel**。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)，边界见
@@ -33,6 +36,8 @@
 | wheel 入仓 | 0 | 0（仅 manifest 示例） | ✅ |
 | R2.1a `pack inspect` / `pack accept` | 真实 wheel 可只读装载并出三态回执 | 258/258 条目、2/2 必需条目、1/1 必需器官；§10 | ✅ |
 | R2.1b `receipt verify` | 第二侧重读重跑 + 第一处分歧 | 264/264 条目重读、`match` rc0；七轴篡改矩阵全部定位；§11 | ✅ |
+| R2.2a 双环境回执复验 | 同一份 wheel 在两个独立 runner 各出回执，第三环境对照语义 | workflow 5 job（build / accept×2 / compare / caveat）；**本地演练**60 槽位 0 处不等、26/26 检查；实跑结论见 §13.4 与回执 | ✅ |
+| R2.2a rejected 口径 | `match`+rc0 ≠ accepted | rejected 回执 verify `match` rc0，而 `result.status` 与 `recompute.status` 均 `rejected`（本地演练 8/8 断言；CI caveat job 同一组断言） | ✅ |
 
 ## 1. 开工基线（逐项复核）
 
@@ -495,7 +500,8 @@ compare  match exit=0 mismatches=0      # rc = 0
 ### 11.4 R2.1b 边界（不得外推）
 
 1. `receipt verify` 的 `match` 是**同机第二侧**的对照结论：证明“同一份字节 + 同一份 profile
-   重跑得到同一张回执”，**不**证明双边/双机（R2.2）或安全。
+   重跑得到同一张回执”，**不**证明双边/双机，也不证明安全。**跨环境**的证明属 §13
+   （R2.2a，两个独立 CI runner）；且 `match` 本身也不表示工件 accepted（契约 §6.2）。
 2. 重算只覆盖 `artifact-drift` 一条真实适配；其余核心 5 个若为必需 -> `incomplete`。
 3. 读取器只有 wheel/zip；tar/tar.gz 与不可读容器 -> rc2（与 `pack inspect` 同口径），
    不是“第二侧已验”。
@@ -554,7 +560,88 @@ compare  match exit=0 mismatches=0      # rc = 0
 | 项 | 值 |
 |---|---|
 | 新增产品测试 | `tests/test_r2_config_pack.py` 20 项（CLI 判定面 + 适配器 unit + monkeypatch 哨兵） |
-| 全量测试 | **12320 passed + 1 skipped**（收集 12321；基线 12300+1，未削弱） |
+| 全量测试 | **12337 passed + 1 skipped**（收集 12338；R2.1c 基线 12320+1，本批 +17，未削弱） |
 | 布局门 / 脱敏门 | `tools/check_sprint_layout.py` 全绿 / `tools/check_desensitized.py` 0 命中 |
 | `byteproof list` | 26（未新增器官） |
+
+## 13. R2.2a 双环境实跑（独立 CI runner）
+
+### 13.1 装配
+
+| 件 | 位置 | 职责 |
+|---|---|---|
+| workflow | `.github/workflows/r2-double-env.yml` | build（构建唯一 wheel）→ accept×2（ubuntu / windows 独立 runner）→ compare → caveat |
+| harness | `tools/r2_double_env.py` | `profile` / `accept` / `compare` / `caveat` 四种装配模式；**不是独立验证器** |
+| 测试 | `tests/test_r2_double_env.py` | 17 项：profile 绑定、双跑确定性、对照正负例、rejected 口径 |
+| 口径页 | [`r2-second-env.md`](r2-second-env.md) | workflow 结构、允许/不允许的差异、边界 |
+
+三条不许越界：`build` 只构建一次 wheel（`pip wheel` 不逐字节可复现，见 §2）；
+`accept` 必须是两个**不同 runner**（`compare` 的 `distinct_env_labels` 拒绝同机双目录）；
+`src/byteproof/**`、四份 schema、既有 `ci.yml` 本批**零改动**。
+
+### 13.2 本地演练（**同机**，只验装配链，不是第二环境）
+
+用 workflow 里逐字相同的命令在一份临时 bundle 上跑通整条链（`bundle/dist` +
+`bundle/artifacts` → `out/{sender,receiver}` → `semantics.json`）：
+
+| 项 | 实测 |
+|---|---|
+| wheel | `byteproof-0.1.0-py3-none-any.whl`，868402 B，sha256 `9993c532…79c04` |
+| 条目 | 265 / 265（`coverage=complete`，RECORD 265 行核对通过） |
+| profile | sha256 `46e99484…1131c7f`；必需条目 2（`byteproof/__init__.py` + `byteproof/data/artifact-drift.basis.json`）、必需器官 1（`artifact-drift` v1 / `drift-t12`）、`metadata_facts=[]` / `budget=[]` |
+| 回执 | 两侧（sender / receiver）均 `accepted` rc0，`receipt_digest` **相同**：`b5237806…93bd4a0` |
+| verify | 四张（2 侧 × 2 party）全 `match` rc0、`mismatch_count=0`、`recompute.status=accepted` |
+| compare | 60 个槽位 0 处不等、26/26 检查通过、`first_divergence=null`、rc0 |
+| 观测 | 同 party 的 receipt / verify 两个目录**逐字节相同**（`observed.*_bytes_equal` 四格全 `true`） |
+| 确定性 | 同一 bundle 同标签双跑：`out/` 整棵树逐字节一致；`semantics.json` 双跑逐字节一致 |
+| 反例 | ① 两侧同标签 → `distinct_env_labels` 红、rc1；② 改 B 侧首条 finding 的 evidence 并重封摘要 → rc1、第一处分歧 `party=sender kind=findings`、`cross_party_digest_equal` 红；③ 两侧不同 wheel → rc1、第一分歧 `identity.artifact.sha256` |
+
+同机演练的绿**不是**“已双环境”：它只能证明 harness 与产品命令在一条链上工整。
+第二环境的证据只有 §13.4 的两个 runner run。
+
+### 13.3 rejected 口径（本批新增的硬口径）
+
+构造：把 bundle 里 profile 的 `scope.required_entries[0].sha256` 改坏一位**到副本**
+（`657b935e03a9…` → `057b935e03a9…`），用这份 profile 验真实 wheel，再用同一份 profile
+重验那张回执：
+
+| 槽 | 实测 |
+|---|---|
+| `pack accept` | `result.status=rejected`、`blocking_reasons=["required_entry_hash_mismatch"]`、`required_entry_checked=1/2`、rc1 |
+| `receipt verify` | `comparison.status=match`、`first_divergence=null`、`mismatch_count=0`、**rc0** |
+| `recompute.status` | `rejected`（与回执一致 —— 一致不等于通过） |
+| `receipt_ref.status` | `rejected` |
+| 断言 | 8/8 全过（`receipt_rejected` / `accept_rc1` / `verify_comparison_match` / `verify_rc0` / `recompute_rejected` / `receipt_ref_rejected` / `no_first_divergence` / `match_is_not_accepted`） |
+
+**一句话**：verify 的 `match` / rc0 只回答“这张回执是不是从这份字节 + 这份 profile 算出来的”，
+**不**回答“工件能不能收”。收货结论只看 `receipt.result.status` 与 `recompute.status`。
+该口径写进契约 §6.2 与 §7，并由 `tests/test_r2_double_env.py` 三项测试锁死；
+**未改任何 schema**（verify JSON 顶层 `additionalProperties=false` 且无 `notes` 槽，
+要写进 JSON 就得改形状，不在本批授权内）。
+
+### 13.4 实跑记录
+
+workflow 只能在 push 之后产生 run，所以 **run id / URL / 逐 job conclusion 记在审计回执**
+`R2-byteproof-R22a-done.json`（`double_env_run_id` / `double_env_url` / `double_env_jobs[]`，
+以及既有 `ci.yml` 的 `ci_run_id` / `ci_jobs[]`）。重放：
+
+```console
+$ gh run list --workflow=r2-double-env.yml --limit 3
+$ gh run view <run-id> --json jobs --jq '.jobs[] | "\(.name) \(.conclusion)"'
+$ gh run download <run-id> -n r2-compare -D <dir>   # semantics.json
+$ gh run download <run-id> -n r2-caveat  -D <dir>   # caveat/summary.json
+```
+
+### 13.5 R2.2a 边界（不得外推）
+
+1. **只覆盖一个 delivery / 一份 profile / 一个器官适配**（`artifact-drift`）；
+   `config-drift`（R2.1c 已接通）未进本批 profile，其余核心 4 个仍缺。
+2. **tar / tar.gz 仍未接**：读取器只有 wheel/zip。
+3. **噪声矩阵未做**：本批 `metadata_facts=[]` / `budget=[]`（零允许），
+   “两环境元数据噪声由 budget 放行”的矩阵属 R2.2b。
+4. **不是安全结论**：`accepted` 只表示“按该 profile 的必需项与允许差通过”。
+5. **两个 runner 是 GitHub 托管环境**，不是两台物理机/两个网络域；
+   证明的是“离开本机仍一致”，不证明供应链或隔离。
+6. **wheel 不逐字节可复现**：跨 run 的 wheel sha 不同；“同一份字节”由单次构建 + artifact
+   分发保证。
 | CI | 新 sha 5/5 success（run id / headSha / 各 job 见同批 `records/`） |

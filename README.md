@@ -71,11 +71,15 @@ $ byteproof receipt verify --artifact demo-1.0-py3-none-any.whl \
 
 聚合退出码沿用 **0/1/2/3**：0 = accepted 且无阻断；1 = rejected/incomplete/必需未检/
 verify mismatch 或 verify incomplete；2 = 输入不合法；3 = 契约违约。该口径不改变单器官
-`check` 的语义。26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
+`check` 的语义。**`receipt verify` 的 0 只表示 `comparison=match`**（被核回执被准确复现），
+不表示工件 accepted —— 一条 rejected 回执被准确复现时 verify 也是 rc0，收货结论看
+`result.status` 与 `recompute.status`。26 个器官维持 **核心 6 / 可选 9 / 归档 11**，本阶段不退场。
 
-- 契约（含 §6.1 重验口径与七轴槽位）：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
-- 真实工件门实测（R2.0 wheel 258 条目/12 负例、R2.1a 回执、R2.1b verify 264 条目）：
+- 契约（含 §6.1 重验口径、§6.2 rejected 口径与七轴槽位）：[`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)
+- 真实工件门实测（R2.0 wheel 258 条目/12 负例、R2.1a 回执、R2.1b verify 264 条目、R2.2a 双环境）：
   [`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md)
+- 第二干净环境（两个独立 CI runner：build 一次 wheel → ubuntu/windows 各出回执 → 第三环境对照）：
+  [`docs/r2-second-env.md`](docs/r2-second-env.md)
 - 器官边界与输入适配缺口：[`docs/r2-organ-boundaries.md`](docs/r2-organ-boundaries.md)
 - manifest 示例（来自真实 wheel，不含 wheel）：[`samples/r2-contract/artifact-manifest.example.json`](samples/r2-contract/artifact-manifest.example.json)
 
@@ -209,10 +213,12 @@ byteproof pack accept --artifact cfg-1.0.zip \
 “双边复验完成/第二干净环境/安全已证明”。
 
 边界：已接通 `artifact-drift` 与 `config-drift` 两个器官（其余核心 4 个未接）、只支持
-wheel/zip（tar/tar.gz 未做）、同机实测（不是 R2.2 的第二干净环境），也不回答 correctness。
+wheel/zip（tar/tar.gz 未做）、也不回答 correctness。上面这条链的实测都在同机；**跨环境**
+的证明只有 R2.2a 的两个独立 CI runner
+（[`docs/r2-second-env.md`](docs/r2-second-env.md)），且它也只覆盖一个 delivery / 一个器官。
 契约与实测见 [`docs/r2-byteproof-contract.md`](docs/r2-byteproof-contract.md)、
 [`docs/config-drift.md`](docs/config-drift.md) §1.1 与
-[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md) §11。
+[`docs/r2-artifact-gate.md`](docs/r2-artifact-gate.md) §11 / §13。
 
 ---
 

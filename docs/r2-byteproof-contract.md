@@ -1,20 +1,23 @@
 # byteproof R2 · 双边工件验收契约
 
 > **状态：R2.1a 单包验收 MVP + R2.1b 第二侧重验（`receipt verify`）+ R2.1c 第二器官真实适配
-> （`config-drift` 单包配置对）已实现。**
+> （`config-drift` 单包配置对）+ R2.2a 独立 CI 双环境回执复验（含 rejected 口径）已实现。**
 > `pack inspect` / `pack accept` 是可运行的产品命令（真实 wheel/zip 只读装载 +
 > 单侧 acceptance-receipt），`receipt verify` 从真实工件 + profile 重读重跑、对照被核
-> 回执并给出第一处分歧。四份 JSON Schema 在此前锁死形状，R2.1c **未改**任何 schema。
+> 回执并给出第一处分歧；R2.2a 把「同一份 wheel 在两个独立 CI runner 上各自出回执、
+> 再在第三环境对照」变成可跑红的 workflow。四份 JSON Schema 在此前锁死形状，
+> R2.1c / R2.2a **均未改**任何 schema。
 >
 > 唯一产品亮点：**交付双方用同一份验收约定，各自离线生成同一张验收回执；争议定位到
 > 工件条目、字段或字节。** 不是泛化“缺陷账本”，也不是以预解析 JSON 冒充真实工件读取。
 >
-> 真实样本与实测见 [`r2-artifact-gate.md`](r2-artifact-gate.md)；器官边界见
+> 真实样本与实测见 [`r2-artifact-gate.md`](r2-artifact-gate.md)；双环境 workflow 与
+> 对照口径见 [`r2-second-env.md`](r2-second-env.md)；器官边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
 
-## 0. 本批范围（R2.1c）
+## 0. 本批范围（R2.2a）
 
-| 项 | R2.1c 状态 |
+| 项 | R2.2a 状态 |
 |---|---|
 | `pack inspect` | ✅ 实现（R2.1a）：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
 | `pack accept` | ✅ 实现（R2.1a）：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
@@ -24,9 +27,10 @@
 | 核心 6 适配 | 已接通 **2 个**：`artifact-drift`（真实 wheel/zip 容器事实）、`config-drift`（单包配置对，R2.1c）；其余 4 个若被 profile 必需 → `incomplete`（`missing_reader`） |
 | `config-drift` 的工件口径 | **单包内配置对**：同一工件的 `config/old.json` 与 `config/new.json` 两份配置快照做结构化 diff。**不是**两份独立交付物的对照，不新增 `--baseline`，也不声称“双边/双交付复验完成” |
 | `config-drift` 的输入形状 | 器官仍只吃 `{entries, params}`；`params` 恒为 `{}`（不引入 profile 新字段），值族归一/分类/gate 全由器官判定 |
-| tar / tar.gz | ⛔ 未做（R2.1d）：读取器只支持 wheel/zip，tar 仍 `incomplete` |
-| 第二干净环境 | ⛔ 未做（R2.2）：所有实测均为同机，不构成“双边/双机”声明 |
-| 四份 schema | 未改（R2.1c 同样未改）；config-drift 只用 profile 既有的 `organ` / `version` / `input_adapter` / `required_checks` 表达 |
+| tar / tar.gz | ⛔ 未做（R2.1d/R2.2b）：读取器只支持 wheel/zip，tar 仍 `incomplete` |
+| 第二干净环境 | ✅ **R2.2a**：`r2-double-env.yml` 的 build 只构建一次 wheel，ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify，第三 runner 逐槽对照；口径见 §6.2 与 [`r2-second-env.md`](r2-second-env.md)。**仍未覆盖**：tar、其余核心 4 个、噪声矩阵（R2.2b） |
+| rejected 回执的 verify 口径 | ✅ **R2.2a**：`match` + rc0 只表示“被核回执被准确复现”，**不表示**工件 accepted；见 §6.2 |
+| 四份 schema | 未改（R2.1c / R2.2a 同样未改）；rejected 口径只用文档 + 测试表达，不新增字段 |
 
 ## 1. 主链路与职责
 
@@ -233,6 +237,36 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 - 重算本身 incomplete（缺读取器/覆盖不全/超预算）→ `comparison.status=incomplete`（rc1），
   即使被核回执也声明 incomplete 且逐槽一致，也**不得**记成 `match`（0 只留给通过）。
 
+### 6.2 rejected 回执的口径（R2.2a 明确）
+
+R2.1b 起就有这种情况：**被核回执本身是 `rejected`，而 `receipt verify` 给出
+`comparison.status=match` + rc0**。它容易被误读成“验收通过”，因为 verify 的 0 与§7 的
+0 长得一样。R2.2a 把口径钉死：
+
+| 字段 | 一张“准确复现的 rejected 回执” | 回答的问题 |
+|---|---|---|
+| `comparison.status` | `match` | 被核回执是不是从**这份字节 + 这份 profile** 算出来的 |
+| `verify.exit_code` | `0` | 同上（0 只对“复现成功”负责） |
+| `recompute.status` | `rejected` | 重算自己怎么判这个工件 |
+| `receipt_ref.status` | `rejected` | 被核回执声明的是什么 |
+| `recompute.coverage_summary` / `finding_counts` | 与被核回执逐项相等 | 复现的粒度 |
+
+三条硬结论：
+
+1. **`match` / rc0 只表示“被核回执被准确复现”，不表示工件 accepted。**
+   verify 的 0 属于§7 的“对照成立”，不属于“验收通过”；两个 0 不同源，不得互相替代。
+2. **收货结论只看 `receipt.result.status` 与 `verify.recompute.status`**。二者为
+   `rejected` 时，无论 `comparison.status` 是什么，工件都没过。
+3. **`accepted` 与 `match` 是正交的**：`accepted` + `match` 才是“双方按同一 profile 都放行
+   且回执可复现”；`rejected` + `match` 是“双方都判不通过且这张回执可复现”；
+   `rejected` + `mismatch` 才是“回执与重算不一致”。
+
+本口径**不新增字段、不改四份 schema**：verify JSON 的顶层是
+`additionalProperties=false` 且没有 `notes` 槽，能承载说明的位置不存在，所以口径落在
+**文档 + 测试**上（`tests/test_r2_double_env.py::test_caveat_locks_rejected_but_reproduced`
+与 `::test_receipt_verify_never_reports_rejected_as_accepted`）。要把它写进 JSON 就必须先
+改 schema，那属于“放宽/改形状”，不在 R2.2a 的授权内。
+
 ## 7. 聚合退出码
 
 | 码 | 含义 | 触发 |
@@ -241,6 +275,11 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 | 1 | 交付不通过 | `rejected` / `incomplete` / 必需项未检 / verify mismatch |
 | 2 | 输入不合法 | 工件不可读、profile/manifest 缺字段、JSON 非法 |
 | 3 | 契约违约 | 状态/覆盖/退出码自相矛盾、无依据 error、schema 违约 |
+
+`receipt verify` 的 **0 只对应 `comparison=match`**（§6.2，`COMPARISON_EXIT`）：它表示
+“被核回执被准确复现”，**不**表示工件 accepted。一条 `rejected` 回执被准确复现时，
+verify 给 rc0，而回执的 `result.status` 与 verify 的 `recompute.status` 仍是 `rejected`
+—— 收货结论看后两者，不看这个 0。
 
 该聚合口径**不改变**单器官 `byteproof check` 的 0/1/2/3 语义；单器官仍按
 `docs/byteproof.md` §5 执行。
@@ -294,8 +333,11 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 - 不读取 Agent 会话过程做评价（那是 traceproof）；
 - 不把“整件哈希相同”扩大成“所有语义均正确”；
 - 不在读取器覆盖不全时出 `accepted`；
-- 不把 `receipt verify` 的 `match` 说成“双边复验完成/第二干净环境/安全已证明”：它只是
-  **同机第二侧**按同一份 profile 重读重跑的对照结论；第二干净环境属 R2.2。
+- 不把 `receipt verify` 的 `match` 说成“双边复验完成/第二干净环境/安全已证明”：
+  **同机**的 verify 只是同机第二侧按同一份 profile 重读重跑的对照结论；
+  `match` 也不等于工件 accepted（§6.2）。第二干净环境只由
+  [`r2-double-env.yml`](../.github/workflows/r2-double-env.yml) 的两个独立 runner 证明
+  （R2.2a，见 [`r2-second-env.md`](r2-second-env.md)），且它仍不是安全结论；
 - 不把单包配置对（`config/old.json` vs `config/new.json`）说成“两份独立交付物的双边对照”：
   同一份工件里的两份快照只回答“这个配置变更包里的差异属于哪类影响、是否阻断”。
 
@@ -308,6 +350,7 @@ receipt verify --artifact <path> --manifest <path> --profile <path> --receipt <p
 | 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ✅ 已完成（R2.1b；两次重读、重建 manifest、七轴槽位、五态对照） |
 | 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` + `config-drift`（单包配置对）已接通（R2.1c）；其余 4 个适配器未接（R2.1d+） |
 | 4b | `config-drift` 真实适配：单包 `config/old.json` / `config/new.json` + 值族标注 + 结构化 diff | ✅ 已完成（R2.1c；`config-drift.json-pair/1`；不改器官判定、不改四份 schema） |
-| 5 | 两个干净环境的重跑证明（R2.2 硬门） | ⛔ R2.2 |
+| 5 | 两个干净环境的重跑证明（R2.2 硬门） | ✅ **R2.2a**：build 一次 wheel → ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify → 第三 runner 逐槽对照（[`r2-second-env.md`](r2-second-env.md)）。**未覆盖**：tar、其余核心 4 个、噪声矩阵 → R2.2b |
+| 5b | rejected 回执的 verify 口径（`match` ≠ accepted） | ✅ 已完成（R2.2a；§6.2 + `tests/test_r2_double_env.py`；不改 schema） |
 | 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖；verify 的 invalid/breach 只留 staging） |
-| 7 | tar / tar.gz 读取器 | ⛔ R2.1c/R2.2（当前 rc2，不冒充已读） |
+| 7 | tar / tar.gz 读取器 | ⛔ R2.2b（当前 rc2，不冒充已读） |

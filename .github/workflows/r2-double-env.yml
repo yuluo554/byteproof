@@ -1,0 +1,186 @@
+name: r2-double-env
+
+# R2.2a：**两个独立 CI runner** 对**同一份真实 wheel** 各自生成验收回执，再在第三个
+# runner 对照双方语义。这是“第二干净环境”的证明面，不是同机双目录。
+#
+# 三条设计纪律（与 `ci.yml` 同一套，别在这里另立一套）：
+#
+#   1. **wheel 只构建一次**：`pip wheel` 每次构建的 zip 头都带当时时间，逐字节不可复现。
+#      要证明“两侧读的是同一份字节”，工件必须由 build job 产出一次、以 artifact 形式
+#      分发给两个 accept job；accept/compare 里都**不许**再构建。
+#   2. **accept 必须是两个不同 runner**：matrix 的 `os` 同时当 `--os-label`，`compare`
+#      会拒绝两侧标签相同（同机双目录冒充两个环境的唯一防线就在这一格）。
+#   3. **只上传结论对象**：receipt / verify / profile / manifest / 摘要 JSON。wheel 只在
+#      `r2-bundle` 里作为**本次 run 的临时分发件**出现，绝不入仓（build job 不 `git add`）。
+#
+# 四个 job 的依赖是线性的：build → accept×2 → compare；caveat 只依赖 build。
+# 任一 accept 红 = 这个工件在某个干净环境里没过自己声明的 profile，compare 不跑。
+# compare 红 = 两侧语义有实质差异（或两侧其实是同一个环境），这必须是红的。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: r2-double-env-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 门的输出是中文：windows runner 默认代码页编不了（同 ci.yml 的理由）。
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build:
+    name: build (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # dev extra 给 `.[dev]`（pytest 用不上，但 profile/accept 要用装好的包）；
+      # setuptools/wheel 显式装：`pip install -e` 走的是隔离构建，不会把后端留在本环境，
+      # 而下一步 `--no-build-isolation` 需要本环境里真有 setuptools。
+      - name: 安装 dev extra 与构建依赖
+        run: python -m pip install --disable-pip-version-check -e ".[dev]" "setuptools>=68" wheel
+      - name: 构建真实 wheel（只此一次）
+        run: python -m pip wheel --no-deps --no-build-isolation --disable-pip-version-check -w bundle/dist .
+      # 产品包没有 `__main__.py`（入口是 console script `byteproof`）。这里用 `-c` 直接调
+      # `cli.main()`，少一个“脚本名在不在 PATH 上”的假设，ubuntu/windows 同形。
+      - name: pack inspect（真实 wheel → manifest）
+        run: >-
+          python -c "from byteproof.cli import main; raise SystemExit(main())"
+          pack inspect
+          --artifact bundle/dist/*.whl
+          --delivery-id BP-R2-DOUBLE-001
+          --out bundle/artifacts
+          --source-label r2-double-env
+          --build-command "python -m pip wheel --no-deps --no-build-isolation"
+      - name: 生成 acceptance-profile
+        run: >-
+          python tools/r2_double_env.py profile
+          --manifest bundle/artifacts/BP-R2-DOUBLE-001.manifest.json
+          --wheel bundle/dist/*.whl
+          --out bundle/artifacts
+      # 工件只走 artifact 分发；仓里出现 wheel 就是“把构建产物塞进历史”的信号。
+      - name: 仓内不得有 wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          tracked=$(git ls-files '*.whl' | wc -l)
+          echo "仓内跟踪的 wheel 数：$tracked"
+          test "$tracked" -eq 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-bundle
+          path: bundle
+          retention-days: 14
+          if-no-files-found: error
+
+  accept:
+    name: accept (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 安装 dev extra
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-bundle
+          path: bundle
+      # 两个 party 都出：`receipt_digest` 不含 party，所以同一 runner 上两张回执的摘要
+      # 必须相等；跨 runner 比 sender↔sender、receiver↔receiver（compare 里做）。
+      - name: 两侧回执 + 各自重验（同一份 wheel 字节）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/r2_double_env.py accept --bundle bundle --out out \
+            --party sender --os-label "${{ matrix.os }}"
+          python tools/r2_double_env.py accept --bundle bundle --out out \
+            --party receiver --os-label "${{ matrix.os }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-receipts-${{ matrix.os }}
+          path: out
+          retention-days: 14
+          if-no-files-found: error
+
+  compare:
+    name: compare (ubuntu-latest)
+    needs: [build, accept]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 安装 dev extra
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-bundle
+          path: bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-receipts-ubuntu-latest
+          path: receipts-ubuntu-latest
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-receipts-windows-latest
+          path: receipts-windows-latest
+      # 逐槽对照（identity → 必需条目 → 必需器官 → findings → result → 摘要）+ 两侧
+      # verify 的 comparison/recompute。实质差异 exit 1 —— 这一步红就是本批要的红。
+      - name: 对照两侧回执语义
+        run: >-
+          python tools/r2_double_env.py compare
+          --receipt-a receipts-ubuntu-latest
+          --receipt-b receipts-windows-latest
+          --bundle bundle
+          --out compare-out
+      # 红了也要留证据：semantics.json 里的 first_divergence 是唯一能定位的手柄。
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r2-compare
+          path: compare-out
+          retention-days: 14
+          if-no-files-found: warn
+
+  caveat:
+    name: caveat (rejected 口径 / ubuntu-latest)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 安装 dev extra
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-bundle
+          path: bundle
+      # rejected 回执被准确复现：comparison=match + rc0，但 result.status 与
+      # recompute.status 仍是 rejected。断言“verify match ≠ accepted”，红即口径破了。
+      - name: 构造 rejected 回执并重验
+        run: python tools/r2_double_env.py caveat --bundle bundle --out caveat-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-caveat
+          path: caveat-out
+          retention-days: 14
+          if-no-files-found: error
