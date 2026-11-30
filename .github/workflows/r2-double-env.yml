@@ -3,27 +3,36 @@ name: r2-double-env
 # R2.2a：**两个独立 CI runner** 对**同一份真实 wheel** 各自生成验收回执，再在第三个
 # runner 对照双方语义。这是“第二干净环境”的证明面，不是同机双目录。
 #
-# 三条设计纪律（与 `ci.yml` 同一套，别在这里另立一套）：
+# 四条设计纪律（与 `ci.yml` 同一套，别在这里另立一套）：
 #
 #   1. **wheel 只构建一次**：`pip wheel` 每次构建的 zip 头都带当时时间，逐字节不可复现。
 #      要证明“两侧读的是同一份字节”，工件必须由 build job 产出一次、以 artifact 形式
 #      分发给两个 accept job；accept/compare 里都**不许**再构建。
-#   2. **accept 必须是两个不同 runner**：matrix 的 `os` 同时当 `--os-label`，`compare`
-#      会拒绝两侧标签相同（同机双目录冒充两个环境的唯一防线就在这一格）。
+#   2. **accept 必须是两个不同 runner**：matrix 的 `os` 同时当 `--os-label`（这里是
+#      `ubuntu-24.04` / `windows-latest`），`compare` 会拒绝两侧标签相同（同机双目录冒充
+#      两个环境的唯一防线就在这一格）。
 #   3. **只上传结论对象**：receipt / verify / profile / manifest / 摘要 JSON。wheel 只在
 #      `r2-bundle` 里作为**本次 run 的临时分发件**出现，绝不入仓（build job 不 `git add`）。
 #
-#   4. **四个 job 的 Python 补丁版本必须钉死同一个**（`3.12.10`，不是 `3.12`）。
+#   4. **四个 job 的 Python 补丁版本必须钉死同一个**（`3.12.10`，不是 `3.12`），
+#      **并且 ubuntu 侧要钉镜像**（`ubuntu-24.04`，不是 `ubuntu-latest`）。
 #      原因（R2.2a 首推实测，run 46375991976）：`pack inspect` 把
 #      `manifest.reader.version` 写成 **Python 补丁版本**（`reader_identity` 里
 #      `"%d.%d.%d" % sys.version_info[:3]`），而它属于 manifest 的哈希覆盖字段；
 #      `receipt verify` 从字节重算 manifest 后按摘要逐字节对照。于是 `3.12` 在两个 runner
-#      上解析出不同补丁（ubuntu 3.12.16 / windows 3.12.10）时，同一份 wheel、同一份 profile
-#      也会得到 manifest 摘要 2f42d92b… vs e4aee67c… -> `comparison=mismatch`。
+#      上解析出不同补丁（当时 ubuntu 3.12.16 / windows 3.12.10）时，同一份 wheel、同一份
+#      profile 也会得到 manifest 摘要 2f42d92b… vs e4aee67c… -> `comparison=mismatch`。
 #      **这不是产品判定缺陷，而是双环境没控制 reader 版本**：R2.2 要比的是 OS / 文件系统 /
 #      路径 / 容器变量，不是 Python 补丁差异。所以这里把补丁钉成同一个（两侧仍是**两个独立
 #      runner**，不是同机双目录），并**不**用 skip / allow / 忽略 reader.version 去放宽
 #      verify 或 compare 的口径。
+#
+#      为什么连镜像一起钉（R2.2a-fix1 实测，run 46377048010）：`ubuntu-latest` 现在解析到
+#      **Ubuntu 26.04**，而 actions/python-versions 只给 3.12.10 发布过 linux 20.04/22.04/
+#      24.04 的资产 —— 26.04 上 setup-python 直接 `3.12.10 ... was not found`。3.12 系里没有
+#      任何补丁同时具备 ubuntu-26.04 与 win32-x64 资产（交集为空），所以“同一补丁钉两边”
+#      必须连镜像一起钉：`ubuntu-24.04` 有 3.12.10、`windows-latest` 也有 3.12.10。
+#      两平台依然不同（OS / 文件系统 / 路径 / 大小写），第二环境的语义没有被稀释。
 #
 # 四个 job 的依赖是线性的：build → accept×2 → compare；caveat 只依赖 build。
 # 任一 accept 红 = 这个工件在某个干净环境里没过自己声明的 profile，compare 不跑。
@@ -48,8 +57,8 @@ env:
 
 jobs:
   build:
-    name: build (ubuntu-latest)
-    runs-on: ubuntu-latest
+    name: build (ubuntu-24.04)
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -101,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -131,9 +140,9 @@ jobs:
           if-no-files-found: error
 
   compare:
-    name: compare (ubuntu-latest)
+    name: compare (ubuntu-24.04)
     needs: [build, accept]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -147,8 +156,8 @@ jobs:
           path: bundle
       - uses: actions/download-artifact@v4
         with:
-          name: r2-receipts-ubuntu-latest
-          path: receipts-ubuntu-latest
+          name: r2-receipts-ubuntu-24.04
+          path: receipts-ubuntu-24.04
       - uses: actions/download-artifact@v4
         with:
           name: r2-receipts-windows-latest
@@ -158,7 +167,7 @@ jobs:
       - name: 对照两侧回执语义
         run: >-
           python tools/r2_double_env.py compare
-          --receipt-a receipts-ubuntu-latest
+          --receipt-a receipts-ubuntu-24.04
           --receipt-b receipts-windows-latest
           --bundle bundle
           --out compare-out
@@ -172,9 +181,9 @@ jobs:
           if-no-files-found: warn
 
   caveat:
-    name: caveat (rejected 口径 / ubuntu-latest)
+    name: caveat (rejected 口径 / ubuntu-24.04)
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

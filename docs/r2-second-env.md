@@ -1,7 +1,7 @@
 # byteproof R2 · 第二干净环境回执复验（R2.2a）
 
 > **状态：R2.2a 已实现。** 同一份真实 wheel 由 `.github/workflows/r2-double-env.yml`
-> 的 build job **构建一次**，再由 **ubuntu-latest / windows-latest 两个独立 CI runner**
+> 的 build job **构建一次**，再由 **ubuntu-24.04 / windows-latest 两个独立 CI runner**
 > 各自生成 sender + receiver 两张验收回执并各自 `receipt verify`，最后在第三个 runner
 > 逐槽对照两侧语义。
 >
@@ -22,9 +22,9 @@ profile，证明「这张回执能被复现」。它挡不住三类东西，恰�
 | 大小写不敏感的文件系统、CRLF 默认、路径分隔符 | windows / ubuntu 两侧对照 |
 | 「我在同一个目录跑了两遍」冒充两个环境 | `compare` 要求两侧 `os_label` **不同** |
 
-所以本批不提供「同机双目录」这条捷径：`accept` job 是 `matrix.os = [ubuntu-latest,
-windows-latest]` 的两条独立 runner，`--os-label` 直接取 `${{ matrix.os }}`；`compare`
-把「两侧标签相同」判成 `distinct_env_labels=false` → **exit 1**。
+所以本批不提供「同机双目录」这条捷径：`accept` job 是
+`matrix.os = [ubuntu-24.04, windows-latest]` 的两条独立 runner，`--os-label` 直接取
+`${{ matrix.os }}`；`compare` 把「两侧标签相同」判成 `distinct_env_labels=false` → **exit 1**。
 
 ## 2. workflow 结构
 
@@ -32,7 +32,7 @@ windows-latest]` 的两条独立 runner，`--os-label` 直接取 `${{ matrix.os 
 `permissions: {}`，`concurrency` 同分支新推取消旧 run）。
 
 ```text
-build (ubuntu-latest)                        ← wheel 只在这里构建一次
+build (ubuntu-24.04)                         ← wheel 只在这里构建一次
   checkout → setup-python 3.12.10（四个 job 同一个补丁版本，见 §3.1）
   pip install -e ".[dev]" "setuptools>=68" wheel
   pip wheel --no-deps --no-build-isolation -w bundle/dist .
@@ -42,25 +42,36 @@ build (ubuntu-latest)                        ← wheel 只在这里构建一次
         │
         ├──────────────┬─────────────────────────────┐
         ▼              ▼                             ▼
-accept (ubuntu)   accept (windows)              caveat (ubuntu)
-  同一份 wheel      同一份 wheel                 rejected 口径
-  sender+receiver   sender+receiver
-  + 各自 verify      + 各自 verify
-  r2-receipts-ubuntu-latest   r2-receipts-windows-latest
+accept (ubuntu-24.04)  accept (windows)          caveat (ubuntu-24.04)
+  同一份 wheel          同一份 wheel               rejected 口径
+  sender+receiver       sender+receiver
+  + 各自 verify          + 各自 verify
+  r2-receipts-ubuntu-24.04   r2-receipts-windows-latest
         └──────────────┴──────────────┐
                                       ▼
-                              compare (ubuntu-latest)
+                              compare (ubuntu-24.04)
                      逐槽对照两侧语义 + 两侧 verify
                      upload-artifact  r2-compare (semantics.json)
 ```
 
 | job | runner | 产物 artifact | 红即意味着 |
 |---|---|---|---|
-| `build` | ubuntu-latest | `r2-bundle` | 真实 wheel 构建不出来 / 真实工件装不进 manifest / 仓里出现了 wheel |
-| `accept (ubuntu-latest)` | ubuntu-latest | `r2-receipts-ubuntu-latest` | 该工件在 ubuntu 干净环境里没过自己声明的 profile，或回执不可复现 |
-| `accept (windows-latest)` | windows-latest | `r2-receipts-windows-latest` | 同上，windows 侧 |
-| `compare` | ubuntu-latest | `r2-compare` | 两侧语义有实质差异，或两侧其实是同一个环境 |
-| `caveat` | ubuntu-latest | `r2-caveat` | rejected 回执的口径破了（§7） |
+| `build` | `ubuntu-24.04` + Python 3.12.10 | `r2-bundle` | 真实 wheel 构建不出来 / 真实工件装不进 manifest / 仓里出现了 wheel |
+| `accept (ubuntu-24.04)` | `ubuntu-24.04` + Python 3.12.10 | `r2-receipts-ubuntu-24.04` | 该工件在 ubuntu 干净环境里没过自己声明的 profile，或回执不可复现 |
+| `accept (windows-latest)` | `windows-latest` + Python 3.12.10 | `r2-receipts-windows-latest` | 同上，windows 侧 |
+| `compare` | `ubuntu-24.04` + Python 3.12.10 | `r2-compare` | 两侧语义有实质差异，或两侧其实是同一个环境 |
+| `caveat` | `ubuntu-24.04` + Python 3.12.10 | `r2-caveat` | rejected 回执的口径破了（§7） |
+
+**为什么 ubuntu 侧钉 `ubuntu-24.04` 而不是 `ubuntu-latest`**：`ubuntu-latest` 现在解析到
+**Ubuntu 26.04**，而 actions/python-versions 只为 3.12.10 发布过 linux 20.04/22.04/24.04
+的预置资产，26.04 上 `setup-python` 直接报
+`The version '3.12.10' with architecture 'x64' was not found for Ubuntu 26.04`
+（R2.2a-fix1 实测，run 46377048010，build job 10 秒即红）。3.12 系里**没有任何补丁**
+同时具备 ubuntu-26.04 与 win32-x64 资产（交集为空），所以“同一补丁钉两边”必须连镜像
+一起钉：`ubuntu-24.04` 有 3.12.10、`windows-latest` 也有。
+
+钉镜像**没有**稀释第二环境的语义：两侧仍是不同 OS / 文件系统 / 路径规则 / 大小写规则；
+被拿掉的只是「Python 补丁版本」这一个不该进被测集合的变量（§3.1）。
 
 artifact 只装结论对象：`manifest` / `profile` / `receipt` / `verify` / `summary` /
 `semantics.json`。wheel 只出现在 `r2-bundle` 里作为**本次 run 的临时分发件**；
@@ -105,20 +116,30 @@ manifest 摘要 ⇒ `comparison=mismatch`（rc1）。** 首推实测：
 
 | 侧 | Python | claimed manifest sha256 | recomputed manifest sha256 | verify |
 |---|---|---|---|---|
-| build + accept (ubuntu-latest) | 3.12.16 | `2f42d92b…a862c3` | `2f42d92b…a862c3` | `match` rc0 |
+| build + accept (ubuntu-latest = 26.04) | 3.12.16 | `2f42d92b…a862c3` | `2f42d92b…a862c3` | `match` rc0 |
 | accept (windows-latest) | 3.12.10 | `2f42d92b…a862c3` | `e4aee67c…d85d622` | `mismatch` rc1（第一分歧 `#34 reread.recomputed_manifest_sha256`） |
 
 整份 manifest 的差异只有 **1 个键**：`.reader.version`（`3.12.16` -> `3.12.10`）。
 265 个条目、`receipt.status=accepted`、`receipt_digest` 两侧**完全一致**。
 
-**处置（R2.2a-fix1）**：四个 job 的 `setup-python` 统一钉 `python-version: "3.12.10"`。
-理由不是“让门变绿”，而是**把补丁版本从被测变量里拿掉**：R2.2 要比的是 OS / 文件系统 /
-路径 / 容器环境，不是 Python 补丁差异。两条纪律配套：
+**处置（R2.2a-fix1 → fix2）**：四个 job 钉 `python-version: "3.12.10"`，并把 ubuntu 侧
+镜像钉成 `ubuntu-24.04`（`build` / `compare` / `caveat` 的 `runs-on`，以及 accept matrix 的
+ubuntu 腿显式写 `ubuntu-24.04`）。理由不是“让门变绿”，而是**把补丁版本从被测变量里拿掉**：
+R2.2 要比的是 OS / 文件系统 / 路径 / 容器环境，不是 Python 补丁差异。
 
-1. **不降级口径**：没有 skip、没有 allow-list、没有“忽略 `reader.version`”，
+fix1（只钉补丁、不钉镜像）实测失败，值得记下来：`ubuntu-latest` 现在 = Ubuntu 26.04，
+而 3.12.10 只有 linux 20.04/22.04/**24.04** 资产，于是 `setup-python` 直接红
+（run 46377048010，`The version '3.12.10' with architecture 'x64' was not found for
+Ubuntu 26.04`）。3.12 系里两平台的补丁交集为空，所以补丁与镜像必须一起钉。
+
+三条纪律配套：
+
+1. **不降级口径**：没有 skip / allow-list / `continue-on-error`，没有“忽略 `reader.version`”，
    `receipt verify` 与 `compare` 的判定面一个字节都没放宽；
-2. **不是同机双目录**：两侧仍在 ubuntu-latest / windows-latest 两个独立 runner（`compare` 的
-   `distinct_env_labels` 仍然拒绝同标签）。
+2. **不是同机双目录**：两侧仍在 `ubuntu-24.04` / `windows-latest` 两个独立 runner
+   （`compare` 的 `distinct_env_labels` 仍然拒绝同标签）；
+3. **钉镜像 ≠ 稀释第二环境**：被拿掉的只有「Python 补丁版本」这一个变量；OS 内核、
+   文件系统、路径分隔符与大小写规则、CRLF 默认、可用工具链仍然是两套。
 
 仍未消除的前提（写在这里，别当已解决）：**跨补丁版本的互验能力并未被证明**。
 本 workflow 只证明“补丁版本相同时，两个 OS 环境一致”；若要证明“不同补丁版本也能互验”，
