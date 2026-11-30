@@ -37,6 +37,24 @@ name: r2-double-env
 # 四个 job 的依赖是线性的：build → accept×2 → compare；caveat 只依赖 build。
 # 任一 accept 红 = 这个工件在某个干净环境里没过自己声明的 profile，compare 不跑。
 # compare 红 = 两侧语义有实质差异（或两侧其实是同一个环境），这必须是红的。
+#
+# R2.2b 追加 `negatives`（ubuntu-24.04 / windows-latest 两条独立 runner，`needs: build`）：
+# 同一份 wheel/manifest/profile **不重建**，只做字节级取证副本 + 产品实跑：
+#
+#   noise  条目 mtime +1h、内容与 RECORD 不动；`--baseline` 原 wheel 时
+#          budget `["T1"]` 必 accepted（只有 drift-t1 warn）、budget `[]` 必
+#          `drift-unbudgeted` rejected。带 `--baseline` 的回执**不可**被
+#          `receipt verify` 复现（verify 不接 --baseline，R2.1b 已登记边界）：
+#          该模式把它记为 mismatch 边界，另跑无 baseline 的副本证明 verify match。
+#   diff   一个必需条目改 1 字节并同步 RECORD：原 profile 下必 rejected，
+#          回执 verify 必 match+rc0 且 recompute=rejected。
+#   gaps   截断容器（rc2）/ 损坏成员（incomplete）/ tar、tar.gz（rc2，读取器只有
+#          wheel/zip）/ 未接通器官（incomplete+missing_reader）/ 缺必需条目
+#          （rejected）；任何一项 accepted 即红。
+#
+# 三条非宣称：negatives 的绿**不是**“双环境 clean 正例”的重跑；tar 的 `incomplete`
+# 分支在当前产品下不可达（inspect 先以 rc2 拒收）；noise 的 verify mismatch 是产品
+# 边界，不得写成 match。
 
 on:
   push:
@@ -203,5 +221,50 @@ jobs:
         with:
           name: r2-caveat
           path: caveat-out
+          retention-days: 14
+          if-no-files-found: error
+
+  negatives:
+    name: negatives (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.10"
+      - name: 安装 dev extra
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r2-bundle
+          path: bundle
+      # 三个负控分 step：哪一格静默放行就红在哪一格，不靠日志末尾猜。
+      - name: 允许噪声矩阵（mtime +1h；budget T1 vs []）
+        run: >-
+          python tools/r2_double_env.py noise
+          --bundle bundle
+          --out negatives-out
+          --os-label "${{ matrix.os }}"
+      - name: 真实差异（必需条目 1 字节 + 同步 RECORD）
+        run: >-
+          python tools/r2_double_env.py diff
+          --bundle bundle
+          --out negatives-out
+          --os-label "${{ matrix.os }}"
+      - name: 读取器失败 / 覆盖缺口
+        run: >-
+          python tools/r2_double_env.py gaps
+          --bundle bundle
+          --out negatives-out
+          --os-label "${{ matrix.os }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-negatives-${{ matrix.os }}
+          path: negatives-out
           retention-days: 14
           if-no-files-found: error

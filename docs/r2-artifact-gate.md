@@ -1,4 +1,4 @@
-# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a/R2.1b 实跑 + R2.2a 双环境）
+# byteproof R2 · 真实工件与验收契约门（R2.0 实测 + R2.1a/R2.1b 实跑 + R2.2a/R2.2b 双环境）
 
 > 本页记录 R2 的真实工件实跑证据。**R2.0 段**：真实 wheel 构建、只读 manifest、
 > 受控篡改/允许噪声、核心 6 输入适配缺口、四份 schema 正负例与文件名负控。
@@ -8,9 +8,13 @@
 > 七轴第一处分歧矩阵（工件字节 / 回执摘要 / manifest / profile / 缺适配器 / 自相矛盾）。
 > **R2.2a 段（§13）**：同一份 wheel 在两个独立 CI runner 上各自出回执、第三环境对照；
 > rejected 回执的 verify 口径（`match` + rc0 **≠** accepted）。
+> **R2.2b 段（§14）**：同一份 wheel 上的允许噪声矩阵、必需条目 1 字节的真实差异、
+> 读取器失败/覆盖缺口负控；新增 `negatives` job 在 ubuntu-24.04 / windows-latest
+> 两条独立 runner 上跑。
 >
-> §1—§12 的实测均为**同机**，不构成“第二干净环境”声明；“两个干净环境”的证明面只在
-> §13 的 workflow 与 [`r2-second-env.md`](r2-second-env.md)。样本只提交 manifest
+> §1—§12 的实测均为**同机**，不构成“第二干净环境”声明；“两个干净环境”的证明面在
+> §13/§14 的 workflow 与 [`r2-second-env.md`](r2-second-env.md)。§14 的本地矩阵是
+> 同机演练，CI 侧的负控 job 结论见回执（同 §13.4 的做法）。样本只提交 manifest
 > 示例，**不提交 wheel**。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)，边界见
@@ -38,6 +42,10 @@
 | R2.1b `receipt verify` | 第二侧重读重跑 + 第一处分歧 | 264/264 条目重读、`match` rc0；七轴篡改矩阵全部定位；§11 | ✅ |
 | R2.2a 双环境回执复验 | 同一份 wheel 在两个独立 runner 各出回执，第三环境对照语义 | workflow 5 job（build / accept×2 / compare / caveat）；**本地演练**60 槽位 0 处不等、26/26 检查；实跑结论见 §13.4 与回执 | ✅ |
 | R2.2a rejected 口径 | `match`+rc0 ≠ accepted | rejected 回执 verify `match` rc0，而 `result.status` 与 `recompute.status` 均 `rejected`（本地演练 8/8 断言；CI caveat job 同一组断言） | ✅ |
+| R2.2b 允许噪声矩阵 | T1 放行 accepted / 空 budget rejected | 真实 wheel 265 条 `drift-t1` warn + 1 info、accepted rc0；同噪声 budget `[]` → `drift-unbudgeted` error + rejected rc1；条目内容 0/265 变化；§14.1 | ✅ |
+| R2.2b 真实差异 | 必需条目 1 字节 → rejected 且定位；rejected 回执 verify match | `byteproof/__init__.py` `657b935e…`→`fb19dcf2…`；rejected rc1（`required-entry-hash-mismatch`，`field=sha256`）；verify `match` rc0 / `recompute=rejected`；§14.2 | ✅ |
+| R2.2b 读取器缺口 | 截断/损坏/tar/缺器官/缺条目 均不 accepted | 截断 rc2、损坏成员 incomplete rc1、tar/tar.gz rc2、缺器官 incomplete rc1、缺条目 rejected rc1；负控 20/20 断言；§14.3 | ✅ |
+| R2.2b 双环境负控 | 同一 wheel 上两条独立 runner 跑负控 | `negatives` matrix（ubuntu-24.04 / windows-latest）；run/job 结论见回执（同 §13.4 口径） | ✅ |
 
 ## 1. 开工基线（逐项复核）
 
@@ -645,3 +653,106 @@ $ gh run download <run-id> -n r2-caveat  -D <dir>   # caveat/summary.json
 6. **wheel 不逐字节可复现**：跨 run 的 wheel sha 不同；“同一份字节”由单次构建 + artifact
    分发保证。
 | CI | 新 sha 5/5 success（run id / headSha / 各 job 见同批 `records/`） |
+
+## 14. R2.2b 实跑（允许噪声 / 真实差异 / 读取器缺口）
+
+### 14.1 装配
+
+| 件 | 位置 | 职责 |
+|---|---|---|
+| workflow | `.github/workflows/r2-double-env.yml` | `build` 追加 `negatives` matrix（ubuntu-24.04 / windows-latest）：同一份 wheel/manifest/profile，**不重建** |
+| harness | `tools/r2_double_env.py` | 新增 `noise` / `diff` / `gaps` 三模式；clean 的 `accept` / `compare` / `caveat` 行为未改 |
+| 测试 | `tests/test_r2_double_env.py` | 新增 6 项（既有 17 项不删不弱化）：噪声矩阵、真实差异、非必需条目拒绝、缺口负控、双跑确定性、无本机路径；全量 **12343 passed + 1 skipped**（基线 12337+1） |
+
+三条纪律：负控工件全部由**真实容器**字节派生（重打包 / 改 1 字节 / 改 1 个压缩字节 /
+tar 打包），不用合成 JSON；`--out` 之外一个字节不写（bundle 前后 sha 全等，测试锁死）；
+`src/byteproof/**`、四份 schema、`samples/**`、`ci.yml` 零改动。
+
+### 14.2 本地实跑（同机，只验装配与产品口径）
+
+真实 wheel 由 `git archive HEAD` 中立副本构建：`byteproof-0.1.0-py3-none-any.whl`，
+868664 B，sha256 `c6528cd9…cbce6`，265 条目、RECORD 265 行核对通过；profile 与 R2.2a
+同一份（sha256 `46e99484…131c7f`，必需条目 2 / 必需器官 1，`budget=[]`）。
+
+#### 14.2.1 允许噪声（仅容器元数据）
+
+噪声副本：按**原条目顺序**重打包，把每个条目的 `date_time` +1h；`compress_type` /
+`external_attr` / `create_system` / 条目内容 / RECORD 全部保留。实测：整件 sha256
+`c6528cd9…` → `eab91b74…`，条目内容 **0/265 变化**、RECORD 字节相等。
+
+| 场景 | profile（同一副本派生） | 实测 |
+|---|---|---|
+| 同一噪声 + 允许 T1 | `budget=["T1"]`、`metadata_facts=[{zip.mtime,T1}]`，`--baseline` 原 wheel | **accepted rc0**；265 条 `drift-t1` warn + 1 条 `drift-cause` info；无 `drift-unbudgeted`、无 blocking |
+| 同一噪声 + 不允许 T1 | 原 profile（`budget=[]` / `metadata_facts=[]`），`--baseline` 原 wheel | **rejected rc1**；1 条 `drift-unbudgeted` error（`unbudgeted=["T1"]`、`budget=[]`）+ 265 warn + 1 info |
+| 对照：同一噪声副本自证 | `budget=["T1"]`，**无** `--baseline` | **accepted rc0**（只有 `drift-cause` info）；`receipt verify` **match** rc0 / `mismatch_count=0` |
+
+**为什么必须带 `--baseline`**：不传 baseline 时，`pack accept` 的左值就是**本工件重读出来的
+manifest 事实**，mtime 噪声在两侧同时存在、T1 不可见（第三行 `drift-t1=0`）。这不是漏报：
+T1 归因需要一份**另一份真实工件**作基线。反过来，一旦回执带 `--baseline`，`receipt verify`
+**不能**复现它（verify 不接 baseline，R2.1b §7.4 已登记）：
+
+| 噪声 T1 回执的重验（同 artifact+profile） | 实测 |
+|---|---|
+| `comparison.status` | `mismatch`（269 个槽位不等；第一处分歧 `coverage.auditors.records` 266 vs 1） |
+| `recompute.status` | `accepted`（无 baseline 的自然结果） |
+| `recompute.finding_counts` | `{error:0, warn:0, info:1}`（回执侧 warn=265） |
+| 结论 | **已知边界，不冒充 `match`**；噪声的验收结论以 `pack accept` 的三态为准 |
+
+该边界在 `noise/summary.json` 里以 `boundaries.baseline_receipt_verify` 显式记录，
+并由 `t1_baseline_verify_is_documented_mismatch` 断言锁死（不是“观察值”，是必须为
+mismatch 且 recompute 必须 accepted、recompute warn 必须为 0）。
+
+#### 14.2.2 真实差异（不漏）
+
+对 `byteproof/__init__.py` 改 **1 字节**并**同步 RECORD**，其余条目字节与顺序不变
+（`changed_paths = [目标条目, RECORD]`）；用原 profile（该条目**原** sha）验收：
+
+| 槽 | 实测 |
+|---|---|
+| `pack accept`（无 baseline） | `rejected` rc1；`blocking_reasons=["required_entry_hash_mismatch"]` |
+| coverage 行 | `status=hash_mismatch`；`expected=657b935e…`、`observed=fb19dcf2…` |
+| 定位 | `acceptance:required-entry-hash-mismatch@byteproof/__init__.py`，`location.field=sha256`、`entry_id=wheel:<改坏件 sha>!/…` |
+| `receipt verify`（同一改坏件） | `comparison=match`、`mismatch_count=0`、`first_divergence=null`、rc0 |
+| `recompute` / `receipt_ref` | 均 `rejected` —— **match 不表示 accepted** |
+| 补充：`--baseline` 原 wheel | 同一处差异被 organ 归因成 **2 条 `drift-t12`**（目标条目 + RECORD），`location.field=content`，rejected rc1 |
+
+没有为“让 T12 出现”而给主路径加 baseline：主路径的证据是**验收层**的必需条目 hash 失配
+（profile 必需条目 = 验收分母），带 baseline 的变体只补 organ 级定位，不参与 verify 口径。
+
+#### 14.2.3 读取器失败 / 覆盖缺口
+
+| 负控 | 实际命令（相对） | 实测 rc / 状态 | 定位 |
+|---|---|---|---|
+| 截断容器（尾部 -300 B，连 EOCD 切掉） | `pack inspect` | **rc2** `input_invalid`，不产出 manifest | `工件不是可读 zip/wheel 容器：File is not a zip file` |
+| 损坏成员（条目压缩数据改 1 字节，中央目录完好） | `pack inspect` → `pack accept` | inspect **rc1** + manifest `coverage=incomplete`；accept **incomplete rc1** | `unread_regions=[{kind:read_error,path:errcode_atlas/data/catalog.json}]`；`incomplete_reasons` 含 `manifest_incomplete`、`unsupported_region` |
+| tar | `pack inspect` / `pack accept`（wheel manifest） | **rc2** `input_invalid` / **rc3** `contract_breach`（工件与 manifest 非同一份字节） | `本批读取器只支持 wheel/zip；tar 读取器属 R2.1b+` |
+| tar.gz | 同上 | **rc2** / **rc3** | 同上（`tar.gz`） |
+| 未接通器官（`merge-fidelity` 设为必需） | `pack accept` | **incomplete rc1** | `coverage.auditors[merge-fidelity].status=missing_reader`、`incomplete_reasons=[required_auditor_missing_reader]` |
+| profile 必需条目缺失（`byteproof/gap/not-in-artifact.py`） | `pack accept` | **rejected rc1** | coverage 行 `status=missing`；`acceptance:required-entry-missing@byteproof/gap/not-in-artifact.py`；`blocking_reasons=[required_entry_missing]` |
+
+**tar 的口径要说清**：`pack inspect` 对 tar/tar.gz 是**输入不合法 rc2**（与 R2.1b §7.3 同口径），
+**不是** `incomplete`。accept 侧的 `reader_missing → incomplete` 分支需要一份该容器的
+manifest，而产品没有 tar 读取器、产不出这种 manifest；本批不手写合成 manifest 冒充，
+也不把 rc2 写成 incomplete。
+
+### 14.3 双环境执行
+
+`negatives` job 与 `accept` 同形：`needs: build`、matrix `[ubuntu-24.04, windows-latest]`、
+Python `3.12.10`、下载同一个 `r2-bundle`（wheel/manifest/profile），**三步分开**跑
+`noise` / `diff` / `gaps`（哪一格静默放行就红在哪一格）。clean 的 `accept` / `compare` /
+`caveat` 逻辑**未改**，`compare` 仍只对 clean 正例执行。
+
+本地同机绿**不是**“双环境负控已验”：第二环境的证据是 workflow 里两条独立 runner 的
+job 结论与 run id，记在审计回执（`double_env_jobs[]` 与 `negatives[]`），同 §13.4 口径。
+
+### 14.4 R2.2b 边界（不得外推）
+
+1. **噪声矩阵用 `--baseline` 表达**；带 baseline 的回执不可由 `receipt verify` 复现
+   （产品边界）。要“noise 回执也 verify match”，需给 verify 接 `--baseline`（产品改动，
+   不在本批授权内）。
+2. **tar / tar.gz 读取器仍未接**：CLI 只有 rc2，accept 的 incomplete 分支不可达。
+3. **其余核心器官仍缺**：只有 `artifact-drift` / `config-drift` 接通；profile 必需其余核心
+   一律 incomplete（`missing_reader`）。
+4. **跨补丁 `reader.version` 互验仍未证明**：本批两侧仍钉 `3.12.10`（§13.3/`r2-second-env.md` §3.1）。
+5. **单一 delivery / 单份 wheel**：多 delivery、多 profile、第二工件仍未做。
+6. **不是安全结论**：accepted 只表示“按该 profile 的必需项与允许差通过”。

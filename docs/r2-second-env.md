@@ -1,15 +1,17 @@
-# byteproof R2 · 第二干净环境回执复验（R2.2a）
+# byteproof R2 · 第二干净环境回执复验（R2.2a + R2.2b 负控）
 
-> **状态：R2.2a 已实现。** 同一份真实 wheel 由 `.github/workflows/r2-double-env.yml`
-> 的 build job **构建一次**，再由 **ubuntu-24.04 / windows-latest 两个独立 CI runner**
-> 各自生成 sender + receiver 两张验收回执并各自 `receipt verify`，最后在第三个 runner
-> 逐槽对照两侧语义。
+> **状态：R2.2a 已实现；R2.2b 追加同一份字节上的负控。** 同一份真实 wheel 由
+> `.github/workflows/r2-double-env.yml` 的 build job **构建一次**，再由
+> **ubuntu-24.04 / windows-latest 两个独立 CI runner** 各自生成 sender + receiver
+> 两张验收回执并各自 `receipt verify`，最后在第三个 runner 逐槽对照两侧语义；
+> `negatives` job 在**同样两条独立 runner**上跑允许噪声 / 真实差异 / 读取器缺口。
 >
-> 这一页回答的是：「同一份字节在两个干净环境里得到的是不是同一份验收结论」。
+> 这一页回答的是：「同一份字节在两个干净环境里得到的是不是同一份验收结论」，
+> 以及「允许噪声不误报、真实差异不漏、读取器缺口不 accepted」。
 > 它**不是**安全结论，也**不是**对全部器官/全部格式的覆盖 —— 见 §9。
 >
 > 契约见 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)，实测与判定矩阵见
-> [`r2-artifact-gate.md`](r2-artifact-gate.md)。
+> [`r2-artifact-gate.md`](r2-artifact-gate.md) §13/§14。
 
 ## 1. 为什么必须是真的两个 runner
 
@@ -33,20 +35,20 @@ profile，证明「这张回执能被复现」。它挡不住三类东西，恰�
 
 ```text
 build (ubuntu-24.04)                         ← wheel 只在这里构建一次
-  checkout → setup-python 3.12.10（四个 job 同一个补丁版本，见 §3.1）
+  checkout → setup-python 3.12.10（各 job 同一个补丁版本，见 §3.1）
   pip install -e ".[dev]" "setuptools>=68" wheel
   pip wheel --no-deps --no-build-isolation -w bundle/dist .
   pack inspect  → bundle/artifacts/<id>.manifest.json
   r2_double_env.py profile → bundle/artifacts/<id>.profile.json
   upload-artifact  r2-bundle  (wheel + manifest + profile, 14 天)
         │
-        ├──────────────┬─────────────────────────────┐
-        ▼              ▼                             ▼
-accept (ubuntu-24.04)  accept (windows)          caveat (ubuntu-24.04)
-  同一份 wheel          同一份 wheel               rejected 口径
-  sender+receiver       sender+receiver
-  + 各自 verify          + 各自 verify
-  r2-receipts-ubuntu-24.04   r2-receipts-windows-latest
+        ├──────────────┬─────────────────────────────┬──────────────────────────────┐
+        ▼              ▼                             ▼                              ▼
+accept (ubuntu-24.04)  accept (windows)          caveat (ubuntu-24.04)         negatives (ubuntu-24.04)
+  同一份 wheel          同一份 wheel               rejected 口径                 negatives (windows-latest)
+  sender+receiver       sender+receiver           同一份字节                     噪声/差异/缺口（同一份字节）
+  + 各自 verify          + 各自 verify            + verify                        不重建 wheel
+  r2-receipts-ubuntu-24.04   r2-receipts-windows-latest          r2-caveat   r2-negatives-<os>
         └──────────────┴──────────────┐
                                       ▼
                               compare (ubuntu-24.04)
@@ -61,6 +63,8 @@ accept (ubuntu-24.04)  accept (windows)          caveat (ubuntu-24.04)
 | `accept (windows-latest)` | `windows-latest` + Python 3.12.10 | `r2-receipts-windows-latest` | 同上，windows 侧 |
 | `compare` | `ubuntu-24.04` + Python 3.12.10 | `r2-compare` | 两侧语义有实质差异，或两侧其实是同一个环境 |
 | `caveat` | `ubuntu-24.04` + Python 3.12.10 | `r2-caveat` | rejected 回执的口径破了（§7） |
+| `negatives (ubuntu-24.04)` | `ubuntu-24.04` + Python 3.12.10 | `r2-negatives-ubuntu-24.04` | 噪声误报 / 真实差异漏报 / 读取器缺口静默 accepted（§11） |
+| `negatives (windows-latest)` | `windows-latest` + Python 3.12.10 | `r2-negatives-windows-latest` | 同上，windows 侧 |
 
 **为什么 ubuntu 侧钉 `ubuntu-24.04` 而不是 `ubuntu-latest`**：`ubuntu-latest` 现在解析到
 **Ubuntu 26.04**，而 actions/python-versions 只为 3.12.10 发布过 linux 20.04/22.04/24.04
@@ -244,6 +248,7 @@ right_value}`；`match=false` 时它一定非 `null`。
 | 两侧 `verify.comparison` 不是 `match` | **不允许**（回执不可复现） |
 | 两侧 Python **补丁版本**不同 | **不允许混用**：`manifest.reader.version` 在哈希覆盖内，补丁不同则 manifest 摘要必不同 → `mismatch`（§3.1）。workflow 因此把补丁钉死成同一个 |
 | 用 skip / allow / 忽略 `reader.version` 让门变绿 | **不允许**（那是放宽 verify/compare 的口径，不是控制变量） |
+| 带 `--baseline` 的回执被 `receipt verify` 复验 | **不可能是 `match`**：verify 只以 artifact+profile 为输入、不接 baseline → `mismatch`（§11.2 已登记边界，不冒充 match） |
 
 本批同机演练实测：同 party 的 receipt / verify 在两个目录里**逐字节相同**
 （`observed.receipt_bytes_equal` / `verify_bytes_equal` 四格全 `true`）——这是比「语义一致」
@@ -280,7 +285,7 @@ exit_code         = 0          ← 只对「复现成功」负责
 `test_receipt_verify_never_reports_rejected_as_accepted`、
 `test_accept_refuses_a_wheel_that_its_own_profile_rejects`）。
 
-## 8. 本批实跑记录
+## 8. 实跑记录
 
 本页随提交入库时 workflow 还未运行（run 只能由 push 触发），所以 **run id / URL / 逐 job
 结论不写在本页**，而是记在**审计回执**里（那是唯一能保证与实跑同时刻的载体）：
@@ -288,6 +293,7 @@ exit_code         = 0          ← 只对「复现成功」负责
 | 记在哪 | 字段 |
 |---|---|
 | `R2-byteproof-R22a-done.json` | `double_env_run_id` / `double_env_url` / `double_env_jobs[]`（build、accept×2、compare、caveat 各自 conclusion） |
+| `R2-byteproof-R22b-done.json` | 同上，另加 `negatives[]`（每项 `id / cmd / rc / artifact / assertion`）与 `noise{...}` / `true_diff{...}` / `reader_gaps{...}` |
 | 同上 | `ci_run_id` / `ci_url` / `ci_jobs[]`（既有 `ci.yml` 的 5/5） |
 | 同上 | `wheel{filename,size,sha256}` / `receipts{sender_digest,receiver_digest,semantics_match}` / `rejected_caveat{...}` |
 
@@ -296,18 +302,23 @@ exit_code         = 0          ← 只对「复现成功」负责
 ```console
 $ gh run list --workflow=r2-double-env.yml --limit 3
 $ gh run view <run-id> --json jobs --jq '.jobs[] | "\(.name) \(.conclusion)"'
-$ gh run download <run-id> -n r2-compare -D <dir>     # semantics.json 的 first_divergence
-$ gh run download <run-id> -n r2-caveat  -D <dir>     # caveat/summary.json 的八条断言
+$ gh run download <run-id> -n r2-compare -D <dir>       # semantics.json 的 first_divergence
+$ gh run download <run-id> -n r2-caveat  -D <dir>       # caveat/summary.json 的八条断言
+$ gh run download <run-id> -n r2-negatives-ubuntu-24.04 -D <dir>   # {noise,diff,gaps}/summary.json
+$ gh run download <run-id> -n r2-negatives-windows-latest -D <dir>
 ```
 
-## 9. 本批**没有**覆盖的（不得外推）
+## 9. **没有**覆盖的（不得外推）
 
-1. **tar / tar.gz**：读取器仍只支持 wheel/zip；tar 工件在本批任何一侧都进不了
-   `coverage=complete`（留 R2.2b）。
+1. **tar / tar.gz**：读取器仍只支持 wheel/zip。R2.2b 已把实际口径钉住：`pack inspect`
+   对 tar/tar.gz 是**输入不合法 rc2**；accept 侧的 `reader_missing → incomplete` 分支
+   需要一份该容器的 manifest，而产品没有 tar 读取器、产不出这种 manifest（不手写合成）。
 2. **其余核心器官**：profile 只钉 `artifact-drift` 一个适配器（`config-drift` 单包配置对
-   在 R2.1c 已接通但本批未进 profile）；其余 4 个适配器仍缺（R2.2b/R2.1d+）。
-3. **噪声矩阵**：本批 profile 的 `metadata_facts` / `budget` 都是 `[]`（零允许）。
-   「同一 wheel 在两个环境里带不同元数据噪声、由 budget 放行」的矩阵未做（R2.2b）。
+   在 R2.1c 已接通但未进本批 profile）；其余核心若为必需 → `incomplete`（`missing_reader`，
+   R2.2b 负控覆盖）。
+3. **噪声矩阵只在“允许噪声”这一格做了**（R2.2b §11）：用手工 +1h 的副本触发 T1；
+   **没有**用两个真实构建（不同构建时刻）做跨环境噪声对照。带 `--baseline` 的回执
+   依然不可被 `receipt verify` 复现（§11.2）。
 4. **单一交付 ID**：只有一个 `BP-R2-DOUBLE-001`、一份 profile、一份 wheel；
    没有多包/多 profile/第二工件。
 5. **跨补丁版本互验未证明**：workflow 把 Python 补丁钉成同一个（§3.1），所以本批只回答
@@ -335,7 +346,78 @@ $ python tools/r2_double_env.py profile \
 $ python tools/r2_double_env.py accept --bundle bundle --out out --party sender --os-label local
 $ python tools/r2_double_env.py accept --bundle bundle --out out --party receiver --os-label local
 $ python tools/r2_double_env.py caveat --bundle bundle --out caveat-out
+$ python tools/r2_double_env.py noise --bundle bundle --out negatives-out --os-label local
+$ python tools/r2_double_env.py diff  --bundle bundle --out negatives-out --os-label local
+$ python tools/r2_double_env.py gaps  --bundle bundle --out negatives-out --os-label local
 # compare 需要**两个不同标签**的侧；本机复制一份只会在 distinct_env_labels 上红
 ```
 
 `compare` 在本机双目录上会红——这不是缺陷，是本批刻意保留的那道防线。
+
+## 11. R2.2b 负控（同一份字节，不重建 wheel）
+
+三个模式都是**装配**：工件副本由 bundle 里的真实 wheel 字节派生，回执/verify 仍由产品
+命令生成；脚本只断言产品自己给出的三态与定位。详细实测矩阵见
+[`r2-artifact-gate.md`](r2-artifact-gate.md) §14。
+
+### 11.1 允许噪声：T1 放行 accepted / 空 budget rejected
+
+噪声副本按**原条目顺序**重打包，只把每个条目的 `date_time` +1h；内容、RECORD、
+`compress_type` / `external_attr` / `create_system` 全部保留（实测条目内容 0/N 变化）。
+因 mtime 在容器头里，整件 sha256 必然变化——所以噪声的**验收结论以 `pack accept` 为准**：
+
+| profile（bundle profile 的副本） | 结果 |
+|---|---|
+| `budget=["T1"]` + `metadata_facts=[{zip.mtime,T1}]`，`--baseline` 原 wheel | accepted rc0；每条目一条 `drift-t1` warn；无 `drift-unbudgeted`、无 blocking |
+| 原 profile（`budget=[]` / `metadata_facts=[]`），`--baseline` 原 wheel | rejected rc1；`drift-unbudgeted` error，`evidence.unbudgeted=["T1"]`、`budget=[]` |
+| `budget=["T1"]`，**无** baseline | accepted rc0；只有 `drift-cause` info（T1 不可见，见下） |
+
+**T1 为什么必须带 baseline**：无 baseline 时左值 = 本工件重读出来的 manifest 事实，
+mtime 噪声在两侧同时存在，organ 看不到差异。这不是漏报，是“比较基准是什么”的口径。
+
+### 11.2 边界：带 `--baseline` 的回执不可被 `receipt verify` 复现
+
+`receipt verify` 只以 **artifact + profile** 为语义输入（契约 §6），**不接** `--baseline`；
+所以带 baseline 的 T1 回执重验必为 `mismatch`（recompute 无 baseline → accepted、warn=0，
+而回执有 N 条 warn）。本批把它写成**显式边界**：
+
+- `noise/summary.json` 的 `boundaries.baseline_receipt_verify` 记录原因；
+- 断言 `t1_baseline_verify_is_documented_mismatch` 要求 comparison=mismatch **且**
+  recompute=accepted **且** recompute warn=0 **且** 回执 warn>0（不是“随便 mismatch”）；
+- 另跑一份**无 baseline** 的噪声副本：accepted rc0 + `receipt verify` **match** rc0，
+  证明“噪声副本自身可复验”。
+
+要让 baseline 回执也 `verify match`，需要给 verify 接 `--baseline`（产品改动），
+不在 R2.2b 授权范围；本批不冒充。
+
+### 11.3 真实差异：必需条目 1 字节 → rejected 且可复验
+
+对 profile 的**必需条目**改 1 字节并同步 RECORD（`changed_paths` 恰为目标 + RECORD），
+用同一份 profile 验收：
+
+| 槽 | 实测 |
+|---|---|
+| `pack accept`（无 baseline） | rejected rc1；`required_entry_hash_mismatch`；coverage 行 `hash_mismatch` |
+| 定位 | `location.path=<条目>`、`field=sha256`、`entry_id=wheel:<sha>!/<path>` |
+| `receipt verify` | `match`、`mismatch_count=0`、`first_divergence=null`、rc0 |
+| `recompute` / `receipt_ref` | `rejected` / `rejected` —— match ≠ accepted |
+| 补充：`--baseline` 原 wheel | 同一处差异另有 `drift-t12`（`field=content`），只做 organ 级定位证据 |
+
+### 11.4 读取器失败 / 覆盖缺口：不得 accepted
+
+| 负控 | 实测 |
+|---|---|
+| 截断容器（切掉 EOCD） | `pack inspect` rc2 输入不合法，无 manifest |
+| 损坏成员（条目数据 1 字节坏） | inspect rc1 + `coverage=incomplete`（`read_error`）；accept incomplete rc1 |
+| tar / tar.gz | inspect rc2（`只支持 wheel/zip`）；accept 用 wheel manifest → rc3 identity 违约 |
+| 未接通器官（`merge-fidelity`） | incomplete rc1；`missing_reader` + `required_auditor_missing_reader` |
+| profile 必需条目缺失 | rejected rc1；`required_entry_missing` + 定位缺失 path |
+
+`gaps` 模式有一条**独立**断言 `no_gap_case_is_accepted`：任何一张负控回执是 accepted
+就红，避免被其它格掩盖。
+
+### 11.5 双环境
+
+`negatives` job 在 `ubuntu-24.04` / `windows-latest` 两条独立 runner 上、各用同一份
+`r2-bundle`（不重建 wheel）跑上述三步。clean 的 `accept`×2 / `compare` / `caveat`
+逻辑**未改**；`compare` 仍只对 clean 正例执行。负控 job 的 run/job 结论记在审计回执。

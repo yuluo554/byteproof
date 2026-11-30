@@ -549,3 +549,237 @@ def test_receipt_verify_never_reports_rejected_as_accepted(tmp_path, bundle):
     assert receipt["status"] == "rejected"
     assert verify["recompute"]["status"] == "rejected"
     assert verify["receipt_ref"]["status"] == "rejected"
+
+
+# ── 5. R2.2b 负控：允许噪声 / 真实差异 / 读取器缺口 ────────────────────────
+def run_mode(mode, bundle, out_dir, label="ubuntu-latest", extra=()):
+    """跑一个 R2.2b 负控模式；summary 固定落在 ``<out>/<mode>/summary.json``。"""
+    argv = [mode, "--bundle", str(bundle["dir"]), "--out", str(out_dir), "--os-label", label]
+    argv.extend(extra)
+    rc = harness.main(argv)
+    return rc, Path(out_dir) / mode / "summary.json"
+
+
+def _tree_sha256(root: Path) -> dict:
+    return {
+        path.relative_to(root).as_posix(): _sha(path.read_bytes())
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_noise_matrix_allows_t1_but_rejects_when_unbudgeted(tmp_path, bundle):
+    """同一份 wheel 的仅 mtime 噪声：budget T1 -> accepted；budget [] -> drift-unbudgeted rejected。"""
+    before = _tree_sha256(bundle["dir"])
+    rc, summary_path = run_mode("noise", bundle, Path(tmp_path) / "neg")
+    assert rc == harness.EXIT_OK, "noise 模式应 rc0"
+
+    summary = read_json(summary_path)
+    assert summary["schema"] == "byteproof.r2.double-env.noise/1"
+    assert summary["ok"] is True
+    assert all(item["ok"] for item in summary["checks"])
+    assert summary["boundaries"]["baseline_receipt_verify"] == harness.BASELINE_VERIFY_BOUNDARY
+
+    noise = summary["noise"]
+    # 容器字节变了，但条目内容与 RECORD 一个字节都没变
+    assert noise["artifact"]["sha256"] != noise["artifact"]["original_sha256"]
+    assert noise["artifact"]["content_changed"] == []
+    assert noise["artifact"]["record_bytes_equal"] is True
+    assert noise["mtime_shift_hours"] == 1
+    # 噪声副本必须自己也能被产品读成 complete manifest（不是预解析 JSON）
+    assert noise["inspect"]["rc"] == 0
+    assert noise["inspect"]["manifest"]["coverage_status"] == "complete"
+    # 两种 profile 都由 bundle profile 派生，且过产品校验器
+    assert noise["profiles"]["t1"]["budget"] == ["T1"]
+    assert noise["profiles"]["t1"]["metadata_facts"] == [{"fact": "zip.mtime", "class": "T1"}]
+    assert noise["profiles"]["empty"]["budget"] == []
+    assert noise["profiles"]["empty"]["metadata_facts"] == []
+
+    # ① budget 允许 T1：accepted rc0，只有 warn/info，绝无 unbudgeted
+    t1 = summary["cases"]["t1_baseline"]
+    assert t1["rc"] == 0 and t1["receipt"]["status"] == "accepted"
+    assert t1["findings_by_rule"]["drift-t1:warn"] == summary["noise"]["artifact"]["entries_total"]
+    assert "drift-unbudgeted:error" not in t1["findings_by_rule"]
+    assert t1["result"]["blocking_count"] == 0
+    assert t1["result"]["blocking_reasons"] == []
+
+    # ② budget 为空：同一噪声必须 rejected + drift-unbudgeted，evidence 指出未允许类别 T1
+    empty = summary["cases"]["empty_baseline"]
+    assert empty["rc"] == 1 and empty["receipt"]["status"] == "rejected"
+    assert empty["findings_by_rule"]["drift-unbudgeted:error"] == 1
+    empty_receipt = read_json(summary_path.parent / empty["receipt"]["file"])
+    unbudgeted = [item for item in empty_receipt["findings"] if item["rule_id"] == "drift-unbudgeted"]
+    assert unbudgeted[0]["evidence"]["unbudgeted"] == ["T1"]
+    assert unbudgeted[0]["evidence"]["budget"] == []
+    assert "error_finding" in empty_receipt["result"]["blocking_reasons"]
+
+    # ③ 口径：baseline 回执不可被 verify 复现（已登记边界）；无 baseline 的噪声副本 verify match
+    baseline_verify = summary["cases"]["t1_baseline"]["verify"]
+    assert baseline_verify["verify"]["comparison"] == "mismatch"
+    assert baseline_verify["verify"]["recompute_status"] == "accepted"
+    assert baseline_verify["verify"]["recompute_finding_counts"]["warn"] == 0
+    assert baseline_verify["rc"] == 1
+    self_verify = summary["cases"]["t1_self"]["verify"]
+    assert self_verify["verify"]["comparison"] == "match"
+    assert self_verify["verify"]["mismatch_count"] == 0
+    assert self_verify["verify"]["recompute_status"] == "accepted"
+    assert self_verify["rc"] == 0
+    # 无 baseline 时 T1 归因不可见（manifest 已被重读为自洽）——不是 accepted 误报，是口径
+    assert "drift-t1:warn" not in summary["cases"]["t1_self"]["findings_by_rule"]
+
+    # 只读输入：bundle 一个字节都没动
+    assert _tree_sha256(bundle["dir"]) == before
+
+
+def test_true_diff_is_rejected_located_and_reproducible(tmp_path, bundle):
+    """必需条目改 1 字节（同步 RECORD）：rejected 且定位 path/field；rejected 回执 verify match。"""
+    rc, summary_path = run_mode("diff", bundle, Path(tmp_path) / "neg")
+    assert rc == harness.EXIT_OK, "diff 模式应 rc0"
+    summary = read_json(summary_path)
+    assert summary["schema"] == "byteproof.r2.double-env.diff/1"
+    assert summary["ok"] is True and all(item["ok"] for item in summary["checks"])
+
+    tamper = summary["tamper"]
+    assert tamper["entry"] == ENTRY_A
+    assert tamper["old_size"] == tamper["new_size"]
+    assert tamper["old_sha256"] != tamper["new_sha256"]
+    # 只改了目标条目 + 同步 RECORD，其它条目内容逐字节不变
+    assert tamper["changed_paths"] == sorted([ENTRY_A, tamper["record"]])
+    assert tamper["manifest"]["coverage_status"] == "complete"
+
+    no_baseline = summary["cases"]["no_baseline"]
+    assert no_baseline["rc"] == 1 and no_baseline["receipt"]["status"] == "rejected"
+    receipt = read_json(summary_path.parent / no_baseline["receipt"]["file"])
+    row = [item for item in receipt["coverage"]["required_entries"] if item["path"] == ENTRY_A][0]
+    assert row["status"] == "hash_mismatch"
+    assert row["observed_sha256"] == tamper["new_sha256"]
+    assert row["expected_sha256"] != row["observed_sha256"]
+    locating = [item for item in receipt["findings"] if item["rule_id"] == "required-entry-hash-mismatch"]
+    assert len(locating) == 1
+    assert locating[0]["severity"] == "error" and locating[0]["blocking"] is True
+    assert locating[0]["location"]["path"] == ENTRY_A
+    assert locating[0]["location"]["field"] == "sha256"
+    assert locating[0]["location"]["entry_id"].startswith("wheel:")
+    assert no_baseline["result"]["blocking_reasons"] == ["required_entry_hash_mismatch"]
+    # 无 baseline 时 organ 看不到内容差（manifest 由改坏件重读而来），T12 归因走 baseline 变体
+    assert "drift-t12:error" not in no_baseline["findings_by_rule"]
+
+    verify = no_baseline["verify"]["verify"]
+    assert verify["comparison"] == "match"
+    assert verify["mismatch_count"] == 0
+    assert verify["first_divergence"] is None
+    assert verify["recompute_status"] == "rejected"
+    assert verify["receipt_status"] == "rejected"
+    assert no_baseline["verify"]["rc"] == 0
+    # match 只表示“回执被准确复现”，不表示 accepted
+    assert not (verify["comparison"] == "match" and verify["recompute_status"] == "accepted")
+
+    # 补充：带 --baseline 原 wheel 时 organ 把同一处差异归因成 T12 并定位 field=content
+    baseline = summary["cases"]["baseline"]
+    assert baseline["rc"] == 1 and baseline["receipt"]["status"] == "rejected"
+    baseline_receipt = read_json(summary_path.parent / baseline["receipt"]["file"])
+    t12 = [item for item in baseline_receipt["findings"] if item["rule_id"] == "drift-t12"]
+    at_entry = [item for item in t12 if item["location"].get("path") == ENTRY_A]
+    assert len(at_entry) == 1
+    assert at_entry[0]["severity"] == "error"
+    assert at_entry[0]["location"]["field"] == "content"
+    assert at_entry[0]["location"]["entry_id"].startswith("wheel:")
+
+
+def test_diff_refuses_an_entry_that_is_not_required(tmp_path, bundle):
+    """--entry 不是 profile 必需条目 -> rc2（不拿非验收分母的条目冒充“真实差异不漏”）。"""
+    rc, summary_path = run_mode(
+        "diff", bundle, Path(tmp_path) / "neg", extra=["--entry", "byteproof/not-required.py"]
+    )
+    assert rc == harness.EXIT_USAGE
+    assert not summary_path.exists()
+
+
+def test_reader_gaps_never_accept(tmp_path, bundle):
+    """截断/损坏容器、tar/tar.gz、未接通器官、缺必需条目：任何一项 accepted 即失败。"""
+    rc, summary_path = run_mode("gaps", bundle, Path(tmp_path) / "neg")
+    assert rc == harness.EXIT_OK, "gaps 模式应 rc0"
+    summary = read_json(summary_path)
+    assert summary["schema"] == "byteproof.r2.double-env.gaps/1"
+    assert summary["ok"] is True
+    assert all(item["ok"] for item in summary["checks"])
+    cases = summary["cases"]
+
+    # ① 截断容器（连 EOCD 一起切掉）：输入不合法 rc2，不产出 manifest
+    assert cases["truncated"]["rc"] == 2
+    assert cases["truncated"]["manifest_published"] is False
+    assert "不是可读" in cases["truncated"]["message"]
+
+    # ② 损坏成员（中央目录完好）：manifest incomplete + 回执 incomplete，未读区域登记 read_error
+    assert cases["corrupted"]["rc"] == 1
+    assert cases["corrupted"]["manifest"]["coverage_status"] == "incomplete"
+    assert any(
+        region["kind"] == "read_error" for region in cases["corrupted"]["manifest"]["unread_regions"]
+    )
+    corrupted_accept = cases["corrupted"]["accept"]
+    assert corrupted_accept["rc"] == 1
+    assert corrupted_accept["receipt"]["status"] == "incomplete"
+    assert "unsupported_region" in corrupted_accept["result"]["incomplete_reasons"]
+
+    # ③ tar / tar.gz：读取器只有 wheel/zip（rc2 输入不合法），accept 也不得 accepted
+    for label in ("tar", "tar.gz"):
+        assert cases[label]["rc"] == 2
+        assert cases[label]["manifest_published"] is False
+        assert "只支持 wheel/zip" in cases[label]["message"]
+        assert cases[label]["accept"]["rc"] == 3
+        assert "receipt" not in cases[label]["accept"]
+
+    # ④ 未接通器官：incomplete + missing_reader
+    missing_auditor = cases["missing_auditor"]
+    assert missing_auditor["rc"] == 1
+    assert missing_auditor["receipt"]["status"] == "incomplete"
+    assert "required_auditor_missing_reader" in missing_auditor["result"]["incomplete_reasons"]
+    auditor_receipt = read_json(summary_path.parent / missing_auditor["receipt"]["file"])
+    row = [item for item in auditor_receipt["coverage"]["auditors"] if item["organ"] == harness.GAP_ORGAN][0]
+    assert row["status"] == "missing_reader"
+
+    # ⑤ profile 必需条目缺失：rejected，定位缺失 path
+    missing_entry = cases["missing_entry"]
+    assert missing_entry["rc"] == 1
+    assert missing_entry["receipt"]["status"] == "rejected"
+    assert "required_entry_missing" in missing_entry["result"]["blocking_reasons"]
+    entry_receipt = read_json(summary_path.parent / missing_entry["receipt"]["file"])
+    missing_rows = [item for item in entry_receipt["coverage"]["required_entries"] if item["status"] == "missing"]
+    assert len(missing_rows) == 1 and missing_rows[0]["path"] == harness.GAP_ENTRY
+    findings = [item for item in entry_receipt["findings"] if item["rule_id"] == "required-entry-missing"]
+    assert len(findings) == 1 and findings[0]["location"]["path"] == harness.GAP_ENTRY
+
+    # 任何负控 receipt 都不得 accepted（单独一格，防止被其它格掩盖）
+    for name, block in cases.items():
+        if "receipt" in block:
+            assert block["receipt"]["status"] != "accepted", name
+        accept = block.get("accept")
+        if isinstance(accept, dict) and "receipt" in accept:
+            assert accept["receipt"]["status"] != "accepted", name
+
+
+def test_negative_modes_are_byte_deterministic_and_read_only(tmp_path, bundle):
+    """noise / diff / gaps 各自双跑：summary 逐字节一致；bundle 一个字节都不动。"""
+    before = _tree_sha256(bundle["dir"])
+    for mode in ("noise", "diff", "gaps"):
+        first_out = Path(tmp_path) / mode / "run-1"
+        second_out = Path(tmp_path) / mode / "run-2"
+        rc_a, summary_a = run_mode(mode, bundle, first_out)
+        rc_b, summary_b = run_mode(mode, bundle, second_out)
+        assert rc_a == harness.EXIT_OK and rc_b == harness.EXIT_OK, mode
+        assert summary_a.read_bytes() == summary_b.read_bytes(), mode
+    assert _tree_sha256(bundle["dir"]) == before
+
+
+def test_no_negative_summary_contains_host_paths(tmp_path, bundle):
+    """summary 里不得出现本机绝对路径（windows 盘符或 POSIX 根）。"""
+    for mode in ("noise", "diff", "gaps"):
+        rc, summary_path = run_mode(mode, bundle, Path(tmp_path) / mode)
+        assert rc == harness.EXIT_OK
+        text = summary_path.read_text(encoding="utf-8")
+        assert str(ROOT) not in text, mode
+        assert str(tmp_path) not in text, mode
+        assert not any(
+            value.startswith("/") or (len(value) > 2 and value[1] == ":" and value[2] in "\\/")
+            for value in harness._walk_strings(read_json(summary_path))
+        ), mode

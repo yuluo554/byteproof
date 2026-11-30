@@ -35,10 +35,17 @@ byteproof --version
 
 - 只以**真实工件字节 + profile** 重算；`recompute.trusted_receipt_numbers` /
   `trusted_receipt_results` 恒为 `false`，被核回执只当对照对象；
-- 必需器官只有 `artifact-drift` 接通；其余 5 个若为 profile 必需 → `incomplete`；
+- 必需器官只有 `artifact-drift` / `config-drift` 接通；其余核心若为 profile 必需 →
+  `incomplete`（`missing_reader`）；
 - 读取器只有 wheel/zip；tar/tar.gz 与不可读容器 → 输入不合法（rc2），不是"第二侧已验"；
-- 同机实测，**不是**第二干净环境（R2.2）；`integrity.scope` 恒为
-  `artifact_and_inputs`，不回答 correctness。
+- 带 `--baseline` 的回执（版本间差异归因）**不可**由 `receipt verify` 复现：verify 不接
+  `--baseline`，会给出 `mismatch`——这是 [`r2-byteproof-contract.md`](r2-byteproof-contract.md)
+  §6.3 已登记的边界，不冒充 `match`；
+- 两个独立 CI runner（ubuntu-24.04 / windows-latest）上的 clean 正例、允许噪声、
+  真实差异与读取器缺口负控见 [`r2-second-env.md`](r2-second-env.md) 与
+  [`r2-artifact-gate.md`](r2-artifact-gate.md) §13/§14；R2.2a/R2.2b 只证明
+  「离开本机仍一致 / 负控不静默放行」，仍不是供应链或安全结论；
+- `integrity.scope` 恒为 `artifact_and_inputs`，不回答 correctness。
 
 器官签名固定：
 

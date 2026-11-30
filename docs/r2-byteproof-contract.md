@@ -15,9 +15,9 @@
 > 对照口径见 [`r2-second-env.md`](r2-second-env.md)；器官边界见
 > [`r2-organ-boundaries.md`](r2-organ-boundaries.md)。
 
-## 0. 本批范围（R2.2a）
+## 0. 本批范围（R2.2a / R2.2b）
 
-| 项 | R2.2a 状态 |
+| 项 | 状态 |
 |---|---|
 | `pack inspect` | ✅ 实现（R2.1a）：`zipfile` 只读装载 wheel/zip、条目原始字节 sha256、容器事实、RECORD 核对、覆盖三态 |
 | `pack accept` | ✅ 实现（R2.1a）：profile 必需条目/器官、`artifact-drift` 真实衔接、receipt 三态 + `receipt_digest` |
@@ -27,10 +27,12 @@
 | 核心 6 适配 | 已接通 **2 个**：`artifact-drift`（真实 wheel/zip 容器事实）、`config-drift`（单包配置对，R2.1c）；其余 4 个若被 profile 必需 → `incomplete`（`missing_reader`） |
 | `config-drift` 的工件口径 | **单包内配置对**：同一工件的 `config/old.json` 与 `config/new.json` 两份配置快照做结构化 diff。**不是**两份独立交付物的对照，不新增 `--baseline`，也不声称“双边/双交付复验完成” |
 | `config-drift` 的输入形状 | 器官仍只吃 `{entries, params}`；`params` 恒为 `{}`（不引入 profile 新字段），值族归一/分类/gate 全由器官判定 |
-| tar / tar.gz | ⛔ 未做（R2.1d/R2.2b）：读取器只支持 wheel/zip，tar 仍 `incomplete` |
-| 第二干净环境 | ✅ **R2.2a**：`r2-double-env.yml` 的 build 只构建一次 wheel，ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify，第三 runner 逐槽对照；口径见 §6.2 与 [`r2-second-env.md`](r2-second-env.md)。**仍未覆盖**：tar、其余核心 4 个、噪声矩阵（R2.2b） |
+| tar / tar.gz | ⛔ 未做（R2.1d+）：读取器只支持 wheel/zip；`pack inspect` 对 tar/tar.gz 是**输入不合法 rc2**。accept 侧的 `reader_missing → incomplete` 分支需要该容器的 manifest，CLI 产不出（R2.2b 已如实钉住，不冒充 incomplete） |
+| 第二干净环境 | ✅ **R2.2a**：`r2-double-env.yml` 的 build 只构建一次 wheel，ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify，第三 runner 逐槽对照；口径见 §6.2 与 [`r2-second-env.md`](r2-second-env.md) |
+| 允许噪声 / 真实差异 / 读取器缺口 | ✅ **R2.2b**：`tools/r2_double_env.py` 的 `noise` / `diff` / `gaps` 三模式 + `negatives` matrix job（ubuntu/windows 两条独立 runner，同一份字节、不重建）。噪声用 `--baseline` 表达（§6.3 边界）；真实差异按 profile 必需条目 1 字节 → rejected + 可复验；缺口负控任何 accepted 即红 |
 | rejected 回执的 verify 口径 | ✅ **R2.2a**：`match` + rc0 只表示“被核回执被准确复现”，**不表示**工件 accepted；见 §6.2 |
-| 四份 schema | 未改（R2.1c / R2.2a 同样未改）；rejected 口径只用文档 + 测试表达，不新增字段 |
+| `--baseline` 回执的 verify 口径 | ✅ **R2.2b（边界）**：verify 不接 baseline，此类回执必 `mismatch`；验收结论以 `pack accept` 为准；见 §6.3 |
+| 四份 schema | 未改（R2.1c / R2.2a / R2.2b 同样未改）；rejected 与 baseline 边界只用文档 + 测试表达，不新增字段 |
 
 ## 1. 主链路与职责
 
@@ -276,6 +278,24 @@ R2.1b 起就有这种情况：**被核回执本身是 `rejected`，而 `receipt 
 与 `::test_receipt_verify_never_reports_rejected_as_accepted`）。要把它写进 JSON 就必须先
 改 schema，那属于“放宽/改形状”，不在 R2.2a 的授权内。
 
+### 6.3 `--baseline` 回执不可复现（R2.2b 明确）
+
+`receipt verify` 的语义输入恒为 **artifact + profile**（§6.1）；命令**没有**
+`--baseline`。因此一条用 `pack accept --baseline <另一份工件>` 生成的**允许噪声**回执
+（例如 mtime +1h、`budget=["T1"]`）重验时，重算侧看不到 baseline，T1 归因消失：
+
+| 槽 | 实测（R2.2b，真实 wheel 265 条目） |
+|---|---|
+| `comparison.status` | `mismatch`（recompute 的 auditor.records 与 warn 计数不同） |
+| `recompute.status` | `accepted` |
+| `recompute.finding_counts.warn` | `0`（回执侧 `265`） |
+| 收货结论 | 以 `pack accept` 的三态为准；**不得**把这种 mismatch 写成“回执被篡改” |
+
+要让 baseline 回执也 `verify match`，必须给 verify 接 `--baseline`（产品改动 + 契约变更），
+不在 R2.2b 授权内。harness 把它记成 `boundaries.baseline_receipt_verify`
+（`noise/summary.json`），并由 `t1_baseline_verify_is_documented_mismatch` 反向锁定
+（必须是 mismatch，且重算必须 accepted、warn 必须 0）。
+
 ## 7. 聚合退出码
 
 | 码 | 含义 | 触发 |
@@ -359,7 +379,10 @@ verify 给 rc0，而回执的 `result.status` 与 verify 的 `recompute.status` 
 | 3 | 实现 `receipt verify`：第二侧重读重跑 + 第一处分歧 | ✅ 已完成（R2.1b；两次重读、重建 manifest、七轴槽位、五态对照） |
 | 4 | 核心 6 的输入适配器与 12 个负例对应的运行时校验 | 部分：`artifact-drift` + `config-drift`（单包配置对）已接通（R2.1c）；其余 4 个适配器未接（R2.1d+） |
 | 4b | `config-drift` 真实适配：单包 `config/old.json` / `config/new.json` + 值族标注 + 结构化 diff | ✅ 已完成（R2.1c；`config-drift.json-pair/1`；不改器官判定、不改四份 schema） |
-| 5 | 两个干净环境的重跑证明（R2.2 硬门） | ✅ **R2.2a**：build 一次 wheel → ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify → 第三 runner 逐槽对照（[`r2-second-env.md`](r2-second-env.md)）。**未覆盖**：tar、其余核心 4 个、噪声矩阵 → R2.2b |
+| 5 | 两个干净环境的重跑证明（R2.2 硬门） | ✅ **R2.2a**：build 一次 wheel → ubuntu/windows 两个独立 runner 各出 sender+receiver 回执并各自 verify → 第三 runner 逐槽对照（[`r2-second-env.md`](r2-second-env.md)） |
 | 5b | rejected 回执的 verify 口径（`match` ≠ accepted） | ✅ 已完成（R2.2a；§6.2 + `tests/test_r2_double_env.py`；不改 schema） |
+| 5c | 允许噪声不误报 / 真实差异不漏 / 读取器缺口不 accepted | ✅ **R2.2b**：`noise` / `diff` / `gaps` + `negatives` matrix（§6.3 边界；实测见 `r2-artifact-gate.md` §14） |
 | 6 | 失败暂存/恢复与异常路径测试（R2.1） | ✅ 已完成（`.staging` 保留 + 旧最终件不覆盖；verify 的 invalid/breach 只留 staging） |
-| 7 | tar / tar.gz 读取器 | ⛔ R2.2b（当前 rc2，不冒充已读） |
+| 7 | tar / tar.gz 读取器 | ⛔ 未做（R2.2b 已把口径钉住：inspect rc2，accept 的 incomplete 分支不可达；不冒充） |
+| 8 | `receipt verify --baseline`（让 baseline 回执可复验） | ⛔ 未授权（需产品改动 + 契约变更；R2.2b 只登记边界 §6.3） |
+| 9 | 其余核心器官的真实工件适配 | ⛔ 未做（`artifact-drift` / `config-drift` 之外全部 `missing_reader`） |
