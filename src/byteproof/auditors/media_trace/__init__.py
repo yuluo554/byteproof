@@ -7,18 +7,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import audit, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="media-trace",
-        version=ORGAN_VERSION,
-        summary="MP4 时间轴账本：结构自洽 + 时长/编辑表 + stts/tfdt + priming/裁剪 + display matrix",
-        input_fields=("mode", "facts"),
-        evaluate=audit.evaluate,
+PACK = Pack(
+    slug="media-trace",
+    version=ORGAN_VERSION,
+    summary="MP4 时间轴账本：结构自洽 + 时长/编辑表 + stts/tfdt + priming/裁剪 + display matrix",
+    input_fields=("mode", "facts"),
+    evaluate=audit.evaluate,
     )
-)

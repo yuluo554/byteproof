@@ -9,18 +9,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from .audit import evaluate
 
 ORGAN_VERSION = "1"
 
-PACK = register(
-    Pack(
-        slug="contract-drift",
-        version=ORGAN_VERSION,
-        summary="契约差异账本：R1–R7 规则 + 三值 severity + 七档 policy + 四态 blast_radius",
-        input_fields=("differences",),
-        evaluate=evaluate,
+PACK = Pack(
+    slug="contract-drift",
+    version=ORGAN_VERSION,
+    summary="契约差异账本：R1–R7 规则 + 三值 severity + 七档 policy + 四态 blast_radius",
+    input_fields=("differences",),
+    evaluate=evaluate,
     )
-)

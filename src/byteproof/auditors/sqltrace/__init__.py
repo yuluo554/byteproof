@@ -13,18 +13,16 @@ reason code（**零静默**：每条写语句有边或有诊断）；同输入�
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="sqltrace",
-        version=ORGAN_VERSION,
-        summary="SQL 血缘账本：值/控制双通道分型 + 窗口强制口径 + 写入者普查五节 + lineage diff 闸门 + 零静默诊断",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="sqltrace",
+    version=ORGAN_VERSION,
+    summary="SQL 血缘账本：值/控制双通道分型 + 窗口强制口径 + 写入者普查五节 + lineage diff 闸门 + 零静默诊断",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)

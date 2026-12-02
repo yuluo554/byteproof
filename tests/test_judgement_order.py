@@ -299,22 +299,3 @@ def test_exit_row_6_rest_is_unattributable():
 
 
 # ══ 两张表的行数必须与文档一致（改表忘改测试会在这里红）══════════════════════
-def test_documented_table_row_counts():
-    """`plan/03` §2.2 是九行、§3.2 是六行 —— 行数变了就说明文档被改过。
-
-    这不是"数表格行"的文字游戏：上面每条测试对着一个序，序数变了而测试没变，
-    测试名字就会说谎。判据 = **行数**，因为它最便宜且不容易被措辞改动骗过。
-    """
-    text = (REPO_ROOT / "plan" / "03-模块详设.md").read_text(encoding="utf-8")
-
-    def rows_of(heading: str, next_heading: str) -> int:
-        start = text.index(heading)
-        end = text.index(next_heading, start)
-        return sum(
-            1
-            for line in text[start:end].split("\n")
-            if line.startswith("|") and line.split("|")[1].strip().isdigit()
-        )
-
-    assert rows_of("### 2.2 判定顺序", "### 2.3") == 9, "§2.2 判定顺序表不再是九行"
-    assert rows_of("### 3.2 判定顺序", "### 3.3") == 6, "§3.2 判定顺序表不再是六行"

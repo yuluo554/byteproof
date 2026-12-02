@@ -1072,7 +1072,7 @@ def _inject(path, line):
 # ---------------------------------------------------------------------------
 class TestCli:
     def test_the_shipped_basis_is_found_without_a_flag(self):
-        assert cli.shipped_basis_path(SLUG) == str(BASIS_PATH)
+        assert __import__('byteproof.io', fromlist=['shipped_basis_path']).shipped_basis_path(SLUG) == str(BASIS_PATH)
 
     def test_a_clean_artifact_exits_zero(self, capsys, tmp_path):
         target = tmp_path / "input.json"

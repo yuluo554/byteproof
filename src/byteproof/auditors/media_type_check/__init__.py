@@ -12,18 +12,16 @@ golden 夹具、打包门。理由同另两个器官：工具面与呈现层不�
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from .audit import evaluate
 
 ORGAN_VERSION = "1"
 
-PACK = register(
-    Pack(
-        slug="media-type-check",
-        version=ORGAN_VERSION,
-        summary="MIME 工件缺陷账本：头宽/编码字/传输编码/容器/归属五域的条款一致性",
-        input_fields=("parts",),
-        evaluate=evaluate,
+PACK = Pack(
+    slug="media-type-check",
+    version=ORGAN_VERSION,
+    summary="MIME 工件缺陷账本：头宽/编码字/传输编码/容器/归属五域的条款一致性",
+    input_fields=("parts",),
+    evaluate=evaluate,
     )
-)

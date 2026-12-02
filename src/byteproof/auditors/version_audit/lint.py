@@ -194,8 +194,6 @@ def _subset_safe(sub: str, dom: str) -> bool:
         return False
 
 
-def _quote(value) -> str:
-    return semver_core.quote(value)
 
 
 def quote(value) -> str:

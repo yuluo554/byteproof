@@ -11,18 +11,16 @@ diff 三类、失败优先树与 summary 六字段、门禁退出码、呈现降
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="testdeck",
-        version=ORGAN_VERSION,
-        summary="测试历史账本：JUnit 原因码/降级 + 四类分型（精确有理数）+ p50/p95 回归三态 + 两次 run diff 三类 + 失败优先树 + 门禁",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="testdeck",
+    version=ORGAN_VERSION,
+    summary="测试历史账本：JUnit 原因码/降级 + 四类分型（精确有理数）+ p50/p95 回归三态 + 两次 run diff 三类 + 失败优先树 + 门禁",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)

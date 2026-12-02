@@ -14,18 +14,16 @@ name 存活三分类 + 码页 bit0 + Unicode 位域过度声明 + maxp 独立量
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="subset-audit",
-        version=ORGAN_VERSION,
-        summary="字体子集产物账本：覆盖三分类（缺源/丢产物）+ GSUB/GPOS 三元组与连字差分 + name 存活与 OS/2 位域过度声明",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="subset-audit",
+    version=ORGAN_VERSION,
+    summary="字体子集产物账本：覆盖三分类（缺源/丢产物）+ GSUB/GPOS 三元组与连字差分 + name 存活与 OS/2 位域过度声明",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)

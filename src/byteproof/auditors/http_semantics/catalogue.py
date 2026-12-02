@@ -65,6 +65,3 @@ class Catalogue:
 
     def rule_ids(self):
         return sorted(self._basis.rule_ids())
-
-    def mode_names(self):
-        return spec.MODES

@@ -175,7 +175,7 @@ $ byteproof check depcheck-live --input <tmp>/dpcheck-c2-ir-missing-dep.json --b
 | `tests/scan-edge.test.mjs` | 9 | **已迁（判定全）** | 超长行、拼接整族、解构符号、跨行参数；在 `scan`。 |
 | `tests/scan-large-file.test.mjs` | 5 | **已迁（语义）** | 降级记账 + 降级≠丢弃 + 阈值边界；文件 stat 改由输入层文本字节长度承担（器官不读文件系统），真实五包超限用例（date-fns 837 KiB）留档在 basis 文本。 |
 | `tests/thresholds.test.mjs` | 7 | **已迁（行为面）** | 阈值双向断言改为 `.thresholds.json` ↔ 模块常量 + 超限/边界行为；§5.3 文档行核对属旧仓 data/README 内部装订（产品 docs 承担）。 |
-| `tests/contract.test.mjs` | 13 | **部分迁** | 枚举常量面（五判定态 / KIND / PROBLEM_STATUSES / 非判定态）迁为器官级断言；SKILL.md 契约块双向对账属旧仓交付形态（产品 `tests/test_byteproof_contract.py` 接管同族契约）。 |
+| `tests/contract.test.mjs` | 13 | **部分迁** | 枚举常量面（五判定态 / KIND / PROBLEM_STATUSES / 非判定态）迁为器官级断言；docs/SKILL.md 契约块双向对账属旧仓交付形态（产品 `tests/test_byteproof_contract.py` 接管同族契约）。 |
 | `tests/architecture.test.mjs` | 6 | **已迁（器官内移植面）** | 判定层不读文件/不碰环境变量/无时钟随机/无第三方导入 —— AST 静态判器官源码（§7.7）；分层架构本身由产品包结构承担。 |
 | `tests/paths.test.mjs` | 5 | **已迁（判定全）** | `to_relative` / `normalize_slashes` / `stable_sort` 全量移植（隐私红线）；盘符字面量改拼接构造过脱敏门（改探针不放宽断言，同 #30 先例）。 |
 | `tests/fingerprints.test.mjs` | 6 | **已迁（锚点面）** | 四包指纹锚（Node 生成 → Python 重算逐字节一致）+ require 分支/暴露性锚；`gen-fingerprints --check` 双跑属仓级生成器（舍弃，见 cli 行）。 |

@@ -29,6 +29,7 @@ from byteproof.auditors.artifact_drift import PACK as DRIFT_PACK
 from byteproof.auditors.config_drift import PACK as CONFIG_PACK
 from byteproof.core.basis import Basis, RuleMissing
 from byteproof.core.ledger import ERROR, EXIT_BLOCKED, EXIT_OK, ContractError, Report
+from byteproof.io import shipped_basis_path
 from byteproof.pack import config_pair, contract, reader, store
 
 #: R2.1a 接通的器官：容器事实适配器（其余核心 5 的真实工件适配属 R2.1c+）。
@@ -47,14 +48,6 @@ ACCEPTANCE_ORGAN = "acceptance"
 
 BUDGET_REGIONS = ("entries_over_limit", "entry_over_limit", "total_over_budget")
 
-
-def _data_dir() -> Path:
-    return Path(__file__).resolve().parents[1].joinpath("data")
-
-
-def shipped_basis_path(organ: str):
-    candidate = _data_dir().joinpath("%s.basis.json" % organ)
-    return str(candidate) if candidate.is_file() else None
 
 
 def inspect_artifact(artifact: str, delivery_id: str, out_dir: str, source_label=None, build_command=None):

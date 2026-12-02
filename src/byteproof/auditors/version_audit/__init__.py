@@ -9,18 +9,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import audit, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="version-audit",
-        version=ORGAN_VERSION,
-        summary="npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集",
-        input_fields=("mode",),
-        evaluate=audit.evaluate,
+PACK = Pack(
+    slug="version-audit",
+    version=ORGAN_VERSION,
+    summary="npm 版本约束账本：R1–R8 范围语义 + 锁/manifest 双向不一致 + 收敛可行性三态 MUS + 冲突最小集",
+    input_fields=("mode",),
+    evaluate=audit.evaluate,
     )
-)

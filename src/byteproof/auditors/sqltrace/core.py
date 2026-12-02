@@ -148,11 +148,6 @@ def _cte_scope(select: Mapping[str, Any], parent: Dict[str, Any]) -> Dict[str, A
     return scope
 
 
-def _table_name_of(node: Any) -> Optional[str]:
-    """从表引用节点取表名（Table → name；CTE/Subquery → None，需回溯）。"""
-    if node_class(node) == "Table":
-        return node_name(node)
-    return None
 
 
 def _column_of(node: Any) -> str:

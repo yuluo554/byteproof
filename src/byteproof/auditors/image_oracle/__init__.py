@@ -7,18 +7,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import audit, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="image-oracle",
-        version=ORGAN_VERSION,
-        summary="图像呈现预言账本：方向矩阵 + 双重旋转三条件 + ICC/色彩体检 + 容器结构 + 消费者矩阵",
-        input_fields=("mode", "facts"),
-        evaluate=audit.evaluate,
+PACK = Pack(
+    slug="image-oracle",
+    version=ORGAN_VERSION,
+    summary="图像呈现预言账本：方向矩阵 + 双重旋转三条件 + ICC/色彩体检 + 容器结构 + 消费者矩阵",
+    input_fields=("mode", "facts"),
+    evaluate=audit.evaluate,
     )
-)

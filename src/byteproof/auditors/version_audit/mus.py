@@ -24,20 +24,6 @@ def is_satisfiable(requesters, candidates, satisfies_fn: Callable[[str, str], bo
     return any(all(satisfies_fn(v, r["range"]) for r in requesters) for v in candidates)
 
 
-def _compare_requester(a: Dict, b: Dict) -> int:
-    if a["id"] < b["id"]:
-        return -1
-    if a["id"] > b["id"]:
-        return 1
-    return 0
-
-
-def _compare_requester_lists(a, b) -> int:
-    for ra, rb in zip(a, b):
-        c = _compare_requester(ra, rb)
-        if c != 0:
-            return c
-    return (len(a) > len(b)) - (len(a) < len(b))
 
 
 def find_minimal_conflict_set(

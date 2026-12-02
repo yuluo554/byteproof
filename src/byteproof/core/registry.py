@@ -14,7 +14,6 @@ from byteproof.core.basis import Basis
 from byteproof.core.ledger import Record
 
 SLUG_PATTERN = re.compile(r"^[a-z][a-z0-9-]*$")
-ENTRY_POINT_GROUP = "byteproof.auditors"
 
 
 class PackMissing(Exception):
@@ -74,18 +73,3 @@ def get(slug: str) -> Pack:
 def all_packs() -> Sequence[Pack]:
     """按 slug 排序返回全部器官（顺序确定，输出可复现）。"""
     return tuple(_REGISTRY[slug] for slug in sorted(_REGISTRY))
-
-
-def load_entry_points(group: str = ENTRY_POINT_GROUP) -> Sequence[Pack]:
-    """从 entry points 加载外部器官（供 pip 安装的器官包使用）。"""
-    from importlib.metadata import entry_points
-
-    try:
-        entries = entry_points(group=group)
-    except TypeError:  # 3.9 的 entry_points() 不接受 group 关键字
-        entries = entry_points().get(group, [])
-    loaded = []
-    for entry in entries:
-        pack = entry.load()()
-        loaded.append(register(pack))
-    return tuple(loaded)

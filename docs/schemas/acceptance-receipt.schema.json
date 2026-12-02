@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuluo554.github.io/byteproof/schemas/acceptance-receipt.schema.json",
   "title": "byteproof R2 acceptance receipt",
-  "description": "R2.0 目标契约（byteproof.r2.receipt/1）：单侧验收回执。状态只有 accepted/rejected/incomplete，没有 final。pack accept 命令尚未实现。文档：docs/r2-byteproof-contract.md",
+  "description": "R2.0 目标契约（byteproof.r2.receipt/1）：单侧验收回执。状态只有 accepted/rejected/incomplete，没有 final。pack accept 命令已实现（R2.1a）。文档：docs/r2-byteproof-contract.md",
   "type": "object",
   "additionalProperties": false,
   "required": [

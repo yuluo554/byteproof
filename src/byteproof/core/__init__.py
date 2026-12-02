@@ -22,7 +22,7 @@ from byteproof.core.ledger import (
     Report,
     RuleRef,
 )
-from byteproof.core.registry import Pack, PackMissing, all_packs, get, load_entry_points, register
+from byteproof.core.registry import Pack, PackMissing, all_packs, get, register
 
 __all__ = [
     "Basis",
@@ -37,7 +37,6 @@ __all__ = [
     "register",
     "get",
     "all_packs",
-    "load_entry_points",
     "ERROR",
     "WARN",
     "INFO",

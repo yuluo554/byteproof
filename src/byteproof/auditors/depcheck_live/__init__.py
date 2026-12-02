@@ -14,18 +14,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="depcheck-live",
-        version=ORGAN_VERSION,
-        summary="已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="depcheck-live",
+    version=ORGAN_VERSION,
+    summary="已装依赖引用点账本：exports 六形态解析 + 引用点五判定态 + ESM/CJS 招牌判据 + 版本行为漂移",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)

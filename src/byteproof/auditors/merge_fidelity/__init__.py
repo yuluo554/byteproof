@@ -15,18 +15,16 @@ TOML 基线面不迁（宿主报告层）。逐条处置见 ``docs/merge-fidelit
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="merge-fidelity",
-        version=ORGAN_VERSION,
-        summary="Merge 保真度账本：机械树复算三分类（夹带/吞掉/冲突解）+ 跨分支三态对齐 + revert 校验与重放",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="merge-fidelity",
+    version=ORGAN_VERSION,
+    summary="Merge 保真度账本：机械树复算三分类（夹带/吞掉/冲突解）+ 跨分支三态对齐 + revert 校验与重放",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)

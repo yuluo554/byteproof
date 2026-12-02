@@ -10,18 +10,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from .audit import evaluate
 
 ORGAN_VERSION = "1"
 
-PACK = register(
-    Pack(
-        slug="config-drift",
-        version=ORGAN_VERSION,
-        summary="配置差异账本：值族归一 + 六类影响分类 + semver 子类 + gate 门禁",
-        input_fields=("entries",),
-        evaluate=evaluate,
+PACK = Pack(
+    slug="config-drift",
+    version=ORGAN_VERSION,
+    summary="配置差异账本：值族归一 + 六类影响分类 + semver 子类 + gate 门禁",
+    input_fields=("entries",),
+    evaluate=evaluate,
     )
-)

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuluo554.github.io/byteproof/schemas/acceptance-profile.schema.json",
   "title": "byteproof R2 acceptance profile",
-  "description": "R2.0 目标契约（byteproof.r2.profile/1）：验收范围、必需条目/器官、允许差与政策版本。缺必检项不得产生 accepted 回执。pack accept 命令尚未实现。文档：docs/r2-byteproof-contract.md",
+  "description": "R2.0 目标契约（byteproof.r2.profile/1）：验收范围、必需条目/器官、允许差与政策版本。缺必检项不得产生 accepted 回执。pack accept 命令已实现（R2.1a）。文档：docs/r2-byteproof-contract.md",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -29,23 +29,15 @@ import sys
 
 from byteproof import __version__
 from byteproof.auditors import load_builtin
-from byteproof.core.basis import Basis, RuleMissing
+from byteproof.core.basis import RuleMissing
 from byteproof.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractError, Report
+from byteproof.io import load_basis, load_subject, subject_label
 from byteproof.core.registry import PackMissing, all_packs, get
 from byteproof.pack.accept import accept_and_write, inspect_artifact
 from byteproof.pack.contract import ContractBreach
 from byteproof.pack.verify import verify_artifact
 
 PRODUCT = "byteproof"
-
-#: 随包规则包的目录（相对本模块）。
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-
-
-def shipped_basis_path(slug: str):
-    """器官的随包规则包路径；没有就返回 ``None``（不是错误，只是"该器官没带规则"）。"""
-    path = os.path.join(DATA_DIR, "%s.basis.json" % slug)
-    return path if os.path.isfile(path) else None
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -150,17 +142,17 @@ def _cmd_list(args) -> int:
 
 def _cmd_check(args) -> int:
     pack = get(args.slug)
-    subject = _load_subject(args.input)
+    subject = load_subject(args.input)
     missing = [name for name in pack.input_fields if name not in subject]
     if missing:
         raise ValueError("输入缺少必填字段：%s" % ", ".join(missing))
-    basis = _load_basis(args.basis, pack.slug)
+    basis = load_basis(args.basis, pack.slug)
 
     report = Report(
         product=PRODUCT,
         organ=pack.slug,
         organ_version=pack.version,
-        subject=_subject_label(args.input),
+        subject=subject_label(args.input),
         records=tuple(pack.evaluate(subject, basis)),
     )
     if args.json:
@@ -332,34 +324,6 @@ def _cmd_receipt_verify(args) -> int:
         print("  right  %r" % (first["right_value"],))
     print("out      %s" % os.path.basename(final))
     return exit_code
-
-
-def _load_basis(path, slug: str) -> Basis:
-    """``--basis`` 优先，其次器官随包规则包，最后才是空规则包。"""
-    if path:
-        return Basis.from_json(path)
-    shipped = shipped_basis_path(slug)
-    if shipped is not None:
-        return Basis.from_json(shipped)
-    return Basis.empty()
-
-
-def _load_subject(source: str) -> dict:
-    if source == "-":
-        data = json.load(sys.stdin)
-    else:
-        with open(source, "r", encoding="utf-8") as handle:
-            data = json.load(handle)
-    if not isinstance(data, dict):
-        raise ValueError("输入必须是 JSON 对象")
-    return data
-
-
-def _subject_label(source: str) -> str:
-    if source == "-":
-        return "<stdin>"
-    return os.path.basename(source)
-
 
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(main())

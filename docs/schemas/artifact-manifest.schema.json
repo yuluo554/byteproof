@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuluo554.github.io/byteproof/schemas/artifact-manifest.schema.json",
   "title": "byteproof R2 artifact manifest",
-  "description": "R2.0 目标契约（byteproof.r2.manifest/1）：对真实工件只读装载后的条目清单、内容哈希、格式事实、读取器与覆盖区域。pack inspect 命令尚未实现；本 schema 只锁对象形状与硬约束。文档：docs/r2-byteproof-contract.md",
+  "description": "R2.0 目标契约（byteproof.r2.manifest/1）：对真实工件只读装载后的条目清单、内容哈希、格式事实、读取器与覆盖区域。pack inspect 命令已实现（R2.1a）；本 schema 锁对象形状与硬约束。文档：docs/r2-byteproof-contract.md",
   "type": "object",
   "additionalProperties": false,
   "required": [

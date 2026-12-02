@@ -8,18 +8,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import audit, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="cert-ledger",
-        version=ORGAN_VERSION,
-        summary="证书台账缺陷账本：去重配对 + 过期/强度/权限/孤儿/重复 + 容器信号 + 基线差异",
-        input_fields=("mode",),
-        evaluate=audit.evaluate,
+PACK = Pack(
+    slug="cert-ledger",
+    version=ORGAN_VERSION,
+    summary="证书台账缺陷账本：去重配对 + 过期/强度/权限/孤儿/重复 + 容器信号 + 基线差异",
+    input_fields=("mode",),
+    evaluate=audit.evaluate,
     )
-)

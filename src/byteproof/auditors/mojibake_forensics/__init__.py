@@ -8,18 +8,16 @@
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import audit, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="mojibake-forensics",
-        version=ORGAN_VERSION,
-        summary="乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁",
-        input_fields=("mode",),
-        evaluate=audit.evaluate,
+PACK = Pack(
+    slug="mojibake-forensics",
+    version=ORGAN_VERSION,
+    summary="乱码尸检账本：有界候选 + 每步字节证明 + 不可逆判死 + 字节工件诊断 + 语料门禁",
+    input_fields=("mode",),
+    evaluate=audit.evaluate,
     )
-)

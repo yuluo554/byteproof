@@ -150,15 +150,6 @@ def quantize(value, decimals=QUANT_DECIMALS):
     return floored + 1 if floored % 2 else floored
 
 
-def fixed_to_str(quantized, decimals=QUANT_DECIMALS):
-    quantized = int(quantized)
-    decimals = int(decimals)
-    sign = "-" if quantized < 0 else ""
-    magnitude = abs(quantized)
-    if decimals == 0:
-        return sign + str(magnitude)
-    scale = _power_of_ten(decimals)
-    return "%s%d.%s" % (sign, magnitude // scale, str(magnitude % scale).zfill(decimals))
 
 
 def dump_params(resolved):

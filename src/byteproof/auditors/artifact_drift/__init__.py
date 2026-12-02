@@ -9,18 +9,16 @@ report.md、CLI、发布门、合成样张生成。逐条处置见 ``docs/artifa
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from .audit import evaluate
 
 ORGAN_VERSION = "1"
 
-PACK = register(
-    Pack(
-        slug="artifact-drift",
-        version=ORGAN_VERSION,
-        summary="构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集",
-        input_fields=("left", "right"),
-        evaluate=evaluate,
+PACK = Pack(
+    slug="artifact-drift",
+    version=ORGAN_VERSION,
+    summary="构建产物差异账本：结构对齐 + T1–T12 归因 + 残留字节 + 最小原因集",
+    input_fields=("left", "right"),
+    evaluate=evaluate,
     )
-)

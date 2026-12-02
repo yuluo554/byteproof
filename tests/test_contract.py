@@ -26,7 +26,7 @@ import pytest
 from errcode_atlas import contract, report
 
 DATA_README = Path(__file__).resolve().parents[1] / "data" / "README.md"
-SKILL_MD = Path(__file__).resolve().parents[1] / "SKILL.md"
+SKILL_MD = Path(__file__).resolve().parents[1] / "docs" / "SKILL.md"
 
 #: 契约块的固定围栏（`plan/03` §5）。**围栏是唯一扫描面**（K30）：
 #: 块外正文写用法，可以出现示例名字，但不得参与契约断言。

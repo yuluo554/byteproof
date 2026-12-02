@@ -394,7 +394,7 @@ def test_legacy_node_codes_name_legacy_in_their_source():
 
 
 def test_unambiguous_cases_outnumber_ambiguous_ones():
-    """**同值同义压过歧义样本**（`plan/HANDOFF-M4.md` §三 第 3 条的反向样本门槛）。
+    """**同值同义压过歧义样本**（旧研发过程记录的反向样本门槛，已归档）。
 
     语料若系统性偏向"歧义"，`bench` 全绿也证明不了"不该歧义时不歧义"。判据：
     `UNAMBIGUOUS` 的 case 数必须**多于** `AMBIGUOUS-*` 之和。两边都从语料现数，

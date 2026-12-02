@@ -13,18 +13,16 @@ judgement/ 六模块 + canonical 序列化 1:1 移植，措辞唯一来源是随
 
 from __future__ import annotations
 
-from byteproof.core.registry import Pack, register
+from byteproof.core.registry import Pack
 
 from . import api, spec
 
 ORGAN_VERSION = spec.ORGAN_VERSION
 
-PACK = register(
-    Pack(
-        slug="http-semantics",
-        version=ORGAN_VERSION,
-        summary="HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键",
-        input_fields=("mode",),
-        evaluate=api.evaluate,
+PACK = Pack(
+    slug="http-semantics",
+    version=ORGAN_VERSION,
+    summary="HTTP 语义判定账本：CORS check + 重定向逐 hop 仿真 + RFC 9111 新鲜度 + 前置条件优先级 + Vary 缓存键",
+    input_fields=("mode",),
+    evaluate=api.evaluate,
     )
-)
