@@ -1,0 +1,37 @@
+{
+  "product": "byteproof",
+  "organ": "version-audit",
+  "organ_version": "1",
+  "subject": "version-audit.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "va-summary@summary",
+      "rule_id": "va-summary",
+      "verdict": "info",
+      "message": "mode=audit：error=0 warn=0 info=0（阻断 0 条，旧仓默认 --fail-on=error 语义）",
+      "basis_ref": {
+        "rule_id": "va-summary",
+        "rule_version": "1",
+        "source": "迁自 10-27-versionaudit · cli/exit.mjs（退出码聚合的账本化）",
+        "quote": "按模式汇总 error/warn/info 计数与阻断条数。旧仓默认 --fail-on=error：仅 warning 不改变退出码；本产品账本 warn 恒不阻断，语义与默认档对齐（--fail-on 开关不迁，已登记口径差）。info 级。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "audit",
+        "error": 0,
+        "warn": 0,
+        "info": 0,
+        "blocking": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "mode": "coverage-diff",
+ "required": [
+  "0x41"
+ ]
+}

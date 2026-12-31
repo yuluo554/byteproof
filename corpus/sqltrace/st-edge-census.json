@@ -1,0 +1,545 @@
+{
+  "mode": "census",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "shared"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "shared"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "shared"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "a"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "a"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "s1"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "s1"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "s1"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "s1"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "s1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 1,
+      "statement_id": "src.sql#1",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "shared"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "shared"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "shared"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "b"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "b"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "b"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "b"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "s2"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "s2"
+                      }
+                    },
+                    "name": "b"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "s2"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "s2"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "s2"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 2,
+      "statement_id": "w#2",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "only_w"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "only_w"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "only_w"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "a"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "a"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "orch"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "orch"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "orch"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "orch"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "orch"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 3,
+      "statement_id": "w#3",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "shared"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "shared"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "shared"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "a"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "a"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "s1"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "s1"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "s1"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "s1"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "s1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

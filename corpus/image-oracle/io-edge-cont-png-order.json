@@ -1,0 +1,29 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "png",
+    "png": {
+      "chunks": [
+        "gAMA",
+        "IDAT",
+        "PLTE",
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "crc_ok": false
+    },
+    "frames": [
+      {
+        "index": 0,
+        "raw_unit": "1/100s",
+        "duration_ms": null
+      },
+      {
+        "index": 1,
+        "raw_unit": "num/den",
+        "duration_ms": 40
+      }
+    ]
+  }
+}

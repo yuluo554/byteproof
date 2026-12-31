@@ -1,0 +1,13 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "A B",
+ "source_cmap": {
+  "65": ".notdef",
+  "66": " B ",
+  "67": "glyph00000",
+  "68": ""
+ },
+ "subset_cmap": {
+  "66": "B"
+ }
+}

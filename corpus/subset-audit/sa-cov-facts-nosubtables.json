@@ -1,0 +1,29 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "A",
+ "source_cmap": {
+  "65": "A"
+ },
+ "subset_cmap": {
+  "65": "A"
+ },
+ "source_cmap_facts": {
+  "reason": "no_unicode_cmap"
+ },
+ "subset_cmap_facts": {
+  "chosen": [
+   [
+    3,
+    1,
+    4
+   ]
+  ],
+  "subtables": [
+   [
+    3,
+    1,
+    4
+   ]
+  ]
+ }
+}

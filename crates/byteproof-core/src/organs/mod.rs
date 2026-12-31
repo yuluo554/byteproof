@@ -33,7 +33,10 @@ use organ_core::ledger::Record;
 use organ_core::registry::EvaluateFn;
 
 fn not_implemented(_subject: &JsonValue, _basis: &Basis) -> Result<Vec<Record>, OrganError> {
-    Err(OrganError::contract("NotImplemented", "this organ has not been ported yet"))
+    Err(OrganError::contract(
+        "NotImplemented",
+        "this organ has not been ported yet",
+    ))
 }
 
 /// Slug -> evaluator function pointer (explicit, no dynamic discovery).

@@ -1,0 +1,129 @@
+{
+ "mode": "inventory",
+ "entries": [
+  {
+   "kind": "cert",
+   "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "subject": {
+    "display": "CN=a",
+    "der_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "issuer": "CN=ca",
+   "issuer_der_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+   "san": {
+    "dns": [
+     "a.example"
+    ],
+    "ip": [
+     "10.0.0.1"
+    ],
+    "email": [],
+    "uri": []
+   },
+   "not_before": "2029-01-01T00:00:00Z",
+   "not_after": "2030-01-01T00:00:00Z",
+   "key_algo": "rsa",
+   "key_bits": 2048,
+   "curve": null,
+   "sig_algo": "sha256WithRSAEncryption",
+   "key_usage": [
+    "digitalSignature"
+   ],
+   "extended_key_usage": [
+    "serverAuth"
+   ],
+   "is_ca": true,
+   "subject_key_id": "AB:CD",
+   "source": {
+    "kind": "file",
+    "path": "pki/a.pem",
+    "posix_mode": "640"
+   }
+  },
+  {
+   "kind": "cert",
+   "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "subject": "CN=a",
+   "subject_der_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "source": {
+    "kind": "store",
+    "path": "store/a",
+    "alias": "a",
+    "store_name": "sys"
+   }
+  },
+  {
+   "kind": "key",
+   "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "key_algo": "rsa",
+   "key_bits": 2048,
+   "source": {
+    "kind": "file",
+    "path": "pki/a.key",
+    "posix_mode": "600"
+   }
+  },
+  {
+   "kind": "key",
+   "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "key_algo": "rsa",
+   "key_bits": 2048,
+   "encrypted": true,
+   "source": {
+    "kind": "file",
+    "path": "pki/a2.key",
+    "posix_mode": "600"
+   }
+  },
+  {
+   "kind": "locked_key",
+   "key_algo": "rsa",
+   "key_bits": 2048,
+   "source": {
+    "kind": "file",
+    "path": "pki/locked.key"
+   }
+  },
+  {
+   "kind": "locked_key",
+   "source": {
+    "kind": "file",
+    "path": "pki/locked.key",
+    "alias": "again"
+   }
+  },
+  {
+   "kind": "container",
+   "path": "pki/store.p12",
+   "format": "pkcs12",
+   "has_private_key": true,
+   "password": "empty",
+   "entries": [
+    {
+     "alias": "k1",
+     "entry_type": "privateKey",
+     "spki_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+     "alias": "c1",
+     "entry_type": "cert",
+     "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+   ]
+  },
+  {
+   "kind": "diagnostic",
+   "code": "PARSE_FAILED",
+   "path": "pki/x.der",
+   "stage": "parse",
+   "detail": "boom"
+  },
+  {
+   "kind": "weirdbox",
+   "path": "pki/w.box"
+  }
+ ]
+}

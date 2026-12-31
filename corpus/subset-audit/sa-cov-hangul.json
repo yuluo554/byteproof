@@ -1,0 +1,15 @@
+{
+ "mode": "coverage-diff",
+ "required": [
+  54620
+ ],
+ "source_cmap": {
+  "44672": "uni1112",
+  "44449": "uni1161",
+  "4523": "uni11AB"
+ },
+ "subset_cmap": {
+  "44672": "uni1112",
+  "44449": "uni1161"
+ }
+}

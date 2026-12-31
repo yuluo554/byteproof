@@ -1,0 +1,98 @@
+{
+  "mode": "lock-manifest",
+  "manifest": {
+    "name": "app",
+    "deps": {
+      "dependencies": {
+        "a": "^1.0.0",
+        "b": "latest",
+        "c": "~2.0.0",
+        "d": "^1.0.0",
+        "e": "^1.0.0",
+        "peer": "^1.0.0"
+      },
+      "devDependencies": {
+        "devx": "^1.0.0"
+      },
+      "optionalDependencies": {
+        "opt": "^1.0.0"
+      },
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/a",
+        "name": "a",
+        "version": "1.5.0"
+      },
+      {
+        "path": "node_modules/b",
+        "name": "b",
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/c",
+        "name": "c",
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/d",
+        "name": "d",
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/e",
+        "name": "e"
+      },
+      {
+        "path": "node_modules/extra",
+        "name": "extra",
+        "version": "2.0.0"
+      },
+      {
+        "path": "node_modules/nover",
+        "name": "nover"
+      },
+      {
+        "path": "node_modules/noname",
+        "name": null,
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/devx",
+        "name": "devx",
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/linkpkg",
+        "name": "linkpkg",
+        "version": "1.0.0",
+        "link": true
+      },
+      {
+        "path": "packages/foo",
+        "name": "foo",
+        "version": "1.0.0"
+      }
+    ],
+    "root_manifest_deps": {
+      "a": "^1.0.0",
+      "b": "latest",
+      "c": "~2.0.0",
+      "d": "^1.0.0",
+      "e": "^1.0.0",
+      "extra": "^1.0.0"
+    },
+    "root_optional_deps": {
+      "opt": "^0.9.0"
+    }
+  },
+  "options": {
+    "strict": true
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "product": "byteproof",
+  "organ": "depcheck-live",
+  "organ_version": "1",
+  "subject": "depcheck-live.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 3,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 3
+    }
+  },
+  "records": [
+    {
+      "id": "dp-resolved@src/a.mjs:1:demo-pkg",
+      "rule_id": "dp-resolved",
+      "verdict": "info",
+      "message": "RESOLVED：该符号在声明的入口下确实导出",
+      "basis_ref": {
+        "rule_id": "dp-resolved",
+        "rule_version": "1",
+        "source": "迁自 11-1-depcheck-live · check.judgePoint 第⑥步；出处：data/README.md §5 判定态表",
+        "quote": "解析成功且被取用的具名符号全部在导出集上（或只加载包、不取符号：imported 为空/仅 *）时记 RESOLVED。info 级（不阻断，显式计数——这是『对上了』的正向证据，与 AMBIGUOUS 同为账本 info，但语义相反：一个是有据可查的成功，一个是判不了）。"
+      },
+      "path": "src/a.mjs:1:demo-pkg",
+      "evidence": {
+        "status": "RESOLVED",
+        "file": "src/a.mjs",
+        "line": 1,
+        "pkg": "demo-pkg",
+        "subpath": ".",
+        "target": "./index.mjs",
+        "kind": "import",
+        "specifier": "demo-pkg"
+      }
+    },
+    {
+      "id": "dp-resolved@src/b.cjs:1:demo-pkg",
+      "rule_id": "dp-resolved",
+      "verdict": "info",
+      "message": "RESOLVED：该符号在声明的入口下确实导出",
+      "basis_ref": {
+        "rule_id": "dp-resolved",
+        "rule_version": "1",
+        "source": "迁自 11-1-depcheck-live · check.judgePoint 第⑥步；出处：data/README.md §5 判定态表",
+        "quote": "解析成功且被取用的具名符号全部在导出集上（或只加载包、不取符号：imported 为空/仅 *）时记 RESOLVED。info 级（不阻断，显式计数——这是『对上了』的正向证据，与 AMBIGUOUS 同为账本 info，但语义相反：一个是有据可查的成功，一个是判不了）。"
+      },
+      "path": "src/b.cjs:1:demo-pkg",
+      "evidence": {
+        "status": "RESOLVED",
+        "file": "src/b.cjs",
+        "line": 1,
+        "pkg": "demo-pkg",
+        "subpath": ".",
+        "target": "./index.cjs",
+        "kind": "require",
+        "specifier": "demo-pkg"
+      }
+    },
+    {
+      "id": "dp-summary@summary",
+      "rule_id": "dp-summary",
+      "verdict": "info",
+      "message": "mode=check：problems=0 gaps=0 resolved=2 ambiguous=0 totalPoints=2",
+      "basis_ref": {
+        "rule_id": "dp-summary",
+        "rule_version": "1",
+        "source": "迁自 11-1-depcheck-live · api.summarize；出处：data/README.md §5.1『仅存在 AMBIGUOUS 时退出码 0 并显式列出计数』",
+        "quote": "每条运行输出一条 info 级汇总：mode、totalPoints（引用点总数）、resolved、ambiguous、problems（MISSING-EXPORT/ESM-CJS-MISMATCH/NOT-EXPORTED-SUBPATH/DRIFT 计数）、gaps（算不了/覆盖率缺口计数）、byStatus。旧仓的计数口径原样保留：totalPoints = 引用点总数；problems = 进 findings 的问题条目数；AMBIGUOUS 显式计数不并入 problems。计数级与逐条级是两种粒度，不可混读。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "check",
+        "totalPoints": 2,
+        "resolved": 2,
+        "ambiguous": 0,
+        "problems": 0,
+        "gaps": 0,
+        "byStatus": {
+          "RESOLVED": 2
+        }
+      }
+    }
+  ]
+}

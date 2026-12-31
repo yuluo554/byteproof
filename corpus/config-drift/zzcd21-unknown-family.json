@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "unknown",
+        "raw": "${var.x}"
+      },
+      "right": {
+        "family": "unknown",
+        "raw": "${var.y}"
+      }
+    }
+  ]
+}

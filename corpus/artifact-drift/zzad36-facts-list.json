@@ -1,0 +1,20 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": [
+          "x"
+        ]
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": []
+  }
+}

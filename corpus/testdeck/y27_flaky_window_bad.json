@@ -1,0 +1,14 @@
+{
+ "mode": "flaky",
+ "window": 0,
+ "histories": [
+  {
+   "series": [
+    [
+     1,
+     "pass"
+    ]
+   ]
+  }
+ ]
+}

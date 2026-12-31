@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "ClusterIP"
+      },
+      "right": {
+        "family": "string",
+        "raw": "NodePort"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": [
+      "镜像·变更",
+      "纯书写"
+    ]
+  }
+}

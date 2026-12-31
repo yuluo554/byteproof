@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "path": "/metadata/m",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1.0"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": [
+      "纯书写"
+    ]
+  }
+}

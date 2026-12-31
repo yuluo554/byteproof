@@ -1,0 +1,9 @@
+{
+ "mode": "gate",
+ "fail_on": "new-failures",
+ "rows": [
+  {
+   "status_before": "zzz"
+  }
+ ]
+}

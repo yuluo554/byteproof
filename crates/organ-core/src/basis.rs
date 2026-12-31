@@ -35,7 +35,12 @@ pub struct ClauseRef {
 
 impl ClauseRef {
     pub fn from_clause(c: &Clause) -> ClauseRef {
-        ClauseRef { code: c.code.clone(), clause: c.clause.clone(), version: c.version.clone(), text: c.text.clone() }
+        ClauseRef {
+            code: c.code.clone(),
+            clause: c.clause.clone(),
+            version: c.version.clone(),
+            text: c.text.clone(),
+        }
     }
     /// Serialised as `basis_ref`: `{code, clause, version, text}` in this order.
     pub fn to_fields(&self) -> Vec<(String, JsonValue)> {
@@ -78,7 +83,10 @@ impl RuleRef {
     pub fn to_fields(&self) -> Vec<(String, JsonValue)> {
         vec![
             ("rule_id".to_string(), JsonValue::str(self.rule_id.clone())),
-            ("rule_version".to_string(), JsonValue::str(self.rule_version.clone())),
+            (
+                "rule_version".to_string(),
+                JsonValue::str(self.rule_version.clone()),
+            ),
             ("source".to_string(), JsonValue::str(self.source.clone())),
             ("quote".to_string(), JsonValue::str(self.quote.clone())),
         ]
@@ -121,21 +129,35 @@ fn opt_text(value: Option<&JsonValue>) -> String {
 impl Basis {
     /// Empty basis with version `"0"` (what the CLIs pass when `--basis` is absent).
     pub fn empty() -> Basis {
-        Basis { version: "0".to_string(), clauses: BTreeMap::new(), rules: BTreeMap::new() }
+        Basis {
+            version: "0".to_string(),
+            clauses: BTreeMap::new(),
+            rules: BTreeMap::new(),
+        }
     }
 
     /// `Basis(version=...)` with no entries.
     pub fn with_version(version: &str) -> Result<Basis, OrganError> {
         if version.trim().is_empty() {
-            return Err(OrganError::contract_error("条文库版本为空（依据包版本缺失）"));
+            return Err(OrganError::contract_error(
+                "条文库版本为空（依据包版本缺失）",
+            ));
         }
-        Ok(Basis { version: version.to_string(), clauses: BTreeMap::new(), rules: BTreeMap::new() })
+        Ok(Basis {
+            version: version.to_string(),
+            clauses: BTreeMap::new(),
+            rules: BTreeMap::new(),
+        })
     }
 
     /// `Basis.from_dict` for clause packs (speccalc / clauseproof).
     pub fn from_clauses_json(data: &JsonValue) -> Result<Basis, OrganError> {
         let version = require_text(data.get("version"), "条文库版本为空（依据包版本缺失）")?;
-        let mut basis = Basis { version, clauses: BTreeMap::new(), rules: BTreeMap::new() };
+        let mut basis = Basis {
+            version,
+            clauses: BTreeMap::new(),
+            rules: BTreeMap::new(),
+        };
         let raw: Vec<JsonValue> = match data.get("clauses") {
             None => Vec::new(),
             Some(JsonValue::Array(items)) => items.clone(),
@@ -151,9 +173,20 @@ impl Basis {
             let text = opt_text(item.get("text"));
             let key = (code.clone(), clause.clone());
             if basis.clauses.contains_key(&key) {
-                return Err(OrganError::contract_error(format!("条款重复：{} {}", code, clause)));
+                return Err(OrganError::contract_error(format!(
+                    "条款重复：{} {}",
+                    code, clause
+                )));
             }
-            basis.clauses.insert(key, Clause { code, clause, version: cver, text });
+            basis.clauses.insert(
+                key,
+                Clause {
+                    code,
+                    clause,
+                    version: cver,
+                    text,
+                },
+            );
         }
         Ok(basis)
     }
@@ -161,7 +194,11 @@ impl Basis {
     /// `Basis.from_dict` for rule packs (byteproof).
     pub fn from_rules_json(data: &JsonValue) -> Result<Basis, OrganError> {
         let version = require_text(data.get("version"), "规则包版本为空（依据包版本缺失）")?;
-        let mut basis = Basis { version: version.clone(), clauses: BTreeMap::new(), rules: BTreeMap::new() };
+        let mut basis = Basis {
+            version: version.clone(),
+            clauses: BTreeMap::new(),
+            rules: BTreeMap::new(),
+        };
         let raw: Vec<JsonValue> = match data.get("rules") {
             None => Vec::new(),
             Some(JsonValue::Array(items)) => items.clone(),
@@ -183,7 +220,16 @@ impl Basis {
             let title = opt_text(item.get("title"));
             let source = opt_text(item.get("source"));
             let text = opt_text(item.get("text"));
-            basis.rules.insert(rule_id.clone(), Rule { rule_id, version: rver, title, source, text });
+            basis.rules.insert(
+                rule_id.clone(),
+                Rule {
+                    rule_id,
+                    version: rver,
+                    title,
+                    source,
+                    text,
+                },
+            );
         }
         Ok(basis)
     }
@@ -204,7 +250,10 @@ impl Basis {
 
     pub fn require_clause(&self, code: &str, clause: &str) -> Result<&Clause, OrganError> {
         self.clause(code, clause).ok_or_else(|| {
-            OrganError::clause_missing(format!("条文库 {} 无此条款：{} {}", self.version, code, clause))
+            OrganError::clause_missing(format!(
+                "条文库 {} 无此条款：{} {}",
+                self.version, code, clause
+            ))
         })
     }
 
@@ -215,7 +264,10 @@ impl Basis {
 
     /// `"%s %s"` per clause, sorted by `(code, clause)` (BTreeMap order).
     pub fn clause_keys(&self) -> Vec<String> {
-        self.clauses.keys().map(|(c, k)| format!("{} {}", c, k)).collect()
+        self.clauses
+            .keys()
+            .map(|(c, k)| format!("{} {}", c, k))
+            .collect()
     }
 
     /// `{"version": ..., "clauses": [...]}` sorted like the Python `as_dict`.

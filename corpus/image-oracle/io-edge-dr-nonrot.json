@@ -1,0 +1,15 @@
+{
+  "mode": "double-rotate",
+  "facts": {
+    "kind": "jpeg",
+    "width": 400,
+    "height": 300,
+    "exif": [
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 3
+      }
+    ]
+  }
+}

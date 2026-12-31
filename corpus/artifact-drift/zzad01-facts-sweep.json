@@ -1,0 +1,62 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "1",
+          "tar.uid": "1000",
+          "tar.gid": "1000",
+          "tar.uname": "root",
+          "tar.gname": "root",
+          "tar.mode": "644",
+          "gzip.xfl": "0",
+          "gzip.os": "3",
+          "raw_header_sha256": "aa",
+          "zip.create_system": "3",
+          "elf.comment": "gcc 12",
+          "elf.producer": "GNU ld",
+          "elf.build_id": "abc",
+          "elf.comp_dir": "/build/left",
+          "tar.size": "7",
+          "custom.fact": "x",
+          "elf.section..text.text": "aaaa"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "2",
+          "tar.uid": "0",
+          "tar.gid": "0",
+          "tar.uname": "builder",
+          "tar.gname": "builder",
+          "tar.mode": "755",
+          "gzip.xfl": "2",
+          "gzip.os": "0",
+          "raw_header_sha256": "bb",
+          "zip.create_system": "0",
+          "elf.comment": "clang 17",
+          "elf.producer": "lld",
+          "elf.build_id": "def",
+          "elf.comp_dir": "/build/right",
+          "tar.size": "7",
+          "custom.fact": "y",
+          "elf.section..text.text": "bbbb"
+        }
+      }
+    ]
+  }
+}

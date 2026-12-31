@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1GB"
+      }
+    },
+    {
+      "path": "/b",
+      "kind": "added",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "unknown",
+        "raw": "z"
+      }
+    }
+  ]
+}

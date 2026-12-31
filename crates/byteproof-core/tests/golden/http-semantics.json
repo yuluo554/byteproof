@@ -1,0 +1,45 @@
+{
+  "product": "byteproof",
+  "organ": "http-semantics",
+  "organ_version": "1",
+  "subject": "http-semantics.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "hs-summary@summary",
+      "rule_id": "hs-summary",
+      "verdict": "info",
+      "message": "mode=cache_evaluate：findings=0（decisive→error 0 / informational→info 0）",
+      "basis_ref": {
+        "rule_id": "hs-summary",
+        "rule_version": "1",
+        "source": "迁自 10-19-http-semantics-mcp · registry/tools 工具结果结构；账本化新增（同 va-summary 先例）",
+        "quote": "每次运行输出一条 info 级汇总：mode、findings 计数（decisive→error / informational→info）与完整 result 对象（与旧仓工具输出逐字段同构，golden 对撞按 canonical JSON 逐字节比对它）。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "cache_evaluate",
+        "records": 0,
+        "error": 0,
+        "info": 0,
+        "result": {
+          "action": "serve",
+          "current_age": 30,
+          "freshness_lifetime": 60,
+          "is_fresh": true,
+          "must_revalidate": false,
+          "stale_while_revalidate_window": 0,
+          "reasons": []
+        }
+      }
+    }
+  ]
+}

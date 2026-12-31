@@ -1,0 +1,27 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "indeterminate",
+      "reason": "ambiguous_unit_family"
+    },
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "A"
+      },
+      "right": {
+        "family": "string",
+        "raw": "B"
+      }
+    }
+  ],
+  "params": {
+    "allow_indeterminate": true,
+    "fail_on": [
+      "接口·暴露"
+    ]
+  }
+}

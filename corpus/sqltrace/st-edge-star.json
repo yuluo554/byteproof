@@ -1,0 +1,215 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "t3"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "t3"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "t3"
+                }
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Star",
+                    "args": {}
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "src"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "src"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "src"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 1,
+      "statement_id": "src.sql#1",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "t4"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "t4"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "t4"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "c"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "c"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Star",
+                        "args": {}
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "src"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "src"
+                      }
+                    }
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "src"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "src"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "src"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

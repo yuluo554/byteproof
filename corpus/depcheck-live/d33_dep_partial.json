@@ -1,0 +1,17 @@
+{
+ "mode": "check",
+ "project": {
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": {}
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import x from \"p\";\n"
+  }
+ ]
+}

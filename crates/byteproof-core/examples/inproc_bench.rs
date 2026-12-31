@@ -66,7 +66,8 @@ fn main() {
     let mut times: Vec<f64> = Vec::with_capacity(n);
     match mode.as_str() {
         "inproc" => {
-            let parsed = json::parse(argv_json.as_deref().expect("--argv required")).expect("argv json");
+            let parsed =
+                json::parse(argv_json.as_deref().expect("--argv required")).expect("argv json");
             let argv: Vec<String> = parsed
                 .as_array()
                 .expect("argv must be an array")
@@ -80,7 +81,8 @@ fn main() {
             for _ in 0..n {
                 let mut sink = Vec::with_capacity(8192);
                 let t0 = Instant::now();
-                let code = byteproof_core::cli::run(&argv, &mut sink).expect("bench argv must succeed");
+                let code =
+                    byteproof_core::cli::run(&argv, &mut sink).expect("bench argv must succeed");
                 let dt = t0.elapsed().as_secs_f64() * 1000.0;
                 black_box(code);
                 black_box(sink.len());

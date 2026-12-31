@@ -1,0 +1,67 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "d",
+        "kind": "dir",
+        "index": 0,
+        "data": "ignored",
+        "facts": {}
+      },
+      {
+        "path": "f",
+        "kind": "file",
+        "index": 1,
+        "data": "x",
+        "facts": {}
+      },
+      {
+        "path": "l",
+        "kind": "symlink",
+        "index": 2,
+        "data": "target",
+        "facts": {}
+      },
+      {
+        "path": "k",
+        "index": 3,
+        "data": "default-kind",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "d",
+        "kind": "dir",
+        "index": 0,
+        "data": "other",
+        "facts": {}
+      },
+      {
+        "path": "f",
+        "kind": "dir",
+        "index": 1,
+        "data": "x",
+        "facts": {}
+      },
+      {
+        "path": "l",
+        "kind": "symlink",
+        "index": 2,
+        "data": "target2",
+        "facts": {}
+      },
+      {
+        "path": "k",
+        "kind": "file",
+        "index": 3,
+        "data": "default-kind",
+        "facts": {}
+      }
+    ]
+  }
+}

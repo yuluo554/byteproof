@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "value": "from-value"
+      },
+      "right": {
+        "family": "string",
+        "raw": "from-value"
+      }
+    },
+    {
+      "path": "/b",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": null,
+        "value": "v2"
+      },
+      "right": {
+        "family": "string",
+        "raw": "v2"
+      }
+    }
+  ]
+}

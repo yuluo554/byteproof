@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "body": ""
+    }
+  ],
+  "params": {
+    "zeta": 1,
+    "alpha": 2,
+    "max_depth": 4
+  }
+}

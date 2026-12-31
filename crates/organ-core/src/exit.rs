@@ -32,7 +32,11 @@ pub struct OrganError {
 
 impl OrganError {
     pub fn new(code: i32, name: &str, message: impl Into<String>) -> OrganError {
-        OrganError { code, name: name.to_string(), message: message.into() }
+        OrganError {
+            code,
+            name: name.to_string(),
+            message: message.into(),
+        }
     }
     /// Exit 2: input invalid; `name` is the Python class the legacy code raised.
     pub fn input(name: &str, message: impl Into<String>) -> OrganError {
@@ -91,7 +95,9 @@ impl ErrorStyle {
         ErrorStyle { input_prefix }
     }
     pub const fn standard() -> ErrorStyle {
-        ErrorStyle { input_prefix: "输入不合法：" }
+        ErrorStyle {
+            input_prefix: "输入不合法：",
+        }
     }
 }
 

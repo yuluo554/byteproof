@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>"
+}

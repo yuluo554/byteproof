@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuite name=\"s\" timestamp=\"t\" branch=\"b\" commit_sha=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" run_id=\"9\"><testcase name=\"a\" classname=\"c\"/></testsuite>"
+}

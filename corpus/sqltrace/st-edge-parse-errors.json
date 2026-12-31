@@ -1,0 +1,157 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "ParseErrorStub",
+          "args": {
+            "message": {
+              "t": "s",
+              "v": "boom"
+            }
+          }
+        },
+        null
+      ]
+    },
+    {
+      "file": "b.sql",
+      "index": 7,
+      "statement_id": "b#7",
+      "ast": {
+        "t": "e",
+        "c": "ParseErrorStub",
+        "args": {},
+        "name": "near \"SELECT\""
+      }
+    },
+    {
+      "file": "c.sql",
+      "index": 1,
+      "statement_id": "c#1",
+      "ast": null
+    },
+    {
+      "file": "d.sql",
+      "index": 2,
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "t9"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "t9"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "t9"
+                }
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "s"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "s"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "s"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "s"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "s"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

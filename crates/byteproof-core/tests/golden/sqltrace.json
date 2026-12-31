@@ -1,0 +1,137 @@
+{
+  "product": "byteproof",
+  "organ": "sqltrace",
+  "organ_version": "1",
+  "subject": "sqltrace.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 5,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 5
+    }
+  },
+  "records": [
+    {
+      "id": "st-edge-control@stage_w.w@src.sql#1",
+      "rule_id": "st-edge-control",
+      "verdict": "info",
+      "message": "stage_w.w ← ← raw_w.k (k; window)",
+      "basis_ref": {
+        "rule_id": "st-edge-control",
+        "rule_version": "1",
+        "source": "迁自 10-20-sqltrace · core §4.1 窗口强制口径；出处：data/README.md §4.1",
+        "quote": "窗口的 PARTITION BY / ORDER BY 参数 → control 边（w←k）：分区/排序键决定输出的分组与次序语义，不是被聚合的值。SUM(x) OVER (PARTITION BY k ORDER BY t) → (w,value,x) + (w,control,k) + (w,control,t)——修正 sqlglot lineage() 把分区键与值参数并列且不标类型的实测错误。info 级正向证据。"
+      },
+      "path": "stage_w.w@src.sql#1",
+      "evidence": {
+        "target": "stage_w.w",
+        "source": "raw_w.k",
+        "kind": "control",
+        "expr": "k",
+        "statement_id": "src.sql#1",
+        "aggregation": null,
+        "window": "Window SUM(x) k OVER",
+        "reason_code": null,
+        "approximate": false
+      }
+    },
+    {
+      "id": "st-edge-value@stage_w.id@src.sql#1",
+      "rule_id": "st-edge-value",
+      "verdict": "info",
+      "message": "stage_w.id ← ← raw_w.id (id)",
+      "basis_ref": {
+        "rule_id": "st-edge-value",
+        "rule_version": "1",
+        "source": "迁自 10-20-sqltrace · core §4.1 分型；出处：data/README.md §4.1",
+        "quote": "目标列的值来自源列：直接列引用、聚合函数参数（SUM(x) 的 x → value + aggregation 标注）、表达式参数。CTE/子查询按输出列逐层回溯到基表（source 落到最底层表.列，标注口径）。info 级正向证据（人工标注语料范围内精确率 100%）。"
+      },
+      "path": "stage_w.id@src.sql#1",
+      "evidence": {
+        "target": "stage_w.id",
+        "source": "raw_w.id",
+        "kind": "value",
+        "expr": "id",
+        "statement_id": "src.sql#1",
+        "aggregation": null,
+        "window": null,
+        "reason_code": null,
+        "approximate": false
+      }
+    },
+    {
+      "id": "st-edge-value@stage_w.w@src.sql#1",
+      "rule_id": "st-edge-value",
+      "verdict": "info",
+      "message": "stage_w.w ← ← raw_w.x (x)",
+      "basis_ref": {
+        "rule_id": "st-edge-value",
+        "rule_version": "1",
+        "source": "迁自 10-20-sqltrace · core §4.1 分型；出处：data/README.md §4.1",
+        "quote": "目标列的值来自源列：直接列引用、聚合函数参数（SUM(x) 的 x → value + aggregation 标注）、表达式参数。CTE/子查询按输出列逐层回溯到基表（source 落到最底层表.列，标注口径）。info 级正向证据（人工标注语料范围内精确率 100%）。"
+      },
+      "path": "stage_w.w@src.sql#1",
+      "evidence": {
+        "target": "stage_w.w",
+        "source": "raw_w.x",
+        "kind": "value",
+        "expr": "x",
+        "statement_id": "src.sql#1",
+        "aggregation": "SUM(x)",
+        "window": null,
+        "reason_code": null,
+        "approximate": false
+      }
+    },
+    {
+      "id": "st-edge-value@stage_w.x@src.sql#1",
+      "rule_id": "st-edge-value",
+      "verdict": "info",
+      "message": "stage_w.x ← ← raw_w.x (x)",
+      "basis_ref": {
+        "rule_id": "st-edge-value",
+        "rule_version": "1",
+        "source": "迁自 10-20-sqltrace · core §4.1 分型；出处：data/README.md §4.1",
+        "quote": "目标列的值来自源列：直接列引用、聚合函数参数（SUM(x) 的 x → value + aggregation 标注）、表达式参数。CTE/子查询按输出列逐层回溯到基表（source 落到最底层表.列，标注口径）。info 级正向证据（人工标注语料范围内精确率 100%）。"
+      },
+      "path": "stage_w.x@src.sql#1",
+      "evidence": {
+        "target": "stage_w.x",
+        "source": "raw_w.x",
+        "kind": "value",
+        "expr": "x",
+        "statement_id": "src.sql#1",
+        "aggregation": null,
+        "window": null,
+        "reason_code": null,
+        "approximate": false
+      }
+    },
+    {
+      "id": "st-summary@summary",
+      "rule_id": "st-summary",
+      "verdict": "info",
+      "message": "mode=lineage：error=0 warn=0 info=4",
+      "basis_ref": {
+        "rule_id": "st-summary",
+        "rule_version": "1",
+        "source": "账本化新增（同 va-summary 先例）",
+        "quote": "每次运行输出一条 info 级汇总：mode、error/warn/info 计数与该模式的关键计数（lineage 的边/诊断数、census 五节计数、diff 的 dropped/added 计数）。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "lineage",
+        "error": 0,
+        "warn": 0,
+        "info": 4,
+        "counts": {
+          "edges": 4,
+          "diagnostics": 0,
+          "writes": 1
+        }
+      }
+    }
+  ]
+}

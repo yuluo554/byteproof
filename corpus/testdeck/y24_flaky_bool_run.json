@@ -1,0 +1,17 @@
+{
+ "mode": "flaky",
+ "histories": [
+  {
+   "series": [
+    [
+     true,
+     "pass"
+    ],
+    [
+     2,
+     "fail"
+    ]
+   ]
+  }
+ ]
+}

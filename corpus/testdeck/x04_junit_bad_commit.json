@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites commit=\"zzz\"><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>"
+}

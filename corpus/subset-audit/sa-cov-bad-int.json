@@ -1,0 +1,9 @@
+{
+ "mode": "coverage-diff",
+ "required": [
+  "abc"
+ ],
+ "source_cmap": {
+  "65": "A"
+ }
+}

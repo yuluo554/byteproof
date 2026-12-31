@@ -1,0 +1,18 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "png",
+    "icc": {
+      "carrier": "iCCP",
+      "compressed": true
+    },
+    "png": {
+      "chunks": [
+        "iCCP",
+        "sRGB",
+        "gAMA",
+        "cHRM"
+      ]
+    }
+  }
+}

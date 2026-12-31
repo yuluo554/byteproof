@@ -1,0 +1,61 @@
+{
+  "mode": "audit",
+  "facts": {
+    "file_size": 1000,
+    "boxes": [
+      {
+        "type": "trak",
+        "offset": 100,
+        "size": 50,
+        "depth": 2,
+        "parent_end": 120,
+        "path": "moov/trak \"x\"\n中文"
+      },
+      {
+        "type": "mdat",
+        "offset": 600,
+        "size": 100,
+        "depth": 1,
+        "parent_end": 590
+      }
+    ],
+    "anomalies": [],
+    "moov_count": 1,
+    "stco": [
+      600
+    ],
+    "ftyp": {
+      "major": "isom",
+      "compatible_brands": [
+        "isom",
+        "mp42"
+      ]
+    },
+    "movie": {
+      "timescale": 1000,
+      "duration": 1000,
+      "tracks": [
+        {
+          "id": 1,
+          "codec": "mp4a",
+          "timescale": 90000,
+          "duration": 90000,
+          "tkhd_duration": 1000,
+          "stts": [
+            [
+              30,
+              3000
+            ]
+          ],
+          "elst": [],
+          "first_pts": 0,
+          "fragments": [],
+          "declared_priming": 1024,
+          "has_edts": true,
+          "start_time": 0,
+          "roll_distance": null
+        }
+      ]
+    }
+  }
+}

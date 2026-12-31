@@ -1,0 +1,47 @@
+{
+ "mode": "check",
+ "project": {
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "2.0.0",
+    "type": "module",
+    "exports": {
+     ".": "./i.mjs",
+     "./sub": "./s.mjs",
+     "./pkg": "./p.mjs"
+    },
+    "files": {
+     "i.mjs": {
+      "text": "export const a = 1;\n",
+      "type": "module"
+     },
+     "s.mjs": {
+      "text": "export const b = 1;\n",
+      "type": "module"
+     },
+     "p.mjs": {
+      "text": "export const c = 1;\n",
+      "type": "module"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "src/a.mjs",
+   "text": "import { z1 } from \"p\";\nimport { z2 } from \"p\";\n"
+  },
+  {
+   "file": "src/a.mjs",
+   "text": "import { z3 } from \"p\";\n"
+  },
+  {
+   "file": "src/b.mjs",
+   "text": "const { t } = require(\"p\");\nconst { u } = require(\"p\");\n"
+  }
+ ]
+}

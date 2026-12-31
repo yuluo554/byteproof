@@ -1,0 +1,15 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "headers": [
+        {
+          "name": " X ",
+          "value": 5
+        }
+      ],
+      "body": ""
+    }
+  ]
+}

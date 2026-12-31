@@ -1,0 +1,18 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "e",
+    "deps": {
+      "dependencies": {},
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "packages": [],
+    "root_manifest_deps": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "product": "byteproof",
+  "organ": "media-type-check",
+  "organ_version": "1",
+  "subject": "media-type-check.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 0,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 0
+    }
+  },
+  "records": []
+}

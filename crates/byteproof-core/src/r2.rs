@@ -26,7 +26,10 @@ pub struct VerifyOutcome {
 }
 
 fn not_implemented() -> OrganError {
-    OrganError::contract("NotImplemented", "R2 workflow (pack/receipt) not ported yet")
+    OrganError::contract(
+        "NotImplemented",
+        "R2 workflow (pack/receipt) not ported yet",
+    )
 }
 
 pub fn inspect_artifact(

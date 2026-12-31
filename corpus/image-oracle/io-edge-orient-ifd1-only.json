@@ -1,0 +1,15 @@
+{
+  "mode": "orientation",
+  "facts": {
+    "kind": "jpeg",
+    "width": 100,
+    "height": 200,
+    "exif": [
+      {
+        "ifd": "ifd1",
+        "type": 3,
+        "value": 3
+      }
+    ]
+  }
+}

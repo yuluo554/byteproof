@@ -1,0 +1,120 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "33188"
+        }
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "2175008768"
+        }
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "abc"
+        }
+      },
+      {
+        "path": "d",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": " 33188 "
+        }
+      },
+      {
+        "path": "e",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "-1"
+        }
+      },
+      {
+        "path": "f",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "1_0"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "33261"
+        }
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "33188"
+        }
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "33188"
+        }
+      },
+      {
+        "path": "d",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "33189"
+        }
+      },
+      {
+        "path": "e",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "65536"
+        }
+      },
+      {
+        "path": "f",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "zip.external_attr": "10"
+        }
+      }
+    ]
+  }
+}

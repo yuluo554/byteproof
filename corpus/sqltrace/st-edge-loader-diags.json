@@ -1,0 +1,139 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "tl2"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "tl2"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "tl2"
+                }
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "s"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "s"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "s"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "s"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "s"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "loader_diagnostics": [
+    {
+      "file": "x.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to ansi",
+      "approximate": true
+    },
+    {
+      "file": "y.sql",
+      "statement_index": 2,
+      "reason_code": "recursion_limit",
+      "message": "hit recursion limit",
+      "approximate": false
+    }
+  ]
+}

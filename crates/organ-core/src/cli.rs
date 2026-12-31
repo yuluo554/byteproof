@@ -84,13 +84,21 @@ impl ParsedArgs {
     }
 
     pub fn value(&self, name: &str) -> Option<&str> {
-        self.values.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+        self.values
+            .iter()
+            .rev()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
     }
 
     /// Like argparse `required=True`: text for the process exit-2 path.
     pub fn required(&self, name: &str) -> Result<&str, OrganError> {
-        self.value(name)
-            .ok_or_else(|| OrganError::input("ArgumentError", format!("the following arguments are required: {}", name)))
+        self.value(name).ok_or_else(|| {
+            OrganError::input(
+                "ArgumentError",
+                format!("the following arguments are required: {}", name),
+            )
+        })
     }
 
     pub fn positional(&self, idx: usize) -> Option<&str> {

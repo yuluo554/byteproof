@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {
+      "path": "a b",
+      "content_type": "text/plain",
+      "body": ""
+    },
+    {
+      "path": " a b ",
+      "content_type": "text/plain",
+      "body": ""
+    }
+  ]
+}

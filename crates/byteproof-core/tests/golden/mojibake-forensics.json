@@ -1,0 +1,259 @@
+{
+  "product": "byteproof",
+  "organ": "mojibake-forensics",
+  "organ_version": "1",
+  "subject": "mojibake-forensics.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 6,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 6
+    }
+  },
+  "records": [
+    {
+      "id": "mf-attr-candidate@candidates[1]",
+      "rule_id": "mf-attr-candidate",
+      "verdict": "info",
+      "message": "有界候选：'闆呴泤'（路径 encode:cp1252>decode:gb18030，链深 1）",
+      "basis_ref": {
+        "rule_id": "mf-attr-candidate",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 mojibake_forensics/attr.py + score.py（attr 子命令）",
+        "quote": "候选 = 从输入文本出发、经「encode -> decode」链（链深上限 3）反向逐字节复算无损、且结果不同于输入的全部路径，按不同结果折叠后按冻结排序键 (-score_total, depth, path_string) 排序。每条候选必须带路径、链深、三层打分与相对份额区间；候选恒为列表，不承诺唯一真相。"
+      },
+      "path": "candidates[1]",
+      "evidence": {
+        "rank": 1,
+        "result": "闆呴泤",
+        "path": [
+          {
+            "op": "encode",
+            "codec": "cp1252"
+          },
+          {
+            "op": "decode",
+            "codec": "gb18030"
+          }
+        ],
+        "path_string": "encode:cp1252>decode:gb18030",
+        "depth": 1,
+        "score": {
+          "readability": 1.0,
+          "depth": 0.5,
+          "language": 0.0,
+          "total": 1.25
+        },
+        "confidence": {
+          "lower": 0.00040916856999045437,
+          "upper": 0.140037943079233
+        },
+        "note": null
+      }
+    },
+    {
+      "id": "mf-attr-candidate@candidates[2]",
+      "rule_id": "mf-attr-candidate",
+      "verdict": "info",
+      "message": "有界候选：'雅雅'（路径 encode:cp1252>decode:utf-8，链深 1）",
+      "basis_ref": {
+        "rule_id": "mf-attr-candidate",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 mojibake_forensics/attr.py + score.py（attr 子命令）",
+        "quote": "候选 = 从输入文本出发、经「encode -> decode」链（链深上限 3）反向逐字节复算无损、且结果不同于输入的全部路径，按不同结果折叠后按冻结排序键 (-score_total, depth, path_string) 排序。每条候选必须带路径、链深、三层打分与相对份额区间；候选恒为列表，不承诺唯一真相。"
+      },
+      "path": "candidates[2]",
+      "evidence": {
+        "rank": 2,
+        "result": "雅雅",
+        "path": [
+          {
+            "op": "encode",
+            "codec": "cp1252"
+          },
+          {
+            "op": "decode",
+            "codec": "utf-8"
+          }
+        ],
+        "path_string": "encode:cp1252>decode:utf-8",
+        "depth": 1,
+        "score": {
+          "readability": 1.0,
+          "depth": 0.5,
+          "language": 0.0,
+          "total": 1.25
+        },
+        "confidence": {
+          "lower": 0.00040916856999045437,
+          "upper": 0.140037943079233
+        },
+        "note": null
+      }
+    },
+    {
+      "id": "mf-attr-candidate@candidates[3]",
+      "rule_id": "mf-attr-candidate",
+      "verdict": "info",
+      "message": "有界候选：'茅聸聟茅聸聟'（路径 encode:cp1252>decode:latin-1>encode:utf-8>decode:gb18030，链深 2）",
+      "basis_ref": {
+        "rule_id": "mf-attr-candidate",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 mojibake_forensics/attr.py + score.py（attr 子命令）",
+        "quote": "候选 = 从输入文本出发、经「encode -> decode」链（链深上限 3）反向逐字节复算无损、且结果不同于输入的全部路径，按不同结果折叠后按冻结排序键 (-score_total, depth, path_string) 排序。每条候选必须带路径、链深、三层打分与相对份额区间；候选恒为列表，不承诺唯一真相。"
+      },
+      "path": "candidates[3]",
+      "evidence": {
+        "rank": 3,
+        "result": "茅聸聟茅聸聟",
+        "path": [
+          {
+            "op": "encode",
+            "codec": "cp1252"
+          },
+          {
+            "op": "decode",
+            "codec": "latin-1"
+          },
+          {
+            "op": "encode",
+            "codec": "utf-8"
+          },
+          {
+            "op": "decode",
+            "codec": "gb18030"
+          }
+        ],
+        "path_string": "encode:cp1252>decode:latin-1>encode:utf-8>decode:gb18030",
+        "depth": 2,
+        "score": {
+          "readability": 1.0,
+          "depth": 0.3333333333333333,
+          "language": 0.0,
+          "total": 1.1666666666666667
+        },
+        "confidence": {
+          "lower": 0.00038189066532442415,
+          "upper": 0.13070208020728416
+        },
+        "note": null
+      }
+    },
+    {
+      "id": "mf-attr-candidate@candidates[4]",
+      "rule_id": "mf-attr-candidate",
+      "verdict": "info",
+      "message": "有界候选：'땠땠'（路径 encode:cp1252>decode:utf-8>encode:big5>decode:euc-kr，链深 2）",
+      "basis_ref": {
+        "rule_id": "mf-attr-candidate",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 mojibake_forensics/attr.py + score.py（attr 子命令）",
+        "quote": "候选 = 从输入文本出发、经「encode -> decode」链（链深上限 3）反向逐字节复算无损、且结果不同于输入的全部路径，按不同结果折叠后按冻结排序键 (-score_total, depth, path_string) 排序。每条候选必须带路径、链深、三层打分与相对份额区间；候选恒为列表，不承诺唯一真相。"
+      },
+      "path": "candidates[4]",
+      "evidence": {
+        "rank": 4,
+        "result": "땠땠",
+        "path": [
+          {
+            "op": "encode",
+            "codec": "cp1252"
+          },
+          {
+            "op": "decode",
+            "codec": "utf-8"
+          },
+          {
+            "op": "encode",
+            "codec": "big5"
+          },
+          {
+            "op": "decode",
+            "codec": "euc-kr"
+          }
+        ],
+        "path_string": "encode:cp1252>decode:utf-8>encode:big5>decode:euc-kr",
+        "depth": 2,
+        "score": {
+          "readability": 1.0,
+          "depth": 0.3333333333333333,
+          "language": 0.0,
+          "total": 1.1666666666666667
+        },
+        "confidence": {
+          "lower": 0.00038189066532442415,
+          "upper": 0.13070208020728416
+        },
+        "note": null
+      }
+    },
+    {
+      "id": "mf-attr-candidate@candidates[5]",
+      "rule_id": "mf-attr-candidate",
+      "verdict": "info",
+      "message": "有界候选：'懂懂'（路径 encode:cp1252>decode:utf-8>encode:big5>decode:gb18030，链深 2）",
+      "basis_ref": {
+        "rule_id": "mf-attr-candidate",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 mojibake_forensics/attr.py + score.py（attr 子命令）",
+        "quote": "候选 = 从输入文本出发、经「encode -> decode」链（链深上限 3）反向逐字节复算无损、且结果不同于输入的全部路径，按不同结果折叠后按冻结排序键 (-score_total, depth, path_string) 排序。每条候选必须带路径、链深、三层打分与相对份额区间；候选恒为列表，不承诺唯一真相。"
+      },
+      "path": "candidates[5]",
+      "evidence": {
+        "rank": 5,
+        "result": "懂懂",
+        "path": [
+          {
+            "op": "encode",
+            "codec": "cp1252"
+          },
+          {
+            "op": "decode",
+            "codec": "utf-8"
+          },
+          {
+            "op": "encode",
+            "codec": "big5"
+          },
+          {
+            "op": "decode",
+            "codec": "gb18030"
+          }
+        ],
+        "path_string": "encode:cp1252>decode:utf-8>encode:big5>decode:gb18030",
+        "depth": 2,
+        "score": {
+          "readability": 1.0,
+          "depth": 0.3333333333333333,
+          "language": 0.0,
+          "total": 1.1666666666666667
+        },
+        "confidence": {
+          "lower": 0.00038189066532442415,
+          "upper": 0.13070208020728416
+        },
+        "note": null
+      }
+    },
+    {
+      "id": "mf-attr-truncated@candidates",
+      "rule_id": "mf-attr-truncated",
+      "verdict": "info",
+      "message": "只展示前 5 条；完整候选数 351，不受 --top 影响",
+      "basis_ref": {
+        "rule_id": "mf-attr-truncated",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 attr.py（NOTE_TRUNCATED）",
+        "quote": "--top 只影响展示，不影响完整候选数。发生截断时 total_candidates 仍报完整数，并记 note=truncated_to_top_n。"
+      },
+      "path": "candidates",
+      "evidence": {
+        "shown": 5,
+        "total_candidates": 351,
+        "total_chains": 1029
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+ "mode": "parity",
+ "as_of": "2026-01-15",
+ "options": {
+  "apply_fallback": false
+ },
+ "side": [],
+ "candidates": [
+  {
+   "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "patch_id": "pid-2",
+   "paths": [
+    "src/b.txt"
+   ],
+   "apply": {
+    "available": true,
+    "reverse_check": true
+   }
+  }
+ ],
+ "warnings": [
+  {
+   "code": "CROSSCHECK_MISMATCH",
+   "detail": "x"
+  },
+  {
+   "detail": "no code"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "reason": "tmp"
+ }
+}

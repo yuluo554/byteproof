@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "null",
+        "state": "other"
+      },
+      "right": {
+        "family": "null"
+      }
+    }
+  ]
+}

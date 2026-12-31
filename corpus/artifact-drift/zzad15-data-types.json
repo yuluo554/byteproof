@@ -1,0 +1,66 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": null,
+        "facts": {}
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "facts": {}
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": 0,
+        "data": "",
+        "facts": {}
+      },
+      {
+        "path": "d",
+        "kind": "file",
+        "index": 0,
+        "data": "中文\n\tpayload",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "",
+        "facts": {}
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "facts": {}
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": 0,
+        "data": null,
+        "facts": {}
+      },
+      {
+        "path": "d",
+        "kind": "file",
+        "index": 0,
+        "data": "中文\n\tpayloae",
+        "facts": {}
+      }
+    ]
+  }
+}

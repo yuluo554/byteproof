@@ -1,0 +1,73 @@
+{
+ "mode": "check",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "1.0.0",
+    "type": "module",
+    "exports": {
+     ".": "./cjs2.cjs"
+    },
+    "files": {
+     "multi.cjs": {
+      "text": "/* top */\nmodule.exports = {\n  a,\n  b: 2,\n  async c,\n  function d,\n  ...spread,\n};\nconst tail = 1;\n",
+      "type": "commonjs"
+     },
+     "esm1.mjs": {
+      "text": "export { alpha, beta as gamma, default as delta };\nexport { type T1, type T2 as T3, real };\nexport async function af() {}\nexport let lv = 1;\nexport var vv = 2;\nexport * as ns from \"./esm2.mjs\";\nexport { z1 } from \"./esm2.mjs\";\nexport \"str\";\n",
+      "type": "module"
+     },
+     "esm2.mjs": {
+      "text": "export const z1 = 1;\nexport const z2 = 2;\n",
+      "type": "module"
+     },
+     "esm3.mjs": {
+      "text": "export { a } from \"external-pkg\";\n",
+      "type": "module"
+     },
+     "esm4.mjs": {
+      "text": "export * from \"external-pkg\";\nexport const loc = 1;\n",
+      "type": "module"
+     },
+     "cjs2.cjs": {
+      "text": "Object.defineProperty(exports, 'x1', { get: () => 1 });\nObject.defineProperty(module.exports, \"x2\", { value: 2 });\nexports[\"x3\"] = 3;\nexports.x4 = 4;\nexports.$dollar = 5;\nexports._under = 6;\n",
+      "type": "commonjs"
+     },
+     "cjs3.cjs": {
+      "text": "var _a = require('./cjs2.cjs'); var _b = require('./multi.cjs');\nObject.keys( _a ).forEach(k => exports[k] = _a[k]);\n",
+      "type": "commonjs"
+     },
+     "empty.mjs": {
+      "text": "// nothing exported\nconst x = 1;\n",
+      "type": "module"
+     },
+     "re1.mjs": {
+      "text": "export * from \"./sub/../esm2.mjs\";\n",
+      "type": "module"
+     },
+     "sub/deep.mjs": {
+      "text": "export * from \"../esm2.mjs\";\n",
+      "type": "module"
+     },
+     "badtype.js": {
+      "text": "export const t = 1;\n",
+      "type": "commonjs"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.js",
+   "text": "const { x1 } = require('p');\n"
+  }
+ ],
+ "options": {
+  "max_file_bytes": null
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "mode": "flaky",
+ "window": 5,
+ "histories": [
+  {
+   "case_id": 1,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "fail"
+    ],
+    [
+     3,
+     "pass"
+    ],
+    [
+     4,
+     "fail"
+    ]
+   ]
+  },
+  {
+   "case_id": 2,
+   "series": [
+    [
+     1,
+     "fail"
+    ],
+    [
+     2,
+     "fail"
+    ],
+    [
+     3,
+     "fail"
+    ]
+   ]
+  },
+  {
+   "case_id": 3,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "pass"
+    ],
+    [
+     3,
+     "pass"
+    ]
+   ]
+  },
+  {
+   "case_id": 4,
+   "series": [
+    [
+     1,
+     "skip"
+    ],
+    [
+     2,
+     "missing"
+    ],
+    [
+     3,
+     "skip"
+    ]
+   ]
+  },
+  {
+   "case_id": 5,
+   "series": [
+    [
+     1,
+     "fail"
+    ],
+    [
+     2,
+     "missing"
+    ],
+    [
+     3,
+     "pass"
+    ],
+    [
+     4,
+     "pass"
+    ],
+    [
+     5,
+     "fail"
+    ]
+   ]
+  },
+  {
+   "case_id": 6,
+   "series": [
+    [
+     1,
+     "pass"
+    ]
+   ]
+  },
+  {
+   "case_id": 7,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "pass"
+    ]
+   ]
+  },
+  {
+   "case_id": 8,
+   "series": [
+    [
+     1,
+     "fail"
+    ],
+    [
+     2,
+     "pass"
+    ]
+   ]
+  },
+  {
+   "case_id": 9,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "skip"
+    ],
+    [
+     3,
+     "skip"
+    ]
+   ]
+  },
+  {
+   "case_id": 10,
+   "series": [
+    [
+     1,
+     "fail"
+    ],
+    [
+     2,
+     "fail"
+    ],
+    [
+     3,
+     "fail"
+    ],
+    [
+     4,
+     "fail"
+    ]
+   ]
+  }
+ ]
+}

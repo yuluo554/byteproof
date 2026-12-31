@@ -1,0 +1,40 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "x/y/z/a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "x/y/z/b",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "x/y/w/a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "x/y/w/b",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  }
+}

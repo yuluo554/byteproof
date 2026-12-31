@@ -1,0 +1,86 @@
+{
+ "mode": "layout-survival",
+ "source_layout": {
+  "GSUB": {
+   "triples": [],
+   "lookups": 2,
+   "subtables_raw": 2,
+   "subtables_naive": 2,
+   "extension_lookups": 0,
+   "subtable_types": {
+    "7": 2
+   },
+   "ligature_rules_raw": 2,
+   "ligature_rules_naive": 2,
+   "feature_variations": 0,
+   "ligature_features": [
+    "ccmp",
+    "liga"
+   ],
+   "ligature_index": [
+    {
+     "inputs": [
+      102,
+      105
+     ],
+     "glyph": "uniFB01",
+     "state": "named"
+    },
+    {
+     "inputs": [
+      102,
+      105
+     ],
+     "glyph": "second",
+     "state": "named"
+    },
+    {
+     "inputs": [
+      102,
+      102
+     ],
+     "glyph": "glyph00002",
+     "state": "placeholder"
+    }
+   ]
+  },
+  "GPOS": null
+ },
+ "subset_layout": {
+  "GSUB": {
+   "triples": [],
+   "lookups": 1,
+   "subtables_raw": 1,
+   "subtables_naive": 1,
+   "extension_lookups": 0,
+   "subtable_types": {
+    "7": 1
+   },
+   "ligature_rules_raw": 2,
+   "ligature_rules_naive": 1,
+   "feature_variations": 0,
+   "ligature_features": [
+    "liga"
+   ],
+   "ligature_index": [
+    {
+     "inputs": [
+      102,
+      105
+     ],
+     "glyph": "uniFB01",
+     "state": "placeholder"
+    },
+    {
+     "inputs": [
+      102,
+      102
+     ],
+     "glyph": "glyph00009",
+     "state": "placeholder"
+    }
+   ]
+  },
+  "GPOS": null
+ }
+}

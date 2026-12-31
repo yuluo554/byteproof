@@ -1,0 +1,12 @@
+{
+  "parts": [
+    {
+      "path": "0.1.2",
+      "content_type": "text/plain",
+      "body": "hi\n"
+    }
+  ],
+  "params": {
+    "max_depth": 2
+  }
+}

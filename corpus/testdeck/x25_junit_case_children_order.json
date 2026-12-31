@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites><testsuite name=\"s\"><testcase name=\"a\" time=\"1\"><skipped/><failure type=\"T\">oops</failure></testcase><testcase name=\"b\"><system-out>out</system-out><error/></testcase></testsuite></testsuites>"
+}

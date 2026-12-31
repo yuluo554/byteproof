@@ -21,7 +21,12 @@ const POLICIES: [&str; 7] = [
     "none",
 ];
 const DIRECTIONS: [&str; 4] = ["BACKWARD_OK", "FORWARD_OK", "BOTH_OK", "NONE_OK"];
-const DEPLOY_ORDERS: [&str; 4] = ["consumers-first", "producers-first", "simultaneous", "replay"];
+const DEPLOY_ORDERS: [&str; 4] = [
+    "consumers-first",
+    "producers-first",
+    "simultaneous",
+    "replay",
+];
 const FORMATS: [&str; 3] = ["proto", "avro", "jsonschema"];
 const NOT_GIVEN_NOTE: &str = "deploy_order_not_given";
 
@@ -125,7 +130,10 @@ fn not_applicable(fmt: &str) -> &'static [(&'static str, &'static str)] {
             ("R5", "Avro 无字段号概念（按字段名解析），本规则不适用"),
             ("R6", "Avro 无 oneof 概念；union 分支移动按 R2/R4 归因"),
         ],
-        "jsonschema" => &[("R5", "JSON Schema 无字段号概念（按属性名寻址），本规则不适用")],
+        "jsonschema" => &[(
+            "R5",
+            "JSON Schema 无字段号概念（按属性名寻址），本规则不适用",
+        )],
         _ => &[],
     }
 }
@@ -238,7 +246,11 @@ fn resolve_params(params: Option<&JsonValue>) -> Result<Settings, OrganError> {
     for group in groups {
         match group {
             JsonValue::Array(items) => history_groups.push(items.clone()),
-            _ => return Err(OrganError::value_error("params.history 的每一项必须是差异列表")),
+            _ => {
+                return Err(OrganError::value_error(
+                    "params.history 的每一项必须是差异列表",
+                ))
+            }
         }
     }
     if is_transitive(&policy_str) && history_groups.is_empty() {
@@ -355,7 +367,12 @@ fn severity_of(item: &Item, rule_id: &str, policy: &str) -> &'static str {
     rule_meta(rule_id).0
 }
 
-fn format_evidence(rule_id: &str, fmt: &str, kind: &str, detail: &JsonValue) -> Option<&'static str> {
+fn format_evidence(
+    rule_id: &str,
+    fmt: &str,
+    kind: &str,
+    detail: &JsonValue,
+) -> Option<&'static str> {
     if rule_id == "R4" {
         if kind == "enum_widened" {
             return map_get(
@@ -370,14 +387,20 @@ fn format_evidence(rule_id: &str, fmt: &str, kind: &str, detail: &JsonValue) -> 
         }
         if kind == "enum_renumbered" {
             return map_get(
-                &[("proto", "enum_value_renumbered"), ("avro", "symbol_renumbered")],
+                &[
+                    ("proto", "enum_value_renumbered"),
+                    ("avro", "symbol_renumbered"),
+                ],
                 fmt,
             )
             .or_else(|| evidence_slot("R4", fmt));
         }
         if kind == "enum_changed" {
             return map_get(
-                &[("avro", "symbol_set_changed"), ("jsonschema", "enum_list_changed")],
+                &[
+                    ("avro", "symbol_set_changed"),
+                    ("jsonschema", "enum_list_changed"),
+                ],
                 fmt,
             )
             .or_else(|| evidence_slot("R4", fmt));
@@ -518,7 +541,12 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             ("severity", JsonValue::str(*severity)),
             (
                 "format_evidence",
-                opt_str(format_evidence(rule_id, &item.format, &item.kind, &item.detail)),
+                opt_str(format_evidence(
+                    rule_id,
+                    &item.format,
+                    &item.kind,
+                    &item.detail,
+                )),
             ),
             ("repair_action", JsonValue::str(rule_meta(rule_id).1)),
             ("repair_hint", JsonValue::str(repair_hint(rule_id, item))),

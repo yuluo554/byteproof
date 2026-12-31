@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "path": "",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "x"
+      }
+    },
+    {
+      "path": "/",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "2Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/ports/x/protocol/host",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "a"
+      },
+      "right": {
+        "family": "string",
+        "raw": "b"
+      }
+    },
+    {
+      "path": "/spec/http/paths/0",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "a"
+      },
+      "right": {
+        "family": "string",
+        "raw": "b"
+      }
+    },
+    {
+      "path": "/spec/serviceType",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "a"
+      },
+      "right": {
+        "family": "string",
+        "raw": "b"
+      }
+    }
+  ]
+}

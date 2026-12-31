@@ -1,0 +1,12 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      "x"
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": []
+  }
+}

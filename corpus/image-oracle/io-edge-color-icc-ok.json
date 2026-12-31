@@ -1,0 +1,24 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "png",
+    "bit_depth": 8,
+    "icc": {
+      "carrier": "APP2",
+      "declared_segments": 2,
+      "segments_seen": [
+        2,
+        1
+      ],
+      "header": {
+        "signature": "acsp",
+        "size": 128,
+        "declared_size": 128,
+        "class": "mntr",
+        "space": "RGB ",
+        "pcs": "XYZ ",
+        "intent": 0
+      }
+    }
+  }
+}

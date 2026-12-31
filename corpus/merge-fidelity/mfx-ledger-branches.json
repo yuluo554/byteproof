@@ -1,0 +1,48 @@
+{
+ "mode": "ledger",
+ "as_of": "2026-01-15",
+ "find_object_available": true,
+ "commit_facts": {
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr": {
+   "patch_id": "p-rev",
+   "reversed_patch_id": "p-orig"
+  },
+  "oooooooooooooooooooooooooooooooooooooooo": {
+   "patch_id": "p-orig",
+   "reversed_patch_id": null,
+   "u0_patchid": "p-orig-u0"
+  },
+  "o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2": {
+   "patch_id": "p-other",
+   "reversed_patch_id": null
+  }
+ },
+ "later_facts": [
+  {
+   "oid": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+   "patch_id": "p-orig-u0"
+  },
+  {
+   "oid": "ssssssssssssssssssssssssssssssssssssssss",
+   "patch_id": "p-orig-u0"
+  }
+ ],
+ "revert_bodies": [
+  {
+   "oid": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+   "body": "Revert\n\nThis reverts commit oooooooooooooooooooooooooooooooooooooooo.\n"
+  },
+  {
+   "oid": "r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2r2",
+   "body": "This reverts commit o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2o2.\n"
+  },
+  {
+   "oid": "r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3r3",
+   "body": "no marker here\n"
+  },
+  {
+   "oid": "",
+   "body": "This reverts commit oooooooooooooooooooooooooooooooooooooooo"
+  }
+ ]
+}

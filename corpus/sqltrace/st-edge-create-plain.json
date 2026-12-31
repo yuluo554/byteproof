@@ -1,0 +1,43 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Create",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t_plain"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t_plain"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t_plain"
+            },
+            "kind": "TABLE"
+          }
+        }
+      ]
+    }
+  ]
+}

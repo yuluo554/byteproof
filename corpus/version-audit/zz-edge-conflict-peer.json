@@ -1,0 +1,50 @@
+{
+  "mode": "conflict",
+  "manifest": {
+    "name": "app",
+    "deps": {
+      "dependencies": {
+        "react": "^18.0.0",
+        "lib": "^1.0.0",
+        "peerlib": "^2.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/react",
+        "name": "react",
+        "version": "18.2.0"
+      },
+      {
+        "path": "node_modules/lib",
+        "name": "lib",
+        "version": "1.0.0",
+        "peer_deps": {
+          "react": "^17.0.0"
+        }
+      },
+      {
+        "path": "node_modules/peerlib",
+        "name": "peerlib",
+        "version": "2.3.4",
+        "peer_deps": {
+          "ghost": "^1.0.0"
+        }
+      }
+    ],
+    "root_manifest_deps": {
+      "react": "^18.0.0",
+      "lib": "^1.0.0",
+      "peerlib": "^2.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "á",
+ "source_cmap": {
+  "97": "a",
+  "769": "acute"
+ },
+ "subset_cmap": {
+  "97": "a"
+ }
+}

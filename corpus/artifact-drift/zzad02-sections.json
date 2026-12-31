@@ -1,0 +1,44 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "elf.section..debug_info.len": "100",
+          "elf.section..debug_abbrev.abbrev": "x",
+          "elf.section..debug_str.str": "s1",
+          "elf.section..note.gnu.build-id.notes": "n1",
+          "elf.section..comment.comment": "c1",
+          "elf.section..sig.value": "sig1",
+          "elf.section.weird": "no-dot",
+          "elf.section.foo.bar.baz": "v1"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "elf.section..debug_info.len": "200",
+          "elf.section..debug_abbrev.abbrev": "y",
+          "elf.section..debug_str.str": "s2",
+          "elf.section..note.gnu.build-id.notes": "n2",
+          "elf.section..comment.comment": "c2",
+          "elf.section..sig.value": "sig2",
+          "elf.section.weird": "no-dot2",
+          "elf.section.foo.bar.baz": "v2"
+        }
+      }
+    ]
+  }
+}

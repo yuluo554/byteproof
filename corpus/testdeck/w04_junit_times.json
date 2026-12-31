@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites name=\"pytest\" time=\"1.5\"><testsuite name=\"s\"><testcase name=\"a\" time=\"0.0015\"/><testcase name=\"b\" time=\"0.00149\"/><testcase name=\"c\" time=\" 0.5 \"/><testcase name=\"d\" time=\"5.\"/><testcase name=\"e\" time=\".25\"/><testcase name=\"f\" time=\"1e-3\"/><testcase name=\"g\" time=\"-0.0005\"/><testcase name=\"h\" time=\"0\"/><testcase name=\"i\" time=\"1_000.5\"/><testcase name=\"j\" time=\"0.000000000000000000000000000001\"/><testcase name=\"k\" time=\"99999999999999999\"/><testcase name=\"l\" time=\"0.5e1\"/><testcase name=\"m\" time=\"-0\"/><testcase name=\"n\" time=\"0.0\"/></testsuite></testsuites>"
+}

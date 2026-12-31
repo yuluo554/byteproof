@@ -1,0 +1,31 @@
+{
+  "parts": [
+    {
+      "path": "msg#3/0.1.2",
+      "content_type": "text/plain; name=\"中文 名.txt\"",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/plain; name=\"中文 名.txt\"; charset=UTF-8"
+        },
+        {
+          "name": "Content-Disposition",
+          "value": "attachment; filename=\"other a.txt\""
+        },
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "  BASE64  "
+        },
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "7bit"
+        },
+        {
+          "name": "X-Weird",
+          "value": "=?utf-8?B?AA BB?= =?utf-8?Q?x?= 中文 \t=?bad?X?y?="
+        }
+      ],
+      "body": "QUJD\nRA==\n"
+    }
+  ]
+}

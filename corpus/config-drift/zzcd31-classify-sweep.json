@@ -1,0 +1,331 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "512Mi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "512Mi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1024Mi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/requests/cpu",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "500m"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "250m"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "string",
+        "raw": "512Mi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "added",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "3"
+      }
+    },
+    {
+      "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    },
+    {
+      "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "2"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/spec/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "0"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "10"
+      }
+    },
+    {
+      "path": "/spec/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "2s"
+      }
+    },
+    {
+      "path": "/spec/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "2s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "ClusterIP"
+      },
+      "right": {
+        "family": "string",
+        "raw": "NodePort"
+      }
+    },
+    {
+      "path": "/spec/ports/0/port",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "80"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "8080"
+      }
+    },
+    {
+      "path": "/spec/selector/app",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "web"
+      }
+    },
+    {
+      "path": "/spec/ports/0/protocol",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": ""
+      },
+      "right": {
+        "family": "string",
+        "raw": "TCP"
+      }
+    },
+    {
+      "path": "/spec/rules/0/host",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "example.test"
+      }
+    },
+    {
+      "path": "/spec/containers/0/env/0/name",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "MODE"
+      }
+    },
+    {
+      "path": "/data/foo",
+      "kind": "removed",
+      "left": {
+        "family": "string",
+        "raw": "x"
+      }
+    },
+    {
+      "path": "/stringData/token",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "x"
+      }
+    },
+    {
+      "path": "/metadata/annotations/revision",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1.0"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/metadata/annotations/ttl",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1h"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "60m"
+      }
+    },
+    {
+      "path": "/metadata/annotations/x",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    },
+    {
+      "path": "/metadata/annotations/q",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1024Mi"
+      }
+    },
+    {
+      "path": "/x",
+      "kind": "indeterminate",
+      "reason": "ambiguous_unit_family"
+    },
+    {
+      "path": "/y",
+      "kind": "indeterminate"
+    },
+    {
+      "path": "/y2",
+      "kind": "indeterminate",
+      "reason": ""
+    },
+    {
+      "path": "/y3",
+      "kind": "indeterminate",
+      "reason": 0
+    },
+    {
+      "path": "/z",
+      "kind": "cosmetic"
+    },
+    {
+      "path": "/x",
+      "kind": "changed"
+    },
+    {
+      "path": "/x",
+      "kind": "removed",
+      "left": {
+        "family": "string",
+        "raw": "gone"
+      }
+    },
+    {
+      "path": "/中文/路径",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "甲"
+      },
+      "right": {
+        "family": "string",
+        "raw": "乙"
+      }
+    }
+  ]
+}

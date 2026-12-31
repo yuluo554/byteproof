@@ -1,0 +1,60 @@
+{
+  "mode": "conflict",
+  "manifest": {
+    "name": "vc",
+    "deps": {
+      "dependencies": {
+        "multi": "^1.0.0",
+        "holder": "^1.0.0",
+        "holder1": "^1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/multi",
+        "name": "multi",
+        "version": "1.0.0"
+      },
+      {
+        "path": "node_modules/holder",
+        "name": "holder",
+        "version": "1.0.0",
+        "deps": {
+          "multi": "^2.0.0"
+        }
+      },
+      {
+        "path": "node_modules/holder/node_modules/multi",
+        "name": "multi",
+        "version": "2.0.0"
+      },
+      {
+        "path": "node_modules/holder1",
+        "name": "holder1",
+        "version": "1.0.0",
+        "deps": {
+          "multi": "^1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/holder1/node_modules/multi",
+        "name": "multi",
+        "version": "1.0.0"
+      }
+    ],
+    "root_manifest_deps": {
+      "multi": "^1.0.0",
+      "holder": "^1.0.0",
+      "holder1": "^1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

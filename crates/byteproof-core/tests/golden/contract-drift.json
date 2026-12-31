@@ -1,0 +1,72 @@
+{
+  "product": "byteproof",
+  "organ": "contract-drift",
+  "organ_version": "1",
+  "subject": "contract-drift.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 2,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 2
+    }
+  },
+  "records": [
+    {
+      "id": "contract-r7@message.User.field.name",
+      "rule_id": "contract-r7",
+      "verdict": "info",
+      "message": "R7：default_changed（non-breaking）",
+      "basis_ref": {
+        "rule_id": "contract-r7",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 rules/rule-table.json R7（DEFAULT_CHANGED）",
+        "quote": "默认值变化：读侧兼容，写侧语义变化需在发布说明标注。默认 non-breaking。修复动作 add-default。"
+      },
+      "path": "message.User.field.name",
+      "evidence": {
+        "rule_id": "R7",
+        "kind": "default_changed",
+        "detail": "default",
+        "format": "proto",
+        "stable_path": "message.User.field.name",
+        "direction": "BACKWARD_OK",
+        "severity": "non-breaking",
+        "format_evidence": "default_value_changed",
+        "repair_action": "add-default",
+        "repair_hint": "补 default（读侧兼容）",
+        "old": "anon",
+        "new": "guest",
+        "blast_radius": null
+      }
+    },
+    {
+      "id": "contract-summary@<summary>",
+      "rule_id": "contract-summary",
+      "verdict": "info",
+      "message": "verdict=compatible · policy=backward · findings 1（breaking 0 / runtime-dependent 0 / non-breaking 1）",
+      "basis_ref": {
+        "rule_id": "contract-summary",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 report 汇总（verdict / counts / blast_radius）",
+        "quote": "verdict（compatible/breaking）、命中计数、部署顺序与四态归因的汇总，只作 info 留痕。缺 --deploy-order 时 blast_radius 留 null 并写 deploy_order_not_given（不猜默认顺序）。"
+      },
+      "path": "<summary>",
+      "evidence": {
+        "verdict": "compatible",
+        "policy": "backward",
+        "deploy_order": null,
+        "blast_radius": null,
+        "notes": [
+          "deploy_order_not_given"
+        ],
+        "counts": {
+          "breaking": 0,
+          "runtime-dependent": 0,
+          "non-breaking": 1
+        }
+      }
+    }
+  ]
+}

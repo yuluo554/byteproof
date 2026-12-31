@@ -1,0 +1,9 @@
+{
+  "mode": "orientation",
+  "facts": {
+    "kind": "jpeg",
+    "width": 10,
+    "height": 20,
+    "xmp": "<tiff:Orientation>9</tiff:Orientation>"
+  }
+}

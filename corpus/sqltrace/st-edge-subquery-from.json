@@ -1,0 +1,287 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "stage_b"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "stage_b"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "stage_b"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "i"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "i"
+                  },
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "v"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "v"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "id"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "id"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "sq"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "sq"
+                      }
+                    },
+                    "name": "id"
+                  },
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "v"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "v"
+                      }
+                    },
+                    "name": "v"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Subquery",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Select",
+                          "args": {
+                            "expressions": [
+                              {
+                                "t": "e",
+                                "c": "Column",
+                                "args": {
+                                  "this": {
+                                    "t": "e",
+                                    "c": "Identifier",
+                                    "args": {
+                                      "this": {
+                                        "t": "s",
+                                        "v": "id"
+                                      },
+                                      "quoted": {
+                                        "t": "lit",
+                                        "v": false
+                                      }
+                                    },
+                                    "name": "id"
+                                  },
+                                  "table": {
+                                    "t": "e",
+                                    "c": "Identifier",
+                                    "args": {
+                                      "this": {
+                                        "t": "s",
+                                        "v": "raw_w"
+                                      },
+                                      "quoted": {
+                                        "t": "lit",
+                                        "v": false
+                                      }
+                                    },
+                                    "name": "raw_w"
+                                  }
+                                },
+                                "name": "id"
+                              },
+                              {
+                                "t": "e",
+                                "c": "Column",
+                                "args": {
+                                  "this": {
+                                    "t": "e",
+                                    "c": "Identifier",
+                                    "args": {
+                                      "this": {
+                                        "t": "s",
+                                        "v": "v"
+                                      },
+                                      "quoted": {
+                                        "t": "lit",
+                                        "v": false
+                                      }
+                                    },
+                                    "name": "v"
+                                  },
+                                  "table": {
+                                    "t": "e",
+                                    "c": "Identifier",
+                                    "args": {
+                                      "this": {
+                                        "t": "s",
+                                        "v": "raw_w"
+                                      },
+                                      "quoted": {
+                                        "t": "lit",
+                                        "v": false
+                                      }
+                                    },
+                                    "name": "raw_w"
+                                  }
+                                },
+                                "name": "v"
+                              }
+                            ],
+                            "from_": {
+                              "t": "e",
+                              "c": "From",
+                              "args": {
+                                "this": {
+                                  "t": "e",
+                                  "c": "Table",
+                                  "args": {
+                                    "this": {
+                                      "t": "e",
+                                      "c": "Identifier",
+                                      "args": {
+                                        "this": {
+                                          "t": "s",
+                                          "v": "raw_w"
+                                        },
+                                        "quoted": {
+                                          "t": "lit",
+                                          "v": false
+                                        }
+                                      },
+                                      "name": "raw_w"
+                                    },
+                                    "db": null,
+                                    "catalog": null
+                                  },
+                                  "name": "raw_w"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "alias": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "sq"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "sq"
+                        }
+                      },
+                      "alias": "sq"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

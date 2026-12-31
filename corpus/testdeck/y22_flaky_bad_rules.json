@@ -1,0 +1,16 @@
+{
+ "mode": "flaky",
+ "histories": [
+  {
+   "series": [
+    [
+     1,
+     "pass"
+    ]
+   ],
+   "rules": {
+    "min_fail_rate": "abc"
+   }
+  }
+ ]
+}

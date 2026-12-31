@@ -1,0 +1,123 @@
+{
+  "product": "byteproof",
+  "organ": "cert-ledger",
+  "organ_version": "1",
+  "subject": "cert-ledger.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 4,
+    "verdicts": {
+      "error": 0,
+      "warn": 3,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "cl-expiring@findings[0]",
+      "rule_id": "cl-expiring",
+      "verdict": "warn",
+      "message": "EXPIRING（severity=WARN）：CN=sample.example",
+      "basis_ref": {
+        "rule_id": "cl-expiring",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 hygiene._expiry_rules(EXPIRING)；出处：RFC 5280 4.1.2.5；窗口长度为本项目定义（data/README.md 5.2）",
+        "quote": "as_of <= notAfter < as_of + warn_days 记 EXPIRING；剩余天数向上取整（不足一天按一天）。窗口长度来自策略，不写死在代码里。"
+      },
+      "path": "findings[0]",
+      "evidence": {
+        "code": "EXPIRING",
+        "severity": "WARN",
+        "subject": "CN=sample.example",
+        "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "block": "hygiene.expiring",
+        "evidence": {
+          "not_after": "2030-03-27T17:46:40Z",
+          "as_of": "2030-03-17T17:46:40Z",
+          "days_left": 10,
+          "warn_days": 30
+        }
+      }
+    },
+    {
+      "id": "cl-ledger-summary@ledger",
+      "rule_id": "cl-ledger-summary",
+      "verdict": "info",
+      "message": "台账摘要：1 证书 / 1 私钥 / 0 容器 / 0 诊断",
+      "basis_ref": {
+        "rule_id": "cl-ledger-summary",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 hygiene._summary；出处：plan/03 §③ 计数单位",
+        "quote": "records 计台账行，findings 计判决；一条记录可以带多条 finding，也可以一条都不带。suppressed 单独计数——被策略关掉的规则不许与「没有命中」混为一谈。"
+      },
+      "path": "ledger",
+      "evidence": {
+        "summary": {
+          "records": {
+            "certs": 1,
+            "keys": 1,
+            "diagnostics": 0
+          },
+          "findings": 3,
+          "by_severity": {
+            "ERROR": 0,
+            "WARN": 3,
+            "INFO": 0
+          },
+          "suppressed": 0,
+          "suppressed_by_code": {}
+        },
+        "containers": 0
+      }
+    },
+    {
+      "id": "cl-permission-too-open@findings[1]",
+      "rule_id": "cl-permission-too-open",
+      "verdict": "warn",
+      "message": "PERMISSION_TOO_OPEN（severity=WARN）",
+      "basis_ref": {
+        "rule_id": "cl-permission-too-open",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 hygiene._key_hygiene_rules(PERMISSION_TOO_OPEN)；出处：本项目定义（data/README.md 5.5）",
+        "quote": "记录的 POSIX mode 与策略的 max_posix_mode 做位掩码比较：actual & ~permitted & 0o777 非零即过宽。没有记录 mode 的来源（Windows / 容器条目）不判——凭空补一个 mode 会让每台 Windows 机器上的私钥都被标记。"
+      },
+      "path": "findings[1]",
+      "evidence": {
+        "code": "PERMISSION_TOO_OPEN",
+        "severity": "WARN",
+        "subject": "",
+        "fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "block": "hygiene.permissions",
+        "evidence": {
+          "path": "pki/sample.key",
+          "posix_mode": "644",
+          "max_posix_mode": "640"
+        }
+      }
+    },
+    {
+      "id": "cl-private-key-unencrypted@findings[2]",
+      "rule_id": "cl-private-key-unencrypted",
+      "verdict": "warn",
+      "message": "PRIVATE_KEY_UNENCRYPTED（severity=WARN）",
+      "basis_ref": {
+        "rule_id": "cl-private-key-unencrypted",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 hygiene._key_hygiene_rules(PRIVATE_KEY_UNENCRYPTED)；出处：本项目定义（data/README.md 5.5）",
+        "quote": "私钥可无口令解析成功即为未加密。容器内私钥记为 encrypted=true（受容器口令保护）；文件私钥没有这层声明，按实际形态判。"
+      },
+      "path": "findings[2]",
+      "evidence": {
+        "code": "PRIVATE_KEY_UNENCRYPTED",
+        "severity": "WARN",
+        "subject": "",
+        "fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "block": "hygiene.private_key",
+        "evidence": {
+          "encrypted": false,
+          "sources": 1
+        }
+      }
+    }
+  ]
+}

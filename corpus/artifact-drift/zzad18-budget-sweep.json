@@ -1,0 +1,58 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "1",
+          "tar.uid": "1",
+          "tar.mode": "644",
+          "gzip.xfl": "0"
+        }
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "data": "other",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "2",
+          "tar.uid": "2",
+          "tar.mode": "755",
+          "gzip.xfl": "2"
+        }
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 0,
+        "data": "other2",
+        "facts": {}
+      }
+    ]
+  },
+  "params": {
+    "budget": [
+      "T1",
+      "T2",
+      "T3",
+      "T6"
+    ]
+  }
+}

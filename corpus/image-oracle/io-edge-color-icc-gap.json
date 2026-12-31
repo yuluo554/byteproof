@@ -1,0 +1,25 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "jpeg",
+    "bit_depth": 8,
+    "cmyk": true,
+    "icc": {
+      "carrier": "APP2",
+      "declared_segments": 3,
+      "segments_seen": [
+        3,
+        1
+      ],
+      "header": {
+        "signature": "acsp",
+        "size": 200,
+        "declared_size": 128,
+        "class": "spac",
+        "space": "CMYK",
+        "pcs": "Lab ",
+        "intent": 3
+      }
+    }
+  }
+}

@@ -395,18 +395,28 @@ pub fn format_float_python(f: f64) -> String {
         return "NaN".to_string();
     }
     if f.is_infinite() {
-        return if f > 0.0 { "Infinity".to_string() } else { "-Infinity".to_string() };
+        return if f > 0.0 {
+            "Infinity".to_string()
+        } else {
+            "-Infinity".to_string()
+        };
     }
     // Step 1: the shortest round-trip digit *count* (Rust's LowerExp is shortest,
     // but on exact decimal ties its last digit follows round-half-up while
     // CPython's dtoa uses round-half-even — so we only take the length here).
     let sci = format!("{:e}", f);
     let (mantissa, _) = sci.split_once('e').expect("LowerExp always contains e");
-    let k = mantissa.trim_start_matches('-').chars().filter(|c| *c != '.').count();
+    let k = mantissa
+        .trim_start_matches('-')
+        .chars()
+        .filter(|c| *c != '.')
+        .count();
     // Step 2: correctly round the exact binary value to k significant digits
     // (Rust's explicit-precision LowerExp rounds ties to even, like dtoa).
     let corrected = format!("{:.*e}", k - 1, f);
-    let (mantissa, exp) = corrected.split_once('e').expect("LowerExp always contains e");
+    let (mantissa, exp) = corrected
+        .split_once('e')
+        .expect("LowerExp always contains e");
     let exp: i32 = exp.parse().expect("LowerExp exponent is an integer");
     let (neg, mantissa) = match mantissa.strip_prefix('-') {
         Some(rest) => (true, rest),
@@ -473,7 +483,11 @@ pub fn py_float_repr(f: f64) -> String {
     if f.is_nan() {
         "nan".to_string()
     } else if f.is_infinite() {
-        if f > 0.0 { "inf".to_string() } else { "-inf".to_string() }
+        if f > 0.0 {
+            "inf".to_string()
+        } else {
+            "-inf".to_string()
+        }
     } else {
         format_float_python(f)
     }
@@ -546,7 +560,11 @@ pub struct JsonError {
 
 impl std::fmt::Display for JsonError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}: line {} column {} (char {})", self.msg, self.lineno, self.colno, self.pos)
+        write!(
+            f,
+            "{}: line {} column {} (char {})",
+            self.msg, self.lineno, self.colno, self.pos
+        )
     }
 }
 impl std::error::Error for JsonError {}
@@ -562,7 +580,11 @@ struct Parser<'a> {
 
 impl<'a> Parser<'a> {
     fn new(text: &'a str) -> Parser<'a> {
-        Parser { text, bytes: text.as_bytes(), depth: 0 }
+        Parser {
+            text,
+            bytes: text.as_bytes(),
+            depth: 0,
+        }
     }
 
     fn err(&self, msg: &'static str, byte_pos: usize) -> JsonError {
@@ -583,7 +605,12 @@ impl<'a> Parser<'a> {
             }
         }
         let colno = pos - line_start + 1;
-        JsonError { msg, pos, lineno, colno }
+        JsonError {
+            msg,
+            pos,
+            lineno,
+            colno,
+        }
     }
 
     fn skip_ws(&self, mut i: usize) -> usize {
@@ -607,8 +634,12 @@ impl<'a> Parser<'a> {
             Some(b'{') => self.parse_object(i + 1),
             Some(b'[') => self.parse_array(i + 1),
             Some(b'n') if self.bytes[i..].starts_with(b"null") => Ok((JsonValue::Null, i + 4)),
-            Some(b't') if self.bytes[i..].starts_with(b"true") => Ok((JsonValue::Bool(true), i + 4)),
-            Some(b'f') if self.bytes[i..].starts_with(b"false") => Ok((JsonValue::Bool(false), i + 5)),
+            Some(b't') if self.bytes[i..].starts_with(b"true") => {
+                Ok((JsonValue::Bool(true), i + 4))
+            }
+            Some(b'f') if self.bytes[i..].starts_with(b"false") => {
+                Ok((JsonValue::Bool(false), i + 5))
+            }
             Some(b) if b == b'-' || b.is_ascii_digit() => self.scan_number(i),
             _ => Err(self.err("Expecting value", i)),
         }
@@ -664,13 +695,14 @@ impl<'a> Parser<'a> {
                     end = self.skip_ws(end);
                     if self.peek(end) == Some(b'}') {
                         // CPython 3.13+ wording for a trailing comma
-                        return Err(self.err("Illegal trailing comma before end of object", comma_pos));
+                        return Err(
+                            self.err("Illegal trailing comma before end of object", comma_pos)
+                        );
                     }
                     if self.peek(end) != Some(b'"') {
-                        return Err(self.err(
-                            "Expecting property name enclosed in double quotes",
-                            end,
-                        ));
+                        return Err(
+                            self.err("Expecting property name enclosed in double quotes", end)
+                        );
                     }
                     end += 1;
                 }
@@ -688,7 +720,11 @@ impl<'a> Parser<'a> {
         }
         let mut items: Vec<JsonValue> = Vec::new();
         let mut nextchar = self.peek(end);
-        if nextchar == Some(b' ') || nextchar == Some(b'\t') || nextchar == Some(b'\n') || nextchar == Some(b'\r') {
+        if nextchar == Some(b' ')
+            || nextchar == Some(b'\t')
+            || nextchar == Some(b'\n')
+            || nextchar == Some(b'\r')
+        {
             end = self.skip_ws(end);
             nextchar = self.peek(end);
         }
@@ -711,7 +747,9 @@ impl<'a> Parser<'a> {
                     let comma_pos = end - 1;
                     end = self.skip_ws(end);
                     if self.peek(end) == Some(b']') {
-                        return Err(self.err("Illegal trailing comma before end of array", comma_pos));
+                        return Err(
+                            self.err("Illegal trailing comma before end of array", comma_pos)
+                        );
                     }
                 }
                 _ => return Err(self.err("Expecting ',' delimiter", end - 1)),

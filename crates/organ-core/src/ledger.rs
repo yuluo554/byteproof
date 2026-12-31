@@ -27,10 +27,10 @@ impl Verdicts {
         Verdicts { all, blocking }
     }
     pub fn contains(&self, verdict: &str) -> bool {
-        self.all.iter().any(|v| *v == verdict)
+        self.all.contains(&verdict)
     }
     pub fn is_blocking(&self, verdict: &str) -> bool {
-        self.blocking.iter().any(|v| *v == verdict)
+        self.blocking.contains(&verdict)
     }
     /// Python tuple repr of the allowed verdicts: `('ok', 'rejected')`.
     pub fn python_tuple(&self) -> String {
@@ -161,7 +161,11 @@ impl Record {
     }
 
     pub fn extra_text(&self, key: &str) -> &str {
-        self.extra.iter().find(|(k, _)| k == key).and_then(|(_, v)| v.as_str()).unwrap_or("")
+        self.extra
+            .iter()
+            .find(|(k, _)| k == key)
+            .and_then(|(_, v)| v.as_str())
+            .unwrap_or("")
     }
 
     /// Serialise the record. The key order is fixed:
@@ -182,14 +186,20 @@ impl Record {
         for (k, v) in &self.extra {
             pairs.push((k.clone(), v.clone()));
         }
-        pairs.push(("evidence".to_string(), JsonValue::Object(self.evidence.clone())));
+        pairs.push((
+            "evidence".to_string(),
+            JsonValue::Object(self.evidence.clone()),
+        ));
         JsonValue::Object(pairs)
     }
 
     /// Text form shared by the legacy `as_line` methods:
     /// `[<verdict>] <key> — <message> :: <where>`.
     pub fn line_with(&self, where_text: &str) -> String {
-        format!("[{}] {} — {} :: {}", self.verdict, self.key, self.message, where_text)
+        format!(
+            "[{}] {} — {} :: {}",
+            self.verdict, self.key, self.message, where_text
+        )
     }
 }
 
@@ -294,7 +304,14 @@ impl Report {
         subject: &str,
         records: Vec<Record>,
     ) -> Result<Report, OrganError> {
-        Report::with_options(product, organ, organ_version, subject, records, ReportOptions::speccalc())
+        Report::with_options(
+            product,
+            organ,
+            organ_version,
+            subject,
+            records,
+            ReportOptions::speccalc(),
+        )
     }
     pub fn byteproof(
         product: &str,
@@ -303,7 +320,14 @@ impl Report {
         subject: &str,
         records: Vec<Record>,
     ) -> Result<Report, OrganError> {
-        Report::with_options(product, organ, organ_version, subject, records, ReportOptions::byteproof())
+        Report::with_options(
+            product,
+            organ,
+            organ_version,
+            subject,
+            records,
+            ReportOptions::byteproof(),
+        )
     }
     pub fn clauseproof(
         product: &str,
@@ -312,7 +336,14 @@ impl Report {
         subject: &str,
         records: Vec<Record>,
     ) -> Result<Report, OrganError> {
-        Report::with_options(product, organ, organ_version, subject, records, ReportOptions::clauseproof())
+        Report::with_options(
+            product,
+            organ,
+            organ_version,
+            subject,
+            records,
+            ReportOptions::clauseproof(),
+        )
     }
 
     /// Validates header, verdicts, basis rule, duplicate ids; then sorts.
@@ -392,7 +423,10 @@ impl Report {
     }
 
     pub fn blocking(&self) -> Vec<&Record> {
-        self.records.iter().filter(|r| self.options.verdicts.is_blocking(&r.verdict)).collect()
+        self.records
+            .iter()
+            .filter(|r| self.options.verdicts.is_blocking(&r.verdict))
+            .collect()
     }
 
     pub fn count(&self, verdict: &str) -> usize {
@@ -407,7 +441,10 @@ impl Report {
     pub fn summary_json(&self) -> JsonValue {
         let mut counts: Vec<(String, JsonValue)> = Vec::new();
         for verdict in self.options.verdicts.all {
-            counts.push((verdict.to_string(), JsonValue::Int(self.count(verdict) as i64)));
+            counts.push((
+                verdict.to_string(),
+                JsonValue::Int(self.count(verdict) as i64),
+            ));
         }
         JsonValue::obj(vec![
             ("blocking", JsonValue::Int(self.blocking().len() as i64)),

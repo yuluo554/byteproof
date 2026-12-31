@@ -1,0 +1,9 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "png",
+    "png": {
+      "chunks": []
+    }
+  }
+}

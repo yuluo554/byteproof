@@ -1,0 +1,150 @@
+{
+  "product": "byteproof",
+  "organ": "subset-audit",
+  "organ_version": "1",
+  "subject": "subset-audit.minimal.json",
+  "summary": {
+    "blocking": 1,
+    "total": 2,
+    "verdicts": {
+      "error": 1,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "sa-lost-in-subset@coverage-diff:U+FB01",
+      "rule_id": "sa-lost-in-subset",
+      "verdict": "error",
+      "message": "需求字符 U+FB01 原字体有覆盖、子集产物丢失（静默丢字）",
+      "basis_ref": {
+        "rule_id": "sa-lost-in-subset",
+        "rule_version": "1",
+        "source": "迁自 10-21-subset-audit · coverage_diff._classify_findings；出处：data/README §6.2",
+        "quote": "(R ∩ S) − U 的每个码位一条 finding，恒 error（静默丢字是最严重的事故）。映射到 .notdef 的码位视为缺（剔除动作只在 cmapset.codepoints 一处落）。evidence 四键固定：codepoint/block/source_covered/subset_covered——两个覆盖位都填实测值（产物可能恰好覆盖源没有的字），subset_covered 只在没给 --subset 时是 None（信息不存在，不猜）。spec_ref 字面量 data/README §6.2。error 级。"
+      },
+      "path": "coverage-diff:U+FB01",
+      "evidence": {
+        "module": "coverage-diff",
+        "code": "LOST_IN_SUBSET",
+        "severity": "error",
+        "spec_ref": "data/README §6.2",
+        "codepoint": "U+FB01",
+        "block": "BMP",
+        "source_covered": true,
+        "subset_covered": false
+      }
+    },
+    {
+      "id": "sa-summary@summary",
+      "rule_id": "sa-summary",
+      "verdict": "info",
+      "message": "mode=coverage-diff：error=1 warn=0 info=0",
+      "basis_ref": {
+        "rule_id": "sa-summary",
+        "rule_version": "1",
+        "source": "账本化新增（同 va-summary 先例）",
+        "quote": "每次运行输出一条 info 级汇总：mode、error/warn/info 计数与该模块 summary（coverage 三分类计数与闭包、layout 的 kept/lost、metadata 的 name/位域/maxp 面）。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "coverage-diff",
+        "error": 1,
+        "warn": 0,
+        "info": 0,
+        "summary": {
+          "required": {
+            "count": 3,
+            "blocks": {
+              "BMP": 3,
+              "ExtA": 0,
+              "ExtB+": 0,
+              "other": 0
+            }
+          },
+          "coverage": {
+            "OK": [
+              "U+5B57",
+              "U+6C49"
+            ],
+            "MISSING_IN_SOURCE": [],
+            "LOST_IN_SUBSET": [
+              "U+FB01"
+            ],
+            "counts": {
+              "OK": 2,
+              "MISSING_IN_SOURCE": 0,
+              "LOST_IN_SUBSET": 1
+            },
+            "blocks": {
+              "OK": {
+                "BMP": 2,
+                "ExtA": 0,
+                "ExtB+": 0,
+                "other": 0
+              },
+              "MISSING_IN_SOURCE": {
+                "BMP": 0,
+                "ExtA": 0,
+                "ExtB+": 0,
+                "other": 0
+              },
+              "LOST_IN_SUBSET": {
+                "BMP": 1,
+                "ExtA": 0,
+                "ExtB+": 0,
+                "other": 0
+              }
+            }
+          },
+          "closure": {
+            "added": [],
+            "added_codepoints": 0,
+            "missing_in_source": 0,
+            "lost_in_subset": 0
+          },
+          "fallback_hint": [
+            {
+              "block": "BMP",
+              "lost": 1,
+              "subset_available_in_block": 2
+            }
+          ],
+          "cmap": {
+            "source_chosen": [
+              [
+                3,
+                1,
+                4
+              ]
+            ],
+            "source_subtables": [
+              [
+                3,
+                1,
+                4
+              ]
+            ],
+            "subset_chosen": [
+              [
+                3,
+                1,
+                4
+              ]
+            ],
+            "subset_subtables": [
+              [
+                3,
+                1,
+                4
+              ]
+            ]
+          },
+          "strict_source": false,
+          "subset_present": true
+        }
+      }
+    }
+  ]
+}

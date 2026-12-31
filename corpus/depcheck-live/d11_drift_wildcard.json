@@ -1,0 +1,43 @@
+{
+ "mode": "drift",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1.0.0"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "2.0.0",
+    "type": "module",
+    "exports": {
+     "./o/*": "./*.mjs"
+    },
+    "files": {
+     "a.mjs": {
+      "text": "export const x = 1;\n",
+      "type": "module"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import { x, y } from \"p/o/a\";\n"
+  }
+ ],
+ "baselines": {
+  "p": {
+   "baselineVersion": "1.0.0",
+   "surfaces": {
+    "./o": {
+     "import": [
+      "x",
+      "y"
+     ]
+    }
+   }
+  }
+ }
+}

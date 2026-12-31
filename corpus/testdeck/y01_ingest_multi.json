@@ -1,0 +1,23 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "a/junit.xml",
+   "file_name": "junit.xml",
+   "xml": "<testsuites name=\"\" branch=\"main\" ci_run_id=\"1\" timestamp=\"t1\"><testsuite name=\"pytest\"><testcase name=\"a\" time=\"0.5\" classname=\"c\"/><testcase name=\"b\" time=\"0.25\" classname=\"c\"><failure>boom</failure></testcase></testsuite></testsuites>"
+  },
+  {
+   "display_path": "b/gotestsum.xml",
+   "file_name": "gotestsum.xml",
+   "xml": "<testsuites name=\"\" branch=\"main\" ci_run_id=\"1\" timestamp=\"t2\"><testsuite name=\"gotestsum\"><testcase name=\"a\"/><testcase name=\"c\"><error>\nstack line\n</error></testcase></testsuite></testsuites>"
+  },
+  {
+   "display_path": "c/x.xml",
+   "xml": "<testsuites name=\"\" branch=\"feat\" commit=\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" ci_run_id=\"2\"><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>"
+  },
+  {
+   "display_path": "d/x.xml",
+   "xml": "<testsuites name=\"\" branch=\"feat\" commit=\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" ci_run_id=\"2\"><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>"
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "mode": "slow",
+ "cases": [
+  {
+   "case_id": 1,
+   "timings": [
+    100,
+    100,
+    500,
+    500
+   ],
+   "split": 2,
+   "suite_name": "s",
+   "classname": "c",
+   "name": "a",
+   "time_ms": 500
+  },
+  {
+   "case_id": 2,
+   "timings": [
+    100,
+    100,
+    500,
+    500
+   ],
+   "split": 2
+  },
+  {
+   "case_id": 3,
+   "timings": [
+    100,
+    null,
+    500
+   ],
+   "split": 1
+  },
+  {
+   "case_id": 4,
+   "timings": [
+    null,
+    null
+   ],
+   "split": 1
+  },
+  {
+   "case_id": 5,
+   "timings": [
+    0,
+    100
+   ],
+   "split": 1
+  },
+  {
+   "case_id": 6,
+   "timings": [
+    100
+   ],
+   "split": null
+  },
+  {
+   "case_id": 7,
+   "timings": [],
+   "split": 1
+  },
+  {
+   "case_id": 8,
+   "timings": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700
+   ],
+   "split": 3
+  },
+  {
+   "case_id": 9,
+   "timings": [
+    5,
+    1,
+    9
+   ],
+   "split": true
+  },
+  {
+   "case_id": 10,
+   "timings": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rules": {
+    "p50": "0.75",
+    "p95": "0.95",
+    "regression_ratio": "1.1",
+    "regression_delta_ms": 0
+   },
+   "split": 2
+  },
+  {
+   "case_id": 11,
+   "timings": [
+    1000,
+    1000
+   ],
+   "split": 1,
+   "rules": {
+    "slow_ms": 500
+   }
+  },
+  {
+   "case_id": 12,
+   "timings": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "split": 2,
+   "rules": {
+    "regression_delta_ms": 0,
+    "regression_ratio": "0"
+   }
+  }
+ ]
+}

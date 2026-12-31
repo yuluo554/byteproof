@@ -1,0 +1,37 @@
+{
+ "mode": "drift",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1.0.0"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "2.0.0",
+    "type": "module",
+    "exports": {
+     ".": "./index.mjs",
+     "./o": "./other.mjs",
+     "./bad": "./missing.mjs"
+    },
+    "files": {
+     "index.mjs": {
+      "text": "export const z = 1;\nexport const keep = 2;\nexport default 3;\n",
+      "type": "module"
+     },
+     "other.mjs": {
+      "text": "export const x = 1;\n",
+      "type": "module"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "src/a.mjs",
+   "text": "import { z, gone, keep } from \"p\";\nimport { x } from \"p/o\";\nimport { q } from \"p/bad\";\n"
+  }
+ ],
+ "baselines": {}
+}

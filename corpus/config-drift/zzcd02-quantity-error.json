@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/resources/limits/m0",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e3Mi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "mode": "check",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1.0.0"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "1.0.0",
+    "type": "module",
+    "exports": "./many.mjs",
+    "files": {
+     "many.mjs": {
+      "text": "export const n00 = 0;\nexport const n01 = 1;\nexport const n02 = 2;\nexport const n03 = 3;\nexport const n04 = 4;\nexport const n05 = 5;\nexport const n06 = 6;\nexport const n07 = 7;\nexport const n08 = 8;\nexport const n09 = 9;\nexport const n10 = 10;\nexport const n11 = 11;\nexport const n12 = 12;\nexport const n13 = 13;\nexport const n14 = 14;\nexport const n15 = 15;\nexport const n16 = 16;\nexport const n17 = 17;\nexport const n18 = 18;\nexport const n19 = 19;\nexport const n20 = 20;\nexport const n21 = 21;\nexport const n22 = 22;\nexport const n23 = 23;\nexport const n24 = 24;\nexport const n25 = 25;\nexport const n26 = 26;\nexport const n27 = 27;\nexport const n28 = 28;\nexport const n29 = 29;\n",
+      "type": "module"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import { nope } from \"p\";\n"
+  }
+ ]
+}

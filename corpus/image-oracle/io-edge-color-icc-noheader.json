@@ -1,0 +1,9 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "png",
+    "icc": {
+      "carrier": "iCCP"
+    }
+  }
+}

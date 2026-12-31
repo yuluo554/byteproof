@@ -1,0 +1,13 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "gif",
+    "frames": [
+      {
+        "index": null,
+        "raw_unit": null,
+        "duration_ms": null
+      }
+    ]
+  }
+}

@@ -33,7 +33,8 @@ fn write_err(e: std::io::Error) -> OrganError {
 pub fn run(argv: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let mut buf: Vec<u8> = Vec::with_capacity(4096);
     let code = run_inner(argv, &mut buf)?;
-    out.write_all(&organ_core::cli::crlf_translate(&buf)).map_err(write_err)?;
+    out.write_all(&organ_core::cli::crlf_translate(&buf))
+        .map_err(write_err)?;
     Ok(code)
 }
 
@@ -83,7 +84,8 @@ fn cmd_list(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let parsed = ParsedArgs::parse(args, &[], &["--json"])?;
     no_positional(&parsed)?;
     if parsed.flag("--json") {
-        out.write_all(registry().list_json().to_python_line().as_bytes()).map_err(write_err)?;
+        out.write_all(registry().list_json().to_python_line().as_bytes())
+            .map_err(write_err)?;
     } else {
         for line in registry().list_lines() {
             writeln!(out, "{}", line).map_err(write_err)?;
@@ -106,9 +108,12 @@ fn default_basis(slug: &str) -> Result<Basis, OrganError> {
 
 fn cmd_check(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let parsed = ParsedArgs::parse(args, &["--input", "--basis"], &["--json"])?;
-    let slug = parsed
-        .positional(0)
-        .ok_or_else(|| OrganError::input("ArgumentError", "the following arguments are required: slug"))?;
+    let slug = parsed.positional(0).ok_or_else(|| {
+        OrganError::input(
+            "ArgumentError",
+            "the following arguments are required: slug",
+        )
+    })?;
     let input = parsed.required("--input")?;
     let pack = registry().get(slug)?;
     let subject = io::read_json_object(input)?;
@@ -137,15 +142,26 @@ fn cmd_check(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
         records,
     )?;
     if parsed.flag("--json") {
-        out.write_all(report.json_text().as_bytes()).map_err(write_err)?;
+        out.write_all(report.json_text().as_bytes())
+            .map_err(write_err)?;
     } else {
         let where_of = |r: &Record| -> String {
-            let path = match r.extra.iter().find(|(k, _)| k == "path").and_then(|(_, v)| v.as_str()) {
+            let path = match r
+                .extra
+                .iter()
+                .find(|(k, _)| k == "path")
+                .and_then(|(_, v)| v.as_str())
+            {
                 Some(p) if !p.is_empty() => p.to_string(),
                 _ => "无位置".to_string(),
             };
             if r.basis_ref.is_some() {
-                format!("{} ({}@{})", path, r.basis_field_text(0), r.basis_field_text(1))
+                format!(
+                    "{} ({}@{})",
+                    path,
+                    r.basis_field_text(0),
+                    r.basis_field_text(1)
+                )
             } else {
                 format!("{} (-@-)", path)
             }
@@ -168,7 +184,10 @@ fn cmd_check(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
 // --------------------------------------------------------------------- R2 CLI
 
 fn usage_stderr(text: &str) -> i32 {
-    eprint!("{}", organ_core::cli::crlf_translate_str(&format!("{}\n", text)));
+    eprint!(
+        "{}",
+        organ_core::cli::crlf_translate_str(&format!("{}\n", text))
+    );
     EXIT_INPUT
 }
 
@@ -193,7 +212,10 @@ fn jbool(v: &JsonValue, path: &[&str]) -> bool {
 }
 
 fn jlen(v: &JsonValue, path: &[&str]) -> usize {
-    jget(v, path).and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0)
+    jget(v, path)
+        .and_then(|x| x.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0)
 }
 
 fn jjoin(v: &JsonValue, path: &[&str], sep: &str) -> String {
@@ -229,7 +251,13 @@ fn cmd_receipt(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> 
 fn cmd_pack_inspect(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let parsed = ParsedArgs::parse(
         args,
-        &["--artifact", "--delivery-id", "--out", "--source-label", "--build-command"],
+        &[
+            "--artifact",
+            "--delivery-id",
+            "--out",
+            "--source-label",
+            "--build-command",
+        ],
         &["--json"],
     )?;
     no_positional(&parsed)?;
@@ -245,7 +273,8 @@ fn cmd_pack_inspect(args: &[String], out: &mut dyn Write) -> Result<i32, OrganEr
     )?;
     let manifest = &outcome.manifest;
     if parsed.flag("--json") {
-        out.write_all(manifest.to_python_line().as_bytes()).map_err(write_err)?;
+        out.write_all(manifest.to_python_line().as_bytes())
+            .map_err(write_err)?;
         return Ok(outcome.exit_code);
     }
     writeln!(out, "manifest :: {}", jtext(manifest, &["delivery_id"])).map_err(write_err)?;
@@ -257,7 +286,12 @@ fn cmd_pack_inspect(args: &[String], out: &mut dyn Write) -> Result<i32, OrganEr
         jint(manifest, &["artifact", "size_bytes"])
     )
     .map_err(write_err)?;
-    writeln!(out, "sha256    {}", jtext(manifest, &["artifact", "sha256"])).map_err(write_err)?;
+    writeln!(
+        out,
+        "sha256    {}",
+        jtext(manifest, &["artifact", "sha256"])
+    )
+    .map_err(write_err)?;
     writeln!(
         out,
         "reader    {} {} ({}, {}) unchanged={}",
@@ -284,7 +318,9 @@ fn cmd_pack_inspect(args: &[String], out: &mut dyn Write) -> Result<i32, OrganEr
                 out,
                 "record    verified={} rows={} mismatches={}",
                 lb(jbool(facts, &["wheel.record_verified"])),
-                jget(facts, &["wheel.record_rows"]).map(py_str).unwrap_or_else(|| "0".to_string()),
+                jget(facts, &["wheel.record_rows"])
+                    .map(py_str)
+                    .unwrap_or_else(|| "0".to_string()),
                 jlen(facts, &["wheel.record_mismatches"])
             )
             .map_err(write_err)?;
@@ -298,7 +334,14 @@ fn cmd_pack_inspect(args: &[String], out: &mut dyn Write) -> Result<i32, OrganEr
 fn cmd_pack_accept(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let parsed = ParsedArgs::parse(
         args,
-        &["--artifact", "--manifest", "--profile", "--out", "--baseline", "--party"],
+        &[
+            "--artifact",
+            "--manifest",
+            "--profile",
+            "--out",
+            "--baseline",
+            "--party",
+        ],
         &["--json"],
     )?;
     no_positional(&parsed)?;
@@ -317,7 +360,8 @@ fn cmd_pack_accept(args: &[String], out: &mut dyn Write) -> Result<i32, OrganErr
     )?;
     let receipt = &outcome.receipt;
     if parsed.flag("--json") {
-        out.write_all(receipt.to_python_line().as_bytes()).map_err(write_err)?;
+        out.write_all(receipt.to_python_line().as_bytes())
+            .map_err(write_err)?;
         return Ok(outcome.exit_code);
     }
     writeln!(
@@ -344,7 +388,10 @@ fn cmd_pack_accept(args: &[String], out: &mut dyn Write) -> Result<i32, OrganErr
     writeln!(
         out,
         "auditors {}/{} checked",
-        jint(receipt, &["coverage", "summary", "required_auditor_checked"]),
+        jint(
+            receipt,
+            &["coverage", "summary", "required_auditor_checked"]
+        ),
         jint(receipt, &["coverage", "summary", "required_auditor_total"])
     )
     .map_err(write_err)?;
@@ -358,13 +405,21 @@ fn cmd_pack_accept(args: &[String], out: &mut dyn Write) -> Result<i32, OrganErr
     .map_err(write_err)?;
     let blocking = jlen(receipt, &["result", "blocking_reasons"]);
     if blocking > 0 {
-        writeln!(out, "blocking {}", jjoin(receipt, &["result", "blocking_reasons"], ", "))
-            .map_err(write_err)?;
+        writeln!(
+            out,
+            "blocking {}",
+            jjoin(receipt, &["result", "blocking_reasons"], ", ")
+        )
+        .map_err(write_err)?;
     }
     let incomplete = jlen(receipt, &["result", "incomplete_reasons"]);
     if incomplete > 0 {
-        writeln!(out, "incomplete {}", jjoin(receipt, &["result", "incomplete_reasons"], ", "))
-            .map_err(write_err)?;
+        writeln!(
+            out,
+            "incomplete {}",
+            jjoin(receipt, &["result", "incomplete_reasons"], ", ")
+        )
+        .map_err(write_err)?;
     }
     writeln!(out, "digest  {}", outcome.digest).map_err(write_err)?;
     writeln!(out, "out     {}", out_name(&outcome.final_name)).map_err(write_err)?;
@@ -374,7 +429,14 @@ fn cmd_pack_accept(args: &[String], out: &mut dyn Write) -> Result<i32, OrganErr
 fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, OrganError> {
     let parsed = ParsedArgs::parse(
         args,
-        &["--artifact", "--manifest", "--profile", "--receipt", "--out", "--party-id"],
+        &[
+            "--artifact",
+            "--manifest",
+            "--profile",
+            "--receipt",
+            "--out",
+            "--party-id",
+        ],
         &["--json"],
     )?;
     no_positional(&parsed)?;
@@ -384,10 +446,12 @@ fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, Organ
     let receipt = parsed.required("--receipt")?;
     let out_dir = parsed.required("--out")?;
     let party_id = parsed.value("--party-id").unwrap_or("verifier");
-    let outcome = crate::r2::verify_artifact(artifact, manifest, profile, receipt, out_dir, party_id)?;
+    let outcome =
+        crate::r2::verify_artifact(artifact, manifest, profile, receipt, out_dir, party_id)?;
     let verify = &outcome.verify;
     if parsed.flag("--json") {
-        out.write_all(verify.to_python_line().as_bytes()).map_err(write_err)?;
+        out.write_all(verify.to_python_line().as_bytes())
+            .map_err(write_err)?;
         return Ok(outcome.exit_code);
     }
     writeln!(
@@ -419,10 +483,22 @@ fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, Organ
         out,
         "recompute {} entries={}/{} auditors={}/{} findings error={} warn={} info={}",
         jtext(verify, &["recompute", "status"]),
-        jint(verify, &["recompute", "coverage_summary", "required_entry_checked"]),
-        jint(verify, &["recompute", "coverage_summary", "required_entry_total"]),
-        jint(verify, &["recompute", "coverage_summary", "required_auditor_checked"]),
-        jint(verify, &["recompute", "coverage_summary", "required_auditor_total"]),
+        jint(
+            verify,
+            &["recompute", "coverage_summary", "required_entry_checked"]
+        ),
+        jint(
+            verify,
+            &["recompute", "coverage_summary", "required_entry_total"]
+        ),
+        jint(
+            verify,
+            &["recompute", "coverage_summary", "required_auditor_checked"]
+        ),
+        jint(
+            verify,
+            &["recompute", "coverage_summary", "required_auditor_total"]
+        ),
         jint(verify, &["recompute", "finding_counts", "error"]),
         jint(verify, &["recompute", "finding_counts", "warn"]),
         jint(verify, &["recompute", "finding_counts", "info"])
@@ -447,7 +523,11 @@ fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, Organ
                 }
             };
             let field = jget(first, &["field"]).map(py_str).unwrap_or_default();
-            let tail = if anchor.is_empty() { String::new() } else { format!(" @{}", anchor) };
+            let tail = if anchor.is_empty() {
+                String::new()
+            } else {
+                format!(" @{}", anchor)
+            };
             writeln!(
                 out,
                 "first    #{} {} {}{}",
@@ -457,8 +537,12 @@ fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, Organ
                 tail
             )
             .map_err(write_err)?;
-            let left = jget(first, &["left_value"]).map(|v| v.py_repr()).unwrap_or_else(|| "None".to_string());
-            let right = jget(first, &["right_value"]).map(|v| v.py_repr()).unwrap_or_else(|| "None".to_string());
+            let left = jget(first, &["left_value"])
+                .map(|v| v.py_repr())
+                .unwrap_or_else(|| "None".to_string());
+            let right = jget(first, &["right_value"])
+                .map(|v| v.py_repr())
+                .unwrap_or_else(|| "None".to_string());
             writeln!(out, "  left   {}", left).map_err(write_err)?;
             writeln!(out, "  right  {}", right).map_err(write_err)?;
         }
@@ -470,7 +554,11 @@ fn cmd_receipt_verify(args: &[String], out: &mut dyn Write) -> Result<i32, Organ
 /// `os.path.basename` (both separators, like the legacy CLI on Windows).
 fn out_name(path: &str) -> String {
     let trimmed = path.trim_end_matches(['/', '\\']);
-    trimmed.rsplit(['/', '\\']).next().unwrap_or(trimmed).to_string()
+    trimmed
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(trimmed)
+        .to_string()
 }
 
 /// Unused today but keeps the contract exit code visible to readers of this module.

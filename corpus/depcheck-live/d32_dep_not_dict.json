@@ -1,0 +1,12 @@
+{
+ "mode": "check",
+ "project": {
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": "nope"
+  }
+ },
+ "sources": []
+}

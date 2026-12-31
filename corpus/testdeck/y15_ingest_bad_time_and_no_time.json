@@ -1,0 +1,10 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "a.xml",
+   "file_name": "playwright.xml",
+   "xml": "<testsuites name=\"\"><testsuite name=\"s\"><testcase name=\"a\"><skipped></skipped></testcase><testcase name=\"b\"><failure></failure></testcase></testsuite></testsuites>"
+  }
+ ]
+}

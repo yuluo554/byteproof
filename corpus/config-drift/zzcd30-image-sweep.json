@@ -1,0 +1,148 @@
+{
+  "entries": [
+    {
+      "path": "/spec/template/spec/containers/0/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "registry.io/app:1.2.3"
+      },
+      "right": {
+        "family": "string",
+        "raw": "registry.io/app:2.0.0"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/1/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "registry.io/app:1.2.3"
+      },
+      "right": {
+        "family": "string",
+        "raw": "registry.io/app:1.3.0"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/2/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "registry.io/app:1.2.3"
+      },
+      "right": {
+        "family": "string",
+        "raw": "registry.io/app:1.2.4"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/3/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app:latest"
+      },
+      "right": {
+        "family": "string",
+        "raw": "app:stable"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/4/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app@sha256:abc"
+      },
+      "right": {
+        "family": "string",
+        "raw": "app@sha256:def"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/5/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "registry.io/ns/app:1.2.3"
+      },
+      "right": {
+        "family": "string",
+        "raw": "registry.io/ns/app:1.2.4"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/6/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app:1.2.3"
+      },
+      "right": {
+        "family": "string",
+        "raw": "app:1.2.3"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/7/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app:1.2.3\n"
+      },
+      "right": {
+        "family": "string",
+        "raw": "app:1.2.4"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/8/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app:01.002.0003"
+      },
+      "right": {
+        "family": "string",
+        "raw": "app:1.2.3"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/9/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "app"
+      },
+      "right": {
+        "family": "string",
+        "raw": "1.2.3:app:1.0.0"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/10/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "reg:5000/app:1.0.0"
+      },
+      "right": {
+        "family": "string",
+        "raw": "reg:5000/app:1.1.0"
+      }
+    },
+    {
+      "path": "/spec/template/spec/containers/11/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": ":1.0.0"
+      },
+      "right": {
+        "family": "string",
+        "raw": "1.2.3"
+      }
+    }
+  ]
+}

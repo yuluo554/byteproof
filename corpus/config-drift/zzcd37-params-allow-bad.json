@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "cosmetic"
+    }
+  ],
+  "params": {
+    "allow_indeterminate": "yes"
+  }
+}

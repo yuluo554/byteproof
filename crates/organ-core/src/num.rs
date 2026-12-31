@@ -8,7 +8,11 @@ pub fn py_format_fixed(v: f64, digits: usize) -> String {
         return "nan".to_string();
     }
     if v.is_infinite() {
-        return if v > 0.0 { "inf".to_string() } else { "-inf".to_string() };
+        return if v > 0.0 {
+            "inf".to_string()
+        } else {
+            "-inf".to_string()
+        };
     }
     format!("{:.*}", digits, v)
 }

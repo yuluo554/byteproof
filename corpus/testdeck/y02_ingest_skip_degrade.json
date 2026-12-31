@@ -1,0 +1,36 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "bad/syntax.xml",
+   "xml": "<testsuites>"
+  },
+  {
+   "display_path": "bad/syntax2.xml",
+   "xml": "<testsuites>"
+  },
+  {
+   "display_path": "ok/named.xml",
+   "file_name": "junit.xml",
+   "xml": "<testsuites name=\"\" timestamp=\"t\"><testsuite name=\"s\"><testcase name=\"a\" time=\"x\"/><testcase/><testcase name=\"b\" time=\"y\"/></testsuite></testsuites>"
+  },
+  {
+   "display_path": "ok/bytes.xml",
+   "bytes_b64": "PHRlc3RzdWl0ZXMgbmFtZT0iIiBicmFuY2g9ImZlYXQiIGNvbW1pdD0iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiIgY2lfcnVuX2lkPSIyIj48dGVzdHN1aXRlIG5hbWU9InMiPjx0ZXN0Y2FzZSBuYW1lPSJhIi8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg=="
+  },
+  {
+   "display_path": "empty.xml",
+   "xml": "   "
+  },
+  {
+   "display_path": "enc.xml",
+   "bytes_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSL/Ii8+"
+  }
+ ],
+ "missing_paths": [
+  "/nope",
+  "rel/x.xml",
+  3
+ ],
+ "window": 3
+}

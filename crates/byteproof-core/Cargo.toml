@@ -8,4 +8,5 @@ rust-version.workspace = true
 
 [dependencies]
 organ-core = { path = "../organ-core" }
+regex = "1"
 sha2 = "0.10"

@@ -1,0 +1,79 @@
+{
+ "mode": "flaky",
+ "histories": [
+  {
+   "case_id": 1,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "fail"
+    ],
+    [
+     3,
+     "fail"
+    ]
+   ],
+   "rules": {
+    "min_fail_rate": "1/3",
+    "max_fail_rate": "2/3",
+    "min_transitions": 1
+   }
+  },
+  {
+   "case_id": 2,
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "fail"
+    ],
+    [
+     3,
+     "pass"
+    ],
+    [
+     4,
+     "fail"
+    ],
+    [
+     5,
+     "pass"
+    ],
+    [
+     6,
+     "fail"
+    ],
+    [
+     7,
+     "fail"
+    ]
+   ],
+   "rules": {
+    "min_fail_rate": "0.42857142857142857142857142857142",
+    "min_transitions": 4
+   }
+  },
+  {
+   "case_id": 3,
+   "series": [
+    [
+     1,
+     "fail"
+    ]
+   ],
+   "rules": {
+    "min_runs_for_flaky": 1,
+    "min_transitions": 1,
+    "min_fail_rate": "0",
+    "max_fail_rate": "1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "mode": "check",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "1.0.0",
+    "type": "module",
+    "exports": {
+     ".": "./multi.cjs",
+     "./e1": "./esm1.mjs",
+     "./e3": "./esm3.mjs",
+     "./e4": "./esm4.mjs",
+     "./c2": "./cjs2.cjs",
+     "./c3": "./cjs3.cjs",
+     "./empty": "./empty.mjs",
+     "./re1": "./re1.mjs",
+     "./deep": "./sub/deep.mjs",
+     "./bt": "./badtype.js"
+    },
+    "files": {
+     "multi.cjs": {
+      "text": "/* top */\nmodule.exports = {\n  a,\n  b: 2,\n  async c,\n  function d,\n  ...spread,\n};\nconst tail = 1;\n",
+      "type": "commonjs"
+     },
+     "esm1.mjs": {
+      "text": "export { alpha, beta as gamma, default as delta };\nexport { type T1, type T2 as T3, real };\nexport async function af() {}\nexport let lv = 1;\nexport var vv = 2;\nexport * as ns from \"./esm2.mjs\";\nexport { z1 } from \"./esm2.mjs\";\nexport \"str\";\n",
+      "type": "module"
+     },
+     "esm2.mjs": {
+      "text": "export const z1 = 1;\nexport const z2 = 2;\n",
+      "type": "module"
+     },
+     "esm3.mjs": {
+      "text": "export { a } from \"external-pkg\";\n",
+      "type": "module"
+     },
+     "esm4.mjs": {
+      "text": "export * from \"external-pkg\";\nexport const loc = 1;\n",
+      "type": "module"
+     },
+     "cjs2.cjs": {
+      "text": "Object.defineProperty(exports, 'x1', { get: () => 1 });\nObject.defineProperty(module.exports, \"x2\", { value: 2 });\nexports[\"x3\"] = 3;\nexports.x4 = 4;\nexports.$dollar = 5;\nexports._under = 6;\n",
+      "type": "commonjs"
+     },
+     "cjs3.cjs": {
+      "text": "var _a = require('./cjs2.cjs'); var _b = require('./multi.cjs');\nObject.keys( _a ).forEach(k => exports[k] = _a[k]);\n",
+      "type": "commonjs"
+     },
+     "empty.mjs": {
+      "text": "// nothing exported\nconst x = 1;\n",
+      "type": "module"
+     },
+     "re1.mjs": {
+      "text": "export * from \"./sub/../esm2.mjs\";\n",
+      "type": "module"
+     },
+     "sub/deep.mjs": {
+      "text": "export * from \"../esm2.mjs\";\n",
+      "type": "module"
+     },
+     "badtype.js": {
+      "text": "export const t = 1;\n",
+      "type": "commonjs"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import { a, b, c, d, spread } from \"p\";\nimport { alpha, gamma, delta, real, af, lv, vv, ns, z1 } from \"p/e1\";\nimport { z1 } from \"p/e3\";\nimport { loc } from \"p/e4\";\nimport { x1, x2, x3, x4, $dollar, _under } from \"p/c2\";\nimport { x1, x3, a } from \"p/c3\";\nimport { z2 } from \"p/re1\";\nimport { z2 } from \"p/deep\";\nimport { t } from \"p/bt\";\n"
+  },
+  {
+   "file": "b.cjs",
+   "text": "const { x1, x4 } = require(\"p/c2\");\nconst { a, spread } = require(\"p\");\nconst e = require(\"p/empty\");\n"
+  }
+ ]
+}

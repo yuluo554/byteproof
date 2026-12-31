@@ -1,0 +1,184 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1h30m"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/1/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1.5h"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/2/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "500ms"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/3/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1us"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/4/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1µs"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/5/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1μs"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/6/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "-1s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/7/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "0"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/8/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "0s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/9/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "+0s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/10/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "100ns"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/11/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1h0m0s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/12/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1."
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/13/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "2m"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    },
+    {
+      "path": "/spec/containers/14/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "0.5s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "1s"
+      }
+    }
+  ]
+}

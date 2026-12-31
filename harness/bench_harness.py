@@ -188,6 +188,7 @@ def run_pure_rust(impl, tokens, env, spec):
     exe = expand(impl["inproc_exe"], tokens)
     cmd = [
         exe, "--mode", "pure", "--n", str(spec.get("n", 1000)),
+        "--organ", spec["organ"],
         "--input", expand(spec["input"], tokens),
         "--basis", expand(spec["basis"], tokens),
     ]

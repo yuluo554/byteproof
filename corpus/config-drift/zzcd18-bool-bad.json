@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "maybe"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "true"
+      }
+    }
+  ]
+}

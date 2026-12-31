@@ -1,0 +1,226 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "u#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Update",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t"
+            },
+            "expressions": [
+              {
+                "t": "e",
+                "c": "Column",
+                "args": {
+                  "this": {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "a"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "a"
+                  },
+                  "table": {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "t"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "t"
+                  }
+                },
+                "name": "a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 1,
+      "statement_id": "d#1",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Delete",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 2,
+      "statement_id": "x#2",
+      "ast": [
+        {
+          "t": "e",
+          "c": "TruncateTable",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 3,
+      "statement_id": "c#3",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Copy",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 4,
+      "statement_id": "m#4",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Command",
+          "args": {
+            "this": {
+              "t": "s",
+              "v": "VACUUM"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "src.sql",
+      "index": 5,
+      "statement_id": "e#5",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Execute",
+          "args": {
+            "this": {
+              "t": "s",
+              "v": "CALL"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

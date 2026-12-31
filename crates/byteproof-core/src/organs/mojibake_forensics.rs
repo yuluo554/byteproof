@@ -9,5 +9,8 @@ use organ_core::json::JsonValue;
 use organ_core::ledger::Record;
 
 pub fn evaluate(_subject: &JsonValue, _basis: &Basis) -> Result<Vec<Record>, OrganError> {
-    Err(OrganError::contract("NotImplemented", "mojibake-forensics: not ported yet"))
+    Err(OrganError::contract(
+        "NotImplemented",
+        "mojibake-forensics: not ported yet",
+    ))
 }

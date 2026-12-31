@@ -1,0 +1,6 @@
+{
+ "mode": "ingest",
+ "files": [
+  "a.xml"
+ ]
+}

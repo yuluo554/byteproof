@@ -44,7 +44,10 @@ impl Pack {
         evaluate: EvaluateFn,
     ) -> Result<Pack, String> {
         if !valid_slug(slug) {
-            return Err(format!("器官 slug 非法（要求 ^[a-z][a-z0-9-]*$）：{}", py_repr_str(slug)));
+            return Err(format!(
+                "器官 slug 非法（要求 ^[a-z][a-z0-9-]*$）：{}",
+                py_repr_str(slug)
+            ));
         }
         for (name, value) in [("version", version), ("summary", summary)] {
             if value.trim().is_empty() {
@@ -71,7 +74,12 @@ impl Pack {
             ("summary", JsonValue::str(self.summary.clone())),
             (
                 "input_fields",
-                JsonValue::Array(self.input_fields.iter().map(|f| JsonValue::str(f.clone())).collect()),
+                JsonValue::Array(
+                    self.input_fields
+                        .iter()
+                        .map(|f| JsonValue::str(f.clone()))
+                        .collect(),
+                ),
             ),
         ])
     }
@@ -84,7 +92,9 @@ pub struct Registry {
 
 impl Registry {
     pub fn new() -> Registry {
-        Registry { packs: BTreeMap::new() }
+        Registry {
+            packs: BTreeMap::new(),
+        }
     }
 
     /// Duplicate slug is an error, like the legacy `register(pack, replace=False)`.

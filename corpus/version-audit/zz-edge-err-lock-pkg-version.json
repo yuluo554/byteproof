@@ -1,0 +1,26 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "e",
+    "deps": {
+      "dependencies": {},
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/a",
+        "name": "a",
+        "version": true
+      }
+    ],
+    "root_manifest_deps": {},
+    "root_optional_deps": {}
+  }
+}

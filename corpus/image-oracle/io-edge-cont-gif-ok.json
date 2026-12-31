@@ -1,0 +1,10 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "gif",
+    "frames": [],
+    "gif_blocks": [
+      "GCE"
+    ]
+  }
+}

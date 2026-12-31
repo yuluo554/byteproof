@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "headers": [
+        {
+          "name": "A",
+          "value": "yyyyyyyyyyyyyyyyyyyy"
+        }
+      ],
+      "body": ""
+    }
+  ],
+  "params": {
+    "max_header_line_octets": 10,
+    "max_depth": 10
+  }
+}

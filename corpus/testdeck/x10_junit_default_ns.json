@@ -1,0 +1,5 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites xmlns=\"urn:x\" name=\"\"><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>",
+ "file_name": "weird.xml"
+}
