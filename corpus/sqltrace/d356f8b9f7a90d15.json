@@ -1,0 +1,92 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "d.sql",
+      "index": 0,
+      "statement_id": "d.sql#0",
+      "dialect": "postgres",
+      "sql_text": "TRUNCATE t",
+      "ast": [
+        {
+          "t": "e",
+          "c": "TruncateTable",
+          "args": {
+            "expressions": [
+              {
+                "t": "e",
+                "c": "Table",
+                "args": {
+                  "this": {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "t"
+                      }
+                    }
+                  },
+                  "db": null,
+                  "catalog": null
+                },
+                "name": "t"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "loader_diagnostics": [
+    {
+      "file": "g1/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g2/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g3/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g4/corpus/a.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g4/corpus/b.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g5/corpus/v1.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g5/corpus_v2/v2.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "mode": "views",
+  "facts": {
+    "runs": [
+      {
+        "run_id": 1,
+        "branch": "main",
+        "commit_sha": "",
+        "ci_run_id": "1",
+        "started_at": "",
+        "framework": "pytest",
+        "source_path": "a"
+      },
+      {
+        "run_id": 2,
+        "branch": "main",
+        "commit_sha": "",
+        "ci_run_id": "2",
+        "started_at": "",
+        "framework": "pytest",
+        "source_path": "b"
+      }
+    ],
+    "cases": [],
+    "occurrences": [],
+    "suites": []
+  }
+}

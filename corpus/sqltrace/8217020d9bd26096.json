@@ -1,0 +1,55 @@
+{
+  "mode": "lineage",
+  "statements": [],
+  "loader_diagnostics": [
+    {
+      "file": "g1/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g2/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g3/corpus/src.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g4/corpus/a.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g4/corpus/b.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g5/corpus/v1.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    },
+    {
+      "file": "g5/corpus_v2/v2.sql",
+      "statement_index": 0,
+      "reason_code": "dialect_defaulted",
+      "message": "dialect defaulted to postgres",
+      "approximate": true
+    }
+  ]
+}

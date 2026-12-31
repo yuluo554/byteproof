@@ -1,0 +1,173 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "@fixture/bytes": "3.1.2",
+        "debug": "2.6.9",
+        "send": "0.18.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/@fixture/bytes",
+        "name": "@fixture/bytes",
+        "version": "3.1.2",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/debug",
+        "name": "debug",
+        "version": "2.6.9",
+        "deps": {
+          "ms": "2.0.0"
+        }
+      },
+      {
+        "path": "node_modules/@fixture/depd",
+        "name": "@fixture/depd",
+        "version": "2.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/destroy",
+        "name": "@fixture/destroy",
+        "version": "1.2.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/ee-first",
+        "name": "@fixture/ee-first",
+        "version": "1.1.1",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/encodeurl",
+        "name": "@fixture/encodeurl",
+        "version": "1.0.2",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/escape-html",
+        "name": "@fixture/escape-html",
+        "version": "1.0.3",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/etag",
+        "name": "@fixture/etag",
+        "version": "1.8.1",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/fresh",
+        "name": "@fixture/fresh",
+        "version": "0.5.2",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/http-errors",
+        "name": "@fixture/http-errors",
+        "version": "2.0.0",
+        "deps": {
+          "@fixture/depd": "2.0.0",
+          "@fixture/inherits": "2.0.4",
+          "@fixture/setprototypeof": "1.2.0",
+          "@fixture/statuses": "2.0.1",
+          "@fixture/toidentifier": "1.0.1"
+        }
+      },
+      {
+        "path": "node_modules/@fixture/inherits",
+        "name": "@fixture/inherits",
+        "version": "2.0.4",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/mime",
+        "name": "@fixture/mime",
+        "version": "1.6.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/ms",
+        "name": "ms",
+        "version": "2.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/on-finished",
+        "name": "@fixture/on-finished",
+        "version": "2.4.1",
+        "deps": {
+          "@fixture/ee-first": "1.1.1"
+        }
+      },
+      {
+        "path": "node_modules/@fixture/range-parser",
+        "name": "@fixture/range-parser",
+        "version": "1.2.1",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/send",
+        "name": "send",
+        "version": "0.18.0",
+        "deps": {
+          "debug": "2.6.9",
+          "@fixture/depd": "2.0.0",
+          "@fixture/destroy": "1.2.0",
+          "@fixture/encodeurl": "~1.0.2",
+          "@fixture/escape-html": "~1.0.3",
+          "@fixture/etag": "~1.8.1",
+          "@fixture/fresh": "0.5.2",
+          "@fixture/http-errors": "2.0.0",
+          "@fixture/mime": "1.6.0",
+          "ms": "2.1.3",
+          "@fixture/on-finished": "2.4.1",
+          "@fixture/range-parser": "~1.2.1",
+          "@fixture/statuses": "2.0.1"
+        }
+      },
+      {
+        "path": "node_modules/send/node_modules/ms",
+        "name": "ms",
+        "version": "2.1.3",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/setprototypeof",
+        "name": "@fixture/setprototypeof",
+        "version": "1.2.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/statuses",
+        "name": "@fixture/statuses",
+        "version": "2.0.1",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/@fixture/toidentifier",
+        "name": "@fixture/toidentifier",
+        "version": "1.0.1",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "@fixture/bytes": "3.1.2",
+      "debug": "2.6.9",
+      "send": "0.18.0"
+    },
+    "root_optional_deps": {}
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "mode": "cors_simulate_fetch",
+  "arguments": {
+    "credentials": "omit",
+    "is_preflight": false,
+    "method": "GET",
+    "mode": "same-origin",
+    "origin": "https://app.example.com",
+    "redirects": [
+      {
+        "headers": {},
+        "status": 302,
+        "url": "https://cdn.example.net/b"
+      }
+    ],
+    "request_headers": {},
+    "response": {
+      "headers": {
+        "Access-Control-Allow-Origin": "https://app.example.com"
+      },
+      "status": 200
+    },
+    "url": "https://api.example.com/a"
+  }
+}

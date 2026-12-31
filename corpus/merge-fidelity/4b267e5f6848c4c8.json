@@ -1,0 +1,10 @@
+{
+  "mode": "parity",
+  "as_of": "2026-01-15",
+  "side": [],
+  "candidates": [],
+  "worktree": {
+    "created": true,
+    "reason": "apply_fallback"
+  }
+}

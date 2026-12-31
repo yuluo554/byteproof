@@ -1,0 +1,35 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "1"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "2"
+        }
+      }
+    ]
+  },
+  "params": {
+    "budget": [
+      "T1"
+    ]
+  }
+}

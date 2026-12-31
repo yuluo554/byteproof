@@ -1,0 +1,12 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "headers": [
+        "x"
+      ],
+      "body": ""
+    }
+  ]
+}

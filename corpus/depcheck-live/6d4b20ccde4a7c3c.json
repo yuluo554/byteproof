@@ -1,0 +1,178 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "chalk": "^6.0.1",
+      "zod": "^4.6.7",
+      "date-fns": "^4.4.0"
+    },
+    "deps": {
+      "chalk": {
+        "name": "chalk",
+        "installed_version": "6.0.1",
+        "type": "module",
+        "exports": {
+          "types": "./source/index.d.ts",
+          "default": "./source/index.js"
+        },
+        "files": {
+          "source/index.js": {
+            "text": "const chalk = { red: 1, bold: 2 };\nexport default chalk;\n",
+            "type": "module"
+          }
+        },
+        "declared_range": "^6.0.1"
+      },
+      "zod": {
+        "name": "zod",
+        "installed_version": "4.6.7",
+        "type": "module",
+        "exports": {
+          "./package.json": "./package.json",
+          ".": {
+            "@zod/source": "./src/index.ts",
+            "types": "./index.d.cts",
+            "import": "./index.js",
+            "require": "./index.cjs"
+          },
+          "./mini": {
+            "@zod/source": "./src/mini/index.ts",
+            "types": "./mini/index.d.cts",
+            "import": "./mini/index.js",
+            "require": "./mini/index.cjs"
+          },
+          "./compile": {
+            "@zod/source": "./src/compile.ts",
+            "types": "./compile.d.cts",
+            "import": "./compile.js",
+            "require": "./compile.cjs"
+          },
+          "./locales": {
+            "@zod/source": "./src/locales/index.ts",
+            "types": "./locales/index.d.cts",
+            "import": "./locales/index.js",
+            "require": "./locales/index.cjs"
+          },
+          "./v3": {
+            "@zod/source": "./src/v3/index.ts",
+            "types": "./v3/index.d.cts",
+            "import": "./v3/index.js",
+            "require": "./v3/index.cjs"
+          },
+          "./v4": {
+            "@zod/source": "./src/v4/index.ts",
+            "types": "./v4/index.d.cts",
+            "import": "./v4/index.js",
+            "require": "./v4/index.cjs"
+          },
+          "./v4-mini": {
+            "@zod/source": "./src/v4-mini/index.ts",
+            "types": "./v4-mini/index.d.cts",
+            "import": "./v4-mini/index.js",
+            "require": "./v4-mini/index.cjs"
+          },
+          "./v4/mini": {
+            "@zod/source": "./src/v4/mini/index.ts",
+            "types": "./v4/mini/index.d.cts",
+            "import": "./v4/mini/index.js",
+            "require": "./v4/mini/index.cjs"
+          },
+          "./v4/core": {
+            "@zod/source": "./src/v4/core/index.ts",
+            "types": "./v4/core/index.d.cts",
+            "import": "./v4/core/index.js",
+            "require": "./v4/core/index.cjs"
+          },
+          "./v4/locales": {
+            "@zod/source": "./src/v4/locales/index.ts",
+            "types": "./v4/locales/index.d.cts",
+            "import": "./v4/locales/index.js",
+            "require": "./v4/locales/index.cjs"
+          },
+          "./v4/locales/*": {
+            "@zod/source": "./src/v4/locales/*",
+            "types": "./v4/locales/*",
+            "import": "./v4/locales/*",
+            "require": "./v4/locales/*"
+          }
+        },
+        "files": {
+          "index.js": {
+            "text": "export * from \"./v4/core.mjs\";\n",
+            "type": "module"
+          },
+          "v4/core.mjs": {
+            "text": "export const z = null;\nexport const ZodError = null;\nexport const string = null;\n",
+            "type": "module"
+          },
+          "index.cjs": {
+            "text": "__exportStar(require(\"./v4/core.cjs\"), exports);\n",
+            "type": "commonjs"
+          },
+          "v4/core.cjs": {
+            "text": "exports.z = null;\nexports.ZodError = null;\nexports.string = null;\n",
+            "type": "commonjs"
+          },
+          "package.json": {
+            "text": "{\"name\": \"zod\", \"version\": \"4.6.7\", \"type\": \"module\", \"exports\": {\"./package.json\": \"./package.json\", \".\": {\"@zod/source\": \"./src/index.ts\", \"types\": \"./index.d.cts\", \"import\": \"./index.js\", \"require\": \"./index.cjs\"}, \"./mini\": {\"@zod/source\": \"./src/mini/index.ts\", \"types\": \"./mini/index.d.cts\", \"import\": \"./mini/index.js\", \"require\": \"./mini/index.cjs\"}, \"./compile\": {\"@zod/source\": \"./src/compile.ts\", \"types\": \"./compile.d.cts\", \"import\": \"./compile.js\", \"require\": \"./compile.cjs\"}, \"./locales\": {\"@zod/source\": \"./src/locales/index.ts\", \"types\": \"./locales/index.d.cts\", \"import\": \"./locales/index.js\", \"require\": \"./locales/index.cjs\"}, \"./v3\": {\"@zod/source\": \"./src/v3/index.ts\", \"types\": \"./v3/index.d.cts\", \"import\": \"./v3/index.js\", \"require\": \"./v3/index.cjs\"}, \"./v4\": {\"@zod/source\": \"./src/v4/index.ts\", \"types\": \"./v4/index.d.cts\", \"import\": \"./v4/index.js\", \"require\": \"./v4/index.cjs\"}, \"./v4-mini\": {\"@zod/source\": \"./src/v4-mini/index.ts\", \"types\": \"./v4-mini/index.d.cts\", \"import\": \"./v4-mini/index.js\", \"require\": \"./v4-mini/index.cjs\"}, \"./v4/mini\": {\"@zod/source\": \"./src/v4/mini/index.ts\", \"types\": \"./v4/mini/index.d.cts\", \"import\": \"./v4/mini/index.js\", \"require\": \"./v4/mini/index.cjs\"}, \"./v4/core\": {\"@zod/source\": \"./src/v4/core/index.ts\", \"types\": \"./v4/core/index.d.cts\", \"import\": \"./v4/core/index.js\", \"require\": \"./v4/core/index.cjs\"}, \"./v4/locales\": {\"@zod/source\": \"./src/v4/locales/index.ts\", \"types\": \"./v4/locales/index.d.cts\", \"import\": \"./v4/locales/index.js\", \"require\": \"./v4/locales/index.cjs\"}, \"./v4/locales/*\": {\"@zod/source\": \"./src/v4/locales/*\", \"types\": \"./v4/locales/*\", \"import\": \"./v4/locales/*\", \"require\": \"./v4/locales/*\"}}}",
+            "type": null
+          }
+        },
+        "declared_range": "^4.6.7"
+      },
+      "date-fns": {
+        "name": "date-fns",
+        "installed_version": "4.4.0",
+        "type": "module",
+        "exports": {
+          ".": {
+            "import": "./index.js",
+            "require": "./index.cjs"
+          }
+        },
+        "files": {
+          "index.js": {
+            "text": "export * from \"./dates.js\";\nexport * from \"./locale.js\";\n",
+            "type": "module"
+          },
+          "dates.js": {
+            "text": "export const addDays = 1;\nexport const subDays = 2;\n",
+            "type": "module"
+          },
+          "locale.js": {
+            "text": "export const enUS = 1;\n",
+            "type": "module"
+          },
+          "index.cjs": {
+            "text": "var _d = require(\"./dates.cjs\");\nObject.keys(_d).forEach(function (k) { exports[k] = _d[k]; });\n",
+            "type": "commonjs"
+          },
+          "dates.cjs": {
+            "text": "exports.addDays = 1;\nexports.subDays = 2;\n",
+            "type": "commonjs"
+          }
+        },
+        "declared_range": "^4.4.0"
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/chalk.mjs",
+      "text": "import { notARealExport } from \"chalk\";\nmodule.exports = { notARealExport };\n"
+    },
+    {
+      "file": "src/chalk.cjs",
+      "text": "const { red } = require(\"chalk\");\nmodule.exports = { red };\n"
+    },
+    {
+      "file": "src/zod.mjs",
+      "text": "import { notARealExport } from \"zod\";\nmodule.exports = { notARealExport };\n"
+    },
+    {
+      "file": "src/date-fns.mjs",
+      "text": "import { notARealExport } from \"date-fns\";\nmodule.exports = { notARealExport };\n"
+    }
+  ]
+}

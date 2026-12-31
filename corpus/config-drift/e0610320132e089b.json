@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    }
+  ]
+}

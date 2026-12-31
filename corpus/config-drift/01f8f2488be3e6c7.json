@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "5"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    }
+  ]
+}

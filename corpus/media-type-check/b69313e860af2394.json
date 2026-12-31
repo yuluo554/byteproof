@@ -1,0 +1,20 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "boundary": null,
+      "headers": [
+        {
+          "name": "Content-Disposition",
+          "value": "inline; filename=\"a.png\""
+        },
+        {
+          "name": "Content-ID",
+          "value": "<a@example.com>"
+        }
+      ],
+      "body": ""
+    }
+  ]
+}

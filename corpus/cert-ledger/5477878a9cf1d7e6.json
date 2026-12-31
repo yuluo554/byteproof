@@ -1,0 +1,28 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [
+      {
+        "path": "pki/store.p12",
+        "format": "pkcs12",
+        "has_private_key": false,
+        "password": null,
+        "unreadable": null,
+        "entries": [
+          {
+            "entry_type": "certificate"
+          },
+          {
+            "entry_type": "certificate"
+          }
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  "as_of": 1900000000
+}

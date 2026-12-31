@@ -1,0 +1,39 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "send": "^0.19.2",
+        "ghost": "^1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/send",
+        "name": "send",
+        "version": "0.18.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/stray",
+        "name": "stray",
+        "version": "9.9.9",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "send": "^0.19.2",
+      "ghost": "^1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

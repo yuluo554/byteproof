@@ -1,0 +1,13 @@
+{
+  "mode": "flaky",
+  "histories": [
+    {
+      "series": [
+        [
+          1,
+          "nope"
+        ]
+      ]
+    }
+  ]
+}

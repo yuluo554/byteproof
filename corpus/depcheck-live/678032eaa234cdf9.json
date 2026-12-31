@@ -1,0 +1,34 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": "^1.0.0"
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "demo-pkg",
+        "installed_version": "1.0.3",
+        "type": "module",
+        "exports": {
+          ".": {
+            "import": "./index.mjs",
+            "require": "./index.cjs"
+          }
+        },
+        "files": {
+          "index.mjs": {
+            "text": "export const n00 = 1;\nexport const n01 = 1;\nexport const n02 = 1;\nexport const n03 = 1;\nexport const n04 = 1;\nexport const n05 = 1;\nexport const n06 = 1;\nexport const n07 = 1;\nexport const n08 = 1;\nexport const n09 = 1;\nexport const n10 = 1;\nexport const n11 = 1;\nexport const n12 = 1;\nexport const n13 = 1;\nexport const n14 = 1;\nexport const n15 = 1;\nexport const n16 = 1;\nexport const n17 = 1;\nexport const n18 = 1;\nexport const n19 = 1;\nexport const n20 = 1;\nexport const n21 = 1;\nexport const n22 = 1;\nexport const n23 = 1;\nexport const n24 = 1;\nexport const n25 = 1;\nexport const n26 = 1;\nexport const n27 = 1;\nexport const n28 = 1;\nexport const n29 = 1;\n",
+            "type": "module"
+          }
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import { notThere } from \"demo-pkg\";\n"
+    }
+  ]
+}

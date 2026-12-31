@@ -1,0 +1,11 @@
+[package]
+name = "byteproof-core"
+description = "Rust rewrite of the byteproof deterministic rule engine: 15 organs + R2 artifact acceptance workflow."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+organ-core = { path = "../organ-core" }
+sha2 = "0.10"

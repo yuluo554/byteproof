@@ -1,0 +1,12 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [],
+    "diagnostics": []
+  },
+  "as_of": "not-a-time"
+}

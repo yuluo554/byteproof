@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": [
+      "资源·收缩"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mode": "coverage-diff",
+  "required_text": "中",
+  "source_cmap": {
+    "23383": "x"
+  },
+  "options": {
+    "strict_source": true
+  }
+}

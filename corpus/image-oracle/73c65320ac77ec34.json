@@ -1,0 +1,29 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "jpeg",
+    "width": 4000,
+    "height": 3000,
+    "exif": [],
+    "xmp": null,
+    "frames": [],
+    "icc": {
+      "present": true,
+      "carrier": "iCCP",
+      "declared_segments": 1,
+      "segments_seen": [
+        1
+      ],
+      "compressed": true,
+      "header": {
+        "size": 128,
+        "declared_size": 128,
+        "class": "mntr",
+        "space": "RGB ",
+        "pcs": "XYZ ",
+        "signature": "acsp",
+        "intent": 0
+      }
+    }
+  }
+}

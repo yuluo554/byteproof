@@ -94,3 +94,6 @@ Thumbs.db
 !fixtures/**/expected.json
 !docs/**/*.md
 !docs/demo/*.gif
+# ---------- Rust ----------
+target/
+**/*.rs.bk

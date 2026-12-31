@@ -1,0 +1,15 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "a.md",
+      "text": "é›…\n"
+    }
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": [
+    "a.md"
+  ]
+}

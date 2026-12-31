@@ -1,0 +1,87 @@
+{
+  "mode": "conflict",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "a": "^1.0.0",
+        "b": "^1.0.0",
+        "c": "^1.0.0",
+        "d": "^1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/a",
+        "name": "a",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/a/node_modules/shared",
+        "name": "shared",
+        "version": "1.2.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/b",
+        "name": "b",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^1.5.0"
+        }
+      },
+      {
+        "path": "node_modules/b/node_modules/shared",
+        "name": "shared",
+        "version": "1.6.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/c",
+        "name": "c",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^1.8.0"
+        }
+      },
+      {
+        "path": "node_modules/c/node_modules/shared",
+        "name": "shared",
+        "version": "1.9.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/d",
+        "name": "d",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^3.0.0"
+        }
+      },
+      {
+        "path": "node_modules/d/node_modules/shared",
+        "name": "shared",
+        "version": "3.0.0",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "a": "^1.0.0",
+      "b": "^1.0.0",
+      "c": "^1.0.0",
+      "d": "^1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

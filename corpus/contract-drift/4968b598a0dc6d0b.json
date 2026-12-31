@@ -1,0 +1,13 @@
+{
+  "differences": [
+    {
+      "kind": "default_changed",
+      "format": "proto",
+      "direction": "BACKWARD_OK",
+      "stable_path": "message.User.field.name"
+    }
+  ],
+  "params": {
+    "deploy_order": "replay"
+  }
+}

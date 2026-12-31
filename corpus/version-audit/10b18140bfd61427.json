@@ -1,0 +1,71 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "send": "^0.19.2",
+        "loose": ">=1.0.0",
+        "wild": "*",
+        "empty": ">=1.0.0 <1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/send",
+        "name": "send",
+        "version": "0.18.0",
+        "deps": {
+          "ms": "2.1.3"
+        }
+      },
+      {
+        "path": "node_modules/send/node_modules/ms",
+        "name": "ms",
+        "version": "2.1.3",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/loose",
+        "name": "loose",
+        "version": "1.5.0",
+        "deps": {
+          "ms": "2.0.0"
+        }
+      },
+      {
+        "path": "node_modules/loose/node_modules/ms",
+        "name": "ms",
+        "version": "2.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/wild",
+        "name": "wild",
+        "version": "3.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/empty",
+        "name": "empty",
+        "version": "1.0.0",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "send": "^0.19.2",
+      "loose": ">=1.0.0",
+      "wild": "*",
+      "empty": ">=1.0.0 <1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

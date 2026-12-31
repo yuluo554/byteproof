@@ -1,0 +1,11 @@
+{
+  "differences": [
+    {
+      "kind": "type_changed",
+      "format": "proto",
+      "direction": "FORWARD_OK",
+      "stable_path": "message.User.field.name",
+      "detail": "union_widened"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": "^1.0.0"
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "demo-pkg",
+        "installed_version": "1.0.3",
+        "type": null,
+        "exports": {
+          ".": "./index.cjs"
+        },
+        "files": {
+          "index.cjs": {
+            "text": "module.exports = someFactory();\n",
+            "type": "commonjs"
+          }
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.cjs",
+      "text": "const ns = require(\"demo-pkg\").thing;\n"
+    }
+  ]
+}

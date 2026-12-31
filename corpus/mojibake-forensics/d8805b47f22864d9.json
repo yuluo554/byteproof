@@ -1,0 +1,19 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "clean/en-01.md",
+      "text": "hello\n"
+    }
+  ],
+  "baseline": {
+    "files": [
+      {
+        "path": "polluted/gone.md"
+      }
+    ]
+  },
+  "existing_paths": [
+    "clean/en-01.md"
+  ]
+}

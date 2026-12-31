@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "registry.io/app:1.0.0"
+      },
+      "right": {
+        "family": "string",
+        "raw": "registry.io/app:2.0.0"
+      }
+    }
+  ]
+}

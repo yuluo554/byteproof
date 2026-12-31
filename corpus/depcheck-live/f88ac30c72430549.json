@@ -1,0 +1,16 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {},
+    "deps": {}
+  },
+  "sources": [],
+  "input_gaps": [
+    {
+      "kind": "UNREADABLE_FILE",
+      "file": "src/broken.cjs",
+      "detail": "EACCES"
+    }
+  ]
+}

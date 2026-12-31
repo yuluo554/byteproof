@@ -1,0 +1,8 @@
+{
+  "differences": [
+    {
+      "kind": "field_removed",
+      "format": "yaml"
+    }
+  ]
+}

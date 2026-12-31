@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "boundary": null,
+      "headers": [
+        {
+          "name": "Subject",
+          "value": "=?utf-8?B?AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?="
+        }
+      ],
+      "body": ""
+    }
+  ],
+  "params": {
+    "max_encoded_word_chars": 60
+  }
+}

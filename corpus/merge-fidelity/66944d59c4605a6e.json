@@ -1,0 +1,25 @@
+{
+  "mode": "fidelity",
+  "as_of": "2026-01-15",
+  "merges": [
+    {
+      "merge_oid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "parents": [
+        "1111111111111111111111111111111111111111",
+        "2222222222222222222222222222222222222222",
+        "3333333333333333333333333333333333333333"
+      ],
+      "merge_base": "4444444444444444444444444444444444444444",
+      "recorded_tree": "5555555555555555555555555555555555555555",
+      "mechanical_tree": "6666666666666666666666666666666666666666",
+      "mechanical_conflict": false,
+      "recorded_blobs": {},
+      "mechanical_blobs": {},
+      "tree_diff_text": "",
+      "payload_text": "",
+      "gitattributes_text": null
+    }
+  ],
+  "patch_ids": {},
+  "later_patch_ids": {}
+}

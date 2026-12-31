@@ -1,0 +1,19 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "clean/a.md",
+      "text": "ok\n"
+    }
+  ],
+  "baseline": {
+    "files": [
+      {
+        "path": "clean/gone.md"
+      }
+    ]
+  },
+  "existing_paths": [
+    "clean/a.md"
+  ]
+}

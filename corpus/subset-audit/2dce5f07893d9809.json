@@ -1,0 +1,15 @@
+{
+  "mode": "coverage-diff",
+  "source_cmap": {},
+  "subset_cmap": null,
+  "source_cmap_facts": {
+    "reason": "no_unicode_cmap",
+    "subtables": [
+      [
+        1,
+        0,
+        0
+      ]
+    ]
+  }
+}

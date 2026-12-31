@@ -1,0 +1,38 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": "^1.0.0"
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "demo-pkg",
+        "installed_version": "1.0.3",
+        "type": "module",
+        "exports": {
+          ".": {
+            "import": "./index.js",
+            "require": "./index.js"
+          }
+        },
+        "files": {
+          "index.js": {
+            "text": "export * from \"./dates.js\";\nexport * from \"./missing-branch.js\";\n",
+            "type": "module"
+          },
+          "dates.js": {
+            "text": "export const addDays = 1;\n",
+            "type": "module"
+          }
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import { addDays } from \"demo-pkg\";\n"
+    }
+  ]
+}

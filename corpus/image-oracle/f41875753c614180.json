@@ -1,0 +1,18 @@
+{
+  "mode": "double-rotate",
+  "facts": {
+    "kind": "jpeg",
+    "width": 4000,
+    "height": 3000,
+    "exif": [
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 6,
+        "offset": 128
+      }
+    ],
+    "xmp": null,
+    "frames": []
+  }
+}

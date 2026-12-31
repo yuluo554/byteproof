@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {
+      "path": "0.0.0",
+      "content_type": "text/plain",
+      "boundary": null,
+      "headers": [],
+      "body": ""
+    }
+  ],
+  "params": {
+    "max_depth": 3
+  }
+}

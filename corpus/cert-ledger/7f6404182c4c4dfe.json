@@ -1,0 +1,28 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [
+      {
+        "spki_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "key_algo": "rsa",
+        "key_bits": 2048,
+        "curve": null,
+        "encrypted": false,
+        "paired_cert_fingerprint": null,
+        "sources": [
+          {
+            "kind": "file",
+            "path": "pki/z.key",
+            "posix_mode": "644"
+          }
+        ]
+      }
+    ],
+    "containers": [],
+    "diagnostics": []
+  },
+  "as_of": 1900000000
+}

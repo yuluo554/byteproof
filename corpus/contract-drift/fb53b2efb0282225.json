@@ -1,0 +1,13 @@
+{
+  "differences": [
+    {
+      "kind": "field_removed",
+      "format": "avro",
+      "direction": "FORWARD_OK",
+      "stable_path": "message.User.field.name"
+    }
+  ],
+  "params": {
+    "deploy_order": "replay"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/metadata/x",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    }
+  ]
+}

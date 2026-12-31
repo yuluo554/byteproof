@@ -1,0 +1,45 @@
+{
+  "mode": "conflict",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "react": "^18.0.0",
+        "widget": "1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/react",
+        "name": "react",
+        "version": "18.2.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/widget",
+        "name": "widget",
+        "version": "1.0.0",
+        "deps": {},
+        "peer_deps": {
+          "react": "^17.0.0"
+        }
+      }
+    ],
+    "root_manifest_deps": {
+      "react": "^18.0.0",
+      "widget": "1.0.0"
+    },
+    "root_optional_deps": {}
+  },
+  "options": {
+    "ignore_peer": true
+  }
+}

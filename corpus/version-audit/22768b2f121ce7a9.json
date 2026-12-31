@@ -1,0 +1,31 @@
+{
+  "mode": "lock-manifest",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "lib": "file:../lib"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/lib",
+        "name": "lib",
+        "version": null,
+        "link": true
+      }
+    ],
+    "root_manifest_deps": {
+      "lib": "file:../lib"
+    },
+    "root_optional_deps": {}
+  }
+}

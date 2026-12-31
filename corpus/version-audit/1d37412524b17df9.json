@@ -1,0 +1,231 @@
+{
+  "mode": "dedupe",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "p00": "^1.0.0",
+        "p01": "^1.0.0",
+        "p02": "^1.0.0",
+        "p03": "^1.0.0",
+        "p04": "^1.0.0",
+        "p05": "^1.0.0",
+        "p06": "^1.0.0",
+        "p07": "^1.0.0",
+        "p08": "^1.0.0",
+        "p09": "^1.0.0",
+        "p10": "^1.0.0",
+        "p11": "^1.0.0",
+        "q": "^1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/p00",
+        "name": "p00",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p00/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p01",
+        "name": "p01",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p01/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p02",
+        "name": "p02",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p02/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p03",
+        "name": "p03",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p03/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p04",
+        "name": "p04",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p04/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p05",
+        "name": "p05",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p05/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p06",
+        "name": "p06",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p06/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p07",
+        "name": "p07",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p07/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p08",
+        "name": "p08",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p08/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p09",
+        "name": "p09",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p09/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p10",
+        "name": "p10",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p10/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/p11",
+        "name": "p11",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "1.0.0"
+        }
+      },
+      {
+        "path": "node_modules/p11/node_modules/shared",
+        "name": "shared",
+        "version": "1.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/q",
+        "name": "q",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^1.5.0"
+        }
+      },
+      {
+        "path": "node_modules/q/node_modules/shared",
+        "name": "shared",
+        "version": "1.5.0",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "p00": "^1.0.0",
+      "p01": "^1.0.0",
+      "p02": "^1.0.0",
+      "p03": "^1.0.0",
+      "p04": "^1.0.0",
+      "p05": "^1.0.0",
+      "p06": "^1.0.0",
+      "p07": "^1.0.0",
+      "p08": "^1.0.0",
+      "p09": "^1.0.0",
+      "p10": "^1.0.0",
+      "p11": "^1.0.0",
+      "q": "^1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "mode": "views",
+  "facts": {
+    "runs": [
+      {
+        "run_id": 1,
+        "branch": "main",
+        "commit_sha": "",
+        "ci_run_id": "1",
+        "started_at": "",
+        "framework": "pytest",
+        "source_path": "a"
+      }
+    ],
+    "cases": [
+      {
+        "case_id": 1,
+        "suite_name": "s",
+        "classname": "c",
+        "name": "a"
+      }
+    ],
+    "occurrences": [
+      {
+        "run_id": 1,
+        "case_id": 1,
+        "status": "fail",
+        "time_ms": 1200,
+        "failure_type": "",
+        "failure_message": "",
+        "stack_first_line": ""
+      }
+    ],
+    "suites": [
+      {
+        "suite_id": 1,
+        "run_id": 1,
+        "name": "s",
+        "source_path": "",
+        "time_ms": null,
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  }
+}

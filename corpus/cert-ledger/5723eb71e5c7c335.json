@@ -1,0 +1,13 @@
+{
+  "mode": "containers",
+  "containers": [
+    {
+      "path": "pki/store.p12",
+      "format": "pkcs12",
+      "has_private_key": false,
+      "password": "empty",
+      "unreadable": null,
+      "entries": []
+    }
+  ]
+}

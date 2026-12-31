@@ -1,0 +1,10 @@
+{
+  "differences": [
+    {
+      "kind": "field_removed",
+      "format": "proto",
+      "direction": "SIDEWAYS",
+      "stable_path": "message.User.field.name"
+    }
+  ]
+}

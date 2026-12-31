@@ -1,0 +1,26 @@
+{
+  "mode": "ledger",
+  "as_of": "2026-01-15",
+  "find_object_available": true,
+  "revert_bodies": [
+    {
+      "oid": "r1",
+      "body": "Merge-based revert\n\nThis reverts commit deadbee.\n"
+    }
+  ],
+  "commit_facts": {
+    "r1": {
+      "u0_patchid": "A"
+    },
+    "deadbee": {
+      "reversed_patch_id": "A",
+      "u0_patchid": "ORG"
+    }
+  },
+  "later_facts": [
+    {
+      "oid": "n1",
+      "patch_id": "ORG"
+    }
+  ]
+}

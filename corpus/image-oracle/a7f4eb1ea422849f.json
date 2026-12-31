@@ -1,0 +1,18 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "png",
+    "width": 4000,
+    "height": 3000,
+    "exif": [],
+    "xmp": null,
+    "frames": [],
+    "png": {
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ]
+    }
+  }
+}

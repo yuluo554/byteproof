@@ -1,0 +1,15 @@
+[package]
+name = "byteproof-cli"
+description = "byteproof CLI (list / check / pack / receipt) — Rust rewrite."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "byteproof"
+path = "src/main.rs"
+
+[dependencies]
+byteproof-core = { path = "../byteproof-core" }
+organ-core = { path = "../organ-core" }
