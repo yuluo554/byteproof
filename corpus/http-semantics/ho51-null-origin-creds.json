@@ -1,0 +1,17 @@
+{
+  "mode": "cors_evaluate",
+  "arguments": {
+    "method": "GET",
+    "url": "https://api.example.com/x",
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true"
+      }
+    },
+    "is_preflight": false,
+    "origin": "null",
+    "credentials": "include"
+  }
+}

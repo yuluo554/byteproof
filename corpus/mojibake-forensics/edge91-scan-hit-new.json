@@ -1,0 +1,13 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "a.txt",
+      "text": "ok\né›…é›…\nend"
+    }
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": []
+}

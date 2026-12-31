@@ -1,0 +1,12 @@
+{
+  "mode": "cache_evaluate",
+  "arguments": {
+    "response_headers": {
+      "cache-control": "max-age=60"
+    },
+    "stored": {
+      "stored_at": "2024-02-29T00:00:00Z"
+    },
+    "now": "2024-02-29T00:00:10Z"
+  }
+}

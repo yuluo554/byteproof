@@ -97,3 +97,6 @@ Thumbs.db
 # ---------- Rust ----------
 target/
 **/*.rs.bk
+
+# harness scratch
+harness/_r2_tmp/

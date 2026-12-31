@@ -1,0 +1,13 @@
+{
+  "mode": "cache_evaluate",
+  "arguments": {
+    "response_headers": {
+      "cache-control": "max-age=60",
+      "date": "Sun, 06 Nov 1994 08:49:37 GMT"
+    },
+    "stored": {
+      "stored_at": "Sun, 06 Nov 1994 08:49:37 GMT"
+    },
+    "now": "Sun, 06 Nov 1994 08:50:37 GMT"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "artifact": {
+    "filename": "demo-0.2.0-py3-none-any.whl",
+    "format": "wheel",
+    "sha256": "b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c",
+    "size_bytes": 1874
+  },
+  "coverage": {
+    "entries_read": 8,
+    "entries_total": 8,
+    "limits": {
+      "max_entries": 10000,
+      "max_entry_bytes": 67108864,
+      "max_total_bytes": 268435456
+    },
+    "status": "complete",
+    "uncompressed_bytes_read": 1322,
+    "unread_regions": [],
+    "unsupported": []
+  },
+  "delivery_id": "BP-R2-BASE-002",
+  "derived_from": {
+    "build_command": "<not-recorded>",
+    "source": "artifact:demo-0.2.0-py3-none-any.whl",
+    "wheel_filename": "demo-0.2.0-py3-none-any.whl"
+  },
+  "entries": [
+    {
+      "facts": {
+        "zip.compress_size": 188,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "da21c9e1",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/config/new.json",
+      "kind": "file",
+      "path": "config/new.json",
+      "sha256": "7291bb192b74cd1b4cd9f30b34283b8b6dc8f5a65d9792ede5e9e05ee9593f87",
+      "size_bytes": 311
+    },
+    {
+      "facts": {
+        "zip.compress_size": 173,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "405fb466",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/config/old.json",
+      "kind": "file",
+      "path": "config/old.json",
+      "sha256": "f01b058887ab30ed23bcd7892ea33bc1c21101d2df2f455d2af296e6cbf97f64",
+      "size_bytes": 274
+    },
+    {
+      "facts": {
+        "zip.compress_size": 2,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "00000000",
+        "zip.create_system": 3,
+        "zip.external_attr": "41ed0000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo",
+      "kind": "dir",
+      "path": "demo",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "facts": {
+        "zip.compress_size": 66,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "e9c97d60",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo-0.2.0.dist-info/METADATA",
+      "kind": "file",
+      "path": "demo-0.2.0.dist-info/METADATA",
+      "sha256": "615fb1ff12db10c9b2ee08b9f0a8067cdaa0808f19883740c74df599c4b6a03a",
+      "size_bytes": 71
+    },
+    {
+      "facts": {
+        "zip.compress_size": 342,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "2fa2c0fe",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo-0.2.0.dist-info/RECORD",
+      "kind": "file",
+      "path": "demo-0.2.0.dist-info/RECORD",
+      "sha256": "0d8b72ffb261e62d9387f626a0b7767aed9ba4ac74f4fa433836a38947d06abd",
+      "size_bytes": 477
+    },
+    {
+      "facts": {
+        "zip.compress_size": 79,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "80c40f15",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo-0.2.0.dist-info/WHEEL",
+      "kind": "file",
+      "path": "demo-0.2.0.dist-info/WHEEL",
+      "sha256": "76de87a6268b43eaf0a765d4179b75374d55d178d94ee8ce8a7eca1bbdfb7358",
+      "size_bytes": 78
+    },
+    {
+      "facts": {
+        "zip.compress_size": 24,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "aed17052",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo/__init__.py",
+      "kind": "file",
+      "path": "demo/__init__.py",
+      "sha256": "1551cf04691f85b4038bfcf7bf43e2289ad75ea5cec74bc65bfd556aa3498bb5",
+      "size_bytes": 22
+    },
+    {
+      "facts": {
+        "zip.compress_size": 76,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "ad92ae95",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-01-02T04:04:04"
+      },
+      "id": "wheel:b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c!/demo/report.py",
+      "kind": "file",
+      "path": "demo/report.py",
+      "sha256": "ef5743a2a3eb584784261cf2910244732983665faf9df23859b830ecb97a134e",
+      "size_bytes": 89
+    }
+  ],
+  "format_facts": {
+    "wheel.dist_info": "demo-0.2.0.dist-info",
+    "wheel.record_mismatches": [],
+    "wheel.record_path": "demo-0.2.0.dist-info/RECORD",
+    "wheel.record_rows": 7,
+    "wheel.record_verified": true,
+    "zip.compression_counts": {
+      "deflate": 8
+    },
+    "zip.entry_count": 8
+  },
+  "reader": {
+    "artifact_sha256_after": "b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c",
+    "artifact_sha256_before": "b5c39fd1e1f5ac8d5a7d0be735b6fb8be8a30b8db5706204940bcceb092a0f8c",
+    "artifact_unchanged": true,
+    "id": "python-zipfile",
+    "implementation": "CPython",
+    "mode": "read-only",
+    "version": "3.14.5"
+  },
+  "real_artifact": true,
+  "schema": "byteproof.r2.manifest/1"
+}

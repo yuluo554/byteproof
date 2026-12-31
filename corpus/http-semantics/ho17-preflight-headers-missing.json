@@ -1,0 +1,19 @@
+{
+  "mode": "cors_evaluate",
+  "arguments": {
+    "method": "PUT",
+    "url": "https://api.example.com/x",
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://other.example.com",
+        "access-control-allow-methods": "PUT"
+      }
+    },
+    "is_preflight": true,
+    "origin": "https://other.example.com",
+    "request_headers": {
+      "x-custom": "1"
+    }
+  }
+}

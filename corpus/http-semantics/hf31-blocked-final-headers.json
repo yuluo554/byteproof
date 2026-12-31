@@ -1,0 +1,25 @@
+{
+  "mode": "cors_simulate_fetch",
+  "arguments": {
+    "method": "GET",
+    "url": "https://a.example.com/start",
+    "origin": "https://site.example.com",
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://site.example.com"
+      }
+    },
+    "redirects": [
+      {
+        "status": 302,
+        "url": "https://b.example.com/n",
+        "headers": {
+          "access-control-expose-headers": "x-b",
+          "x-b": "1"
+        }
+      }
+    ],
+    "is_preflight": false
+  }
+}

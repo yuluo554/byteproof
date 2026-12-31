@@ -1,0 +1,10 @@
+{
+  "mode": "scan",
+  "files": [
+    1
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": []
+}

@@ -1,0 +1,12 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": 5,
+      "request_headers_at_store": {}
+    },
+    "incoming": {
+      "request_headers": {}
+    }
+  }
+}

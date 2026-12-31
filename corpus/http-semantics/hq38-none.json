@@ -1,0 +1,13 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "x-foo": "bar"
+    },
+    "resource": {
+      "etag": "\"abc\"",
+      "last_modified": "2024-01-01T00:00:00Z"
+    }
+  }
+}

@@ -6,7 +6,7 @@
 //! allow-indeterminate / indeterminate blocks by default).
 
 mod classify;
-mod value;
+pub(crate) mod value;
 
 use crate::records::{rec, ERROR, INFO, WARN};
 use classify::{Classified, Entry};

@@ -1,0 +1,12 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "HEAD",
+    "request_headers": {
+      "if-none-match": "*"
+    },
+    "resource": {
+      "etag": "\"abc\""
+    }
+  }
+}

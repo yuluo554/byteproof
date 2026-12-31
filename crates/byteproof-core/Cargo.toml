@@ -10,3 +10,4 @@ rust-version.workspace = true
 organ-core = { path = "../organ-core" }
 regex = "1"
 sha2 = "0.10"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

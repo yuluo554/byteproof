@@ -1,0 +1,14 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "if-none-match": "\"abc\"",
+      "if-modified-since": "Tue, 02 Jan 2024 00:00:00 GMT"
+    },
+    "resource": {
+      "etag": "\"abc\"",
+      "last_modified": "2024-01-01T00:00:00Z"
+    }
+  }
+}

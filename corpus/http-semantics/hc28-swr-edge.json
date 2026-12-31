@@ -1,0 +1,13 @@
+{
+  "mode": "cache_evaluate",
+  "arguments": {
+    "response_headers": {
+      "cache-control": "max-age=5, stale-while-revalidate=5"
+    },
+    "stored": {
+      "stored_at": "2024-01-01T00:00:00Z",
+      "headers": {}
+    },
+    "now": "2024-01-01T00:00:10Z"
+  }
+}

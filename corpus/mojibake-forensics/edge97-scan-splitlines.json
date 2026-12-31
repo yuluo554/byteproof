@@ -1,0 +1,13 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "w.txt",
+      "text": "é›…é›…\r\né›…é›… é›…é›…\u000bé›…é›…"
+    }
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": []
+}

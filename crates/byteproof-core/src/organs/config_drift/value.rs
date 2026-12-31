@@ -31,7 +31,7 @@ impl BigInt {
             return BigInt::zero();
         }
         let sign = if value < 0 { -1 } else { 1 };
-        let mut mag = (value as i128).abs() as u128;
+        let mut mag = (value as i128).unsigned_abs();
         let mut limbs = Vec::new();
         while mag > 0 {
             limbs.push((mag & 0xFFFF_FFFF) as u32);

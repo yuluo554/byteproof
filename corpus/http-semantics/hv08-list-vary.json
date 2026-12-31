@@ -1,0 +1,21 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": [
+        "accept",
+        "user-agent"
+      ],
+      "request_headers_at_store": {
+        "accept": "text/html",
+        "user-agent": "Mozilla"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "accept": "TEXT/HTML",
+        "user-agent": "mozilla"
+      }
+    }
+  }
+}

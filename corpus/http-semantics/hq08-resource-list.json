@@ -1,0 +1,8 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {},
+    "resource": []
+  }
+}

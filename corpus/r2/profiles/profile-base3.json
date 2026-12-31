@@ -1,0 +1,69 @@
+{
+  "schema": "byteproof.r2.profile/1",
+  "delivery_id": "BP-R2-BASE-003",
+  "policy": {
+    "id": "byteproof.acceptance",
+    "version": "1"
+  },
+  "scope": {
+    "artifact_format": "wheel",
+    "required_entries": [
+      {
+        "path": "demo/__init__.py",
+        "sha256": "df0544b36403ffb39c4e50fdedc65d09e8b37768546c927419e20ef304088eb9",
+        "reason": "demo 入口包"
+      },
+      {
+        "path": "demo-0.3.0.dist-info/RECORD",
+        "sha256": "3013fe839ecbb30cede25ca58c308845a7c5e9dfb7e6a2c7c0d197ab357ad558",
+        "reason": "安装记录"
+      }
+    ],
+    "required_auditors": [
+      {
+        "organ": "artifact-drift",
+        "version": "1",
+        "required": true,
+        "input_adapter": "artifact-drift.container-facts/1",
+        "required_checks": [
+          "drift-t1",
+          "drift-t12"
+        ]
+      }
+    ]
+  },
+  "allowances": {
+    "metadata_facts": [
+      {
+        "fact": "zip.mtime",
+        "class": "T1"
+      },
+      {
+        "fact": "zip.external_attr",
+        "class": "T2"
+      },
+      {
+        "fact": "zip.create_system",
+        "class": "T3"
+      }
+    ],
+    "budget": [
+      "T1",
+      "T2",
+      "T3"
+    ],
+    "content_hash_change": "never",
+    "unknown_entries": "block",
+    "unknown_facts": "block"
+  },
+  "coverage_policy": {
+    "required_manifest_coverage": "complete",
+    "missing_reader": "incomplete",
+    "missing_required_entry": "rejected"
+  },
+  "budget": {
+    "max_entries": 10000,
+    "max_entry_bytes": 67108864,
+    "max_total_bytes": 268435456
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "artifact": {
+    "filename": "bundle-0.1.0.zip",
+    "format": "zip",
+    "sha256": "f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44",
+    "size_bytes": 441
+  },
+  "coverage": {
+    "entries_read": 3,
+    "entries_total": 3,
+    "limits": {
+      "max_entries": 10000,
+      "max_entry_bytes": 67108864,
+      "max_total_bytes": 268435456
+    },
+    "status": "complete",
+    "uncompressed_bytes_read": 107,
+    "unread_regions": [],
+    "unsupported": []
+  },
+  "delivery_id": "BP-R2-ZIP-001",
+  "derived_from": {
+    "build_command": "<not-recorded>",
+    "source": "fixture:bundle",
+    "wheel_filename": "bundle-0.1.0.zip"
+  },
+  "entries": [
+    {
+      "facts": {
+        "zip.compress_size": 19,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "076ff1d0",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-02-02T03:04:04"
+      },
+      "id": "zip:f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44!/README.md",
+      "kind": "file",
+      "path": "README.md",
+      "sha256": "b2abccb6632a5440e4d3a2a114150c8212dbab3fa1bf28148cdef03f0c3da47c",
+      "size_bytes": 17
+    },
+    {
+      "facts": {
+        "zip.compress_size": 47,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "b10dcdb5",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-02-02T03:04:04"
+      },
+      "id": "zip:f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44!/config/new.json",
+      "kind": "file",
+      "path": "config/new.json",
+      "sha256": "6e65c7d8580dfdace2e47068eeb8fff650911c46b8cf404a4df675cf5406fe7b",
+      "size_bytes": 45
+    },
+    {
+      "facts": {
+        "zip.compress_size": 47,
+        "zip.compress_type": "deflate",
+        "zip.crc32": "b10dcdb5",
+        "zip.create_system": 3,
+        "zip.external_attr": "81a40000",
+        "zip.flag_bits": 0,
+        "zip.mtime": "2024-02-02T03:04:04"
+      },
+      "id": "zip:f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44!/config/old.json",
+      "kind": "file",
+      "path": "config/old.json",
+      "sha256": "6e65c7d8580dfdace2e47068eeb8fff650911c46b8cf404a4df675cf5406fe7b",
+      "size_bytes": 45
+    }
+  ],
+  "format_facts": {
+    "zip.compression_counts": {
+      "deflate": 3
+    },
+    "zip.entry_count": 3
+  },
+  "reader": {
+    "artifact_sha256_after": "f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44",
+    "artifact_sha256_before": "f62cf8b706a5047620c8b2be04daa9a676cad0653fe83e247490b43b4b746d44",
+    "artifact_unchanged": true,
+    "id": "python-zipfile",
+    "implementation": "CPython",
+    "mode": "read-only",
+    "version": "3.14.5"
+  },
+  "real_artifact": true,
+  "schema": "byteproof.r2.manifest/1"
+}

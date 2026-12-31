@@ -1,0 +1,11 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "FOO",
+    "request_headers": {},
+    "resource": {
+      "etag": null,
+      "last_modified": null
+    }
+  }
+}

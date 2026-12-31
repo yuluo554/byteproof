@@ -1,0 +1,16 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "user-agent",
+      "request_headers_at_store": {
+        "user-agent": "Mozilla 5"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "user-agent": "mozilla 5"
+      }
+    }
+  }
+}

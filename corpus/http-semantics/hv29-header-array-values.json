@@ -1,0 +1,19 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "accept",
+      "request_headers_at_store": {
+        "accept": [
+          "text/html",
+          "application/json"
+        ]
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "accept": "text/html"
+      }
+    }
+  }
+}
