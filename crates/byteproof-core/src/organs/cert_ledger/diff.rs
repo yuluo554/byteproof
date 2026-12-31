@@ -51,7 +51,7 @@ pub fn certificate_rows(ledger: &JsonValue) -> Vec<JsonValue> {
             ));
         }
     }
-    rows.sort_by(|a, b| text_of(a.get("fingerprint_sha256")).cmp(&text_of(b.get("fingerprint_sha256"))));
+    rows.sort_by_key(|a| text_of(a.get("fingerprint_sha256")));
     rows
 }
 
@@ -84,7 +84,10 @@ fn row_key(row: &JsonValue, key: &str) -> String {
 }
 
 /// 对一份旧报告做 added/removed/rotated；基线形状不对 -> `ValueError`（退出码 2）。
-pub fn diff_against(baseline: &JsonValue, certificates: &[JsonValue]) -> Result<JsonValue, OrganError> {
+pub fn diff_against(
+    baseline: &JsonValue,
+    certificates: &[JsonValue],
+) -> Result<JsonValue, OrganError> {
     if baseline.as_object().is_none() {
         return Err(OrganError::value_error(
             "subject.baseline 必须是对象（旧报告）",
@@ -169,7 +172,10 @@ pub fn diff_against(baseline: &JsonValue, certificates: &[JsonValue]) -> Result<
         };
         for (old_row, new_row) in gone.iter().zip(fresh.iter()) {
             rotated.push(JsonValue::obj(vec![
-                ("subject", new_row.get("subject").cloned().unwrap_or(JsonValue::Null)),
+                (
+                    "subject",
+                    new_row.get("subject").cloned().unwrap_or(JsonValue::Null),
+                ),
                 (
                     "subject_der_sha256",
                     new_row
@@ -179,7 +185,10 @@ pub fn diff_against(baseline: &JsonValue, certificates: &[JsonValue]) -> Result<
                 ),
                 (
                     "spki_sha256",
-                    new_row.get("spki_sha256").cloned().unwrap_or(JsonValue::Null),
+                    new_row
+                        .get("spki_sha256")
+                        .cloned()
+                        .unwrap_or(JsonValue::Null),
                 ),
                 (
                     "from",
@@ -209,7 +218,7 @@ pub fn diff_against(baseline: &JsonValue, certificates: &[JsonValue]) -> Result<
         .cloned()
         .collect();
     let mut removed_sorted = removed_left;
-    removed_sorted.sort_by(|a, b| row_key(a, "fingerprint_sha256").cmp(&row_key(b, "fingerprint_sha256")));
+    removed_sorted.sort_by_key(|a| row_key(a, "fingerprint_sha256"));
     rotated.sort_by(|a, b| {
         (row_key(a, "subject_der_sha256"), row_key(a, "to"))
             .cmp(&(row_key(b, "subject_der_sha256"), row_key(b, "to")))

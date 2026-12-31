@@ -37,7 +37,11 @@ pub fn codepoints(selected: &JsonValue) -> Result<Vec<i64>, OrganError> {
         }
         let bytes = key.as_bytes();
         let hex = bytes.len() >= 2 && bytes[0] == b'0' && (bytes[1] == b'x' || bytes[1] == b'X');
-        let cp = if hex { parse_int_str(key, 16)? } else { parse_int_str(key, 10)? };
+        let cp = if hex {
+            parse_int_str(key, 16)?
+        } else {
+            parse_int_str(key, 10)?
+        };
         if !out.contains(&cp) {
             out.push(cp);
         }
@@ -50,7 +54,11 @@ pub fn classify(required: &[i64], source: &[i64], subset: Option<&[i64]>) -> Cla
     let mut req: Vec<i64> = required.to_vec();
     req.sort_unstable();
     req.dedup();
-    let mut out = Classified { ok: Vec::new(), missing: Vec::new(), lost: Vec::new() };
+    let mut out = Classified {
+        ok: Vec::new(),
+        missing: Vec::new(),
+        lost: Vec::new(),
+    };
     for cp in req {
         if !source.contains(&cp) {
             out.missing.push(cp);
@@ -89,8 +97,14 @@ pub fn fallback_hint(lost: &[i64], subset_cps: &[i64]) -> JsonValue {
     let hints: Vec<JsonValue> = blocks
         .iter()
         .map(|block| {
-            let lost_n = lost_set.iter().filter(|cp| block_of(**cp) == *block).count();
-            let avail = subset_cps.iter().filter(|cp| block_of(**cp) == *block).count();
+            let lost_n = lost_set
+                .iter()
+                .filter(|cp| block_of(**cp) == *block)
+                .count();
+            let avail = subset_cps
+                .iter()
+                .filter(|cp| block_of(**cp) == *block)
+                .count();
             JsonValue::obj(vec![
                 ("block", JsonValue::str(*block)),
                 ("lost", JsonValue::Int(lost_n as i64)),
@@ -101,11 +115,18 @@ pub fn fallback_hint(lost: &[i64], subset_cps: &[i64]) -> JsonValue {
     JsonValue::Array(hints)
 }
 
-fn evidence_cp(cp: i64, source_covered: bool, subset_covered: Option<bool>) -> Vec<(String, JsonValue)> {
+fn evidence_cp(
+    cp: i64,
+    source_covered: bool,
+    subset_covered: Option<bool>,
+) -> Vec<(String, JsonValue)> {
     vec![
         ("codepoint".to_string(), JsonValue::str(u_fmt(cp))),
         ("block".to_string(), JsonValue::str(block_of(cp))),
-        ("source_covered".to_string(), JsonValue::Bool(source_covered)),
+        (
+            "source_covered".to_string(),
+            JsonValue::Bool(source_covered),
+        ),
         (
             "subset_covered".to_string(),
             match subset_covered {
@@ -138,7 +159,11 @@ pub fn coverage_findings(
             evidence: evidence_cp(
                 *cp,
                 false,
-                if !subset_present { None } else { Some(subset_cps.contains(cp)) },
+                if !subset_present {
+                    None
+                } else {
+                    Some(subset_cps.contains(cp))
+                },
             ),
             spec_ref: COVERAGE_SPEC_REF.to_string(),
         });
@@ -149,7 +174,10 @@ pub fn coverage_findings(
             code: CODE_LOST.to_string(),
             severity: "error",
             primary_key: u_fmt(*cp),
-            message: format!("需求字符 {} 原字体有覆盖、子集产物丢失（静默丢字）", u_fmt(*cp)),
+            message: format!(
+                "需求字符 {} 原字体有覆盖、子集产物丢失（静默丢字）",
+                u_fmt(*cp)
+            ),
             evidence: evidence_cp(*cp, true, Some(false)),
             spec_ref: COVERAGE_SPEC_REF.to_string(),
         });
@@ -199,11 +227,26 @@ pub fn evaluate_coverage(
     let subset_present = subset_cmap.is_some();
     let mut skips: Vec<Skip> = Vec::new();
     let empty = JsonValue::Object(Vec::new());
-    let source_stats: JsonValue = if source_facts.truthy() { source_facts.clone() } else { empty.clone() };
-    let subset_stats: JsonValue = if subset_facts.truthy() { subset_facts.clone() } else { empty };
+    let source_stats: JsonValue = if source_facts.truthy() {
+        source_facts.clone()
+    } else {
+        empty.clone()
+    };
+    let subset_stats: JsonValue = if subset_facts.truthy() {
+        subset_facts.clone()
+    } else {
+        empty
+    };
     let sides: [(&str, Option<&JsonValue>); 2] = [
         ("source", Some(&source_stats)),
-        ("subset", if subset_present { Some(&subset_stats) } else { None }),
+        (
+            "subset",
+            if subset_present {
+                Some(&subset_stats)
+            } else {
+                None
+            },
+        ),
     ];
     for (side, stats) in sides {
         let reason = match stats.and_then(|s| s.get("reason")) {
@@ -228,7 +271,11 @@ pub fn evaluate_coverage(
         }
     }
     if !skips.is_empty() {
-        return Ok(Outcome { findings: Vec::new(), skips, summary: empty_summary() });
+        return Ok(Outcome {
+            findings: Vec::new(),
+            skips,
+            summary: empty_summary(),
+        });
     }
 
     let source_cps = codepoints(source_cmap)?;
@@ -240,7 +287,9 @@ pub fn evaluate_coverage(
     let subset_list: Vec<i64> = subset_cps.clone().unwrap_or_default();
     let findings = coverage_findings(&result, &subset_list, subset_present, strict_source);
 
-    let u_list = |cps: &[i64]| -> Vec<JsonValue> { cps.iter().map(|cp| JsonValue::str(u_fmt(*cp))).collect() };
+    let u_list = |cps: &[i64]| -> Vec<JsonValue> {
+        cps.iter().map(|cp| JsonValue::str(u_fmt(*cp))).collect()
+    };
     let mut counts: Vec<(String, JsonValue)> = Vec::new();
     let mut blocks: Vec<(String, JsonValue)> = Vec::new();
     for key in CATEGORIES {
@@ -285,7 +334,10 @@ pub fn evaluate_coverage(
             "coverage",
             JsonValue::obj(vec![
                 ("OK", JsonValue::Array(u_list(&result.ok))),
-                ("MISSING_IN_SOURCE", JsonValue::Array(u_list(&result.missing))),
+                (
+                    "MISSING_IN_SOURCE",
+                    JsonValue::Array(u_list(&result.missing)),
+                ),
                 ("LOST_IN_SUBSET", JsonValue::Array(u_list(&result.lost))),
                 ("counts", JsonValue::Object(counts)),
                 ("blocks", JsonValue::Object(blocks)),
@@ -297,11 +349,18 @@ pub fn evaluate_coverage(
         ),
         (
             "fallback_hint",
-            fallback_hint(&result.lost, if subset_present { &subset_list } else { &[] }),
+            fallback_hint(
+                &result.lost,
+                if subset_present { &subset_list } else { &[] },
+            ),
         ),
         ("cmap", JsonValue::Object(cmap)),
         ("strict_source", JsonValue::Bool(strict_source)),
         ("subset_present", JsonValue::Bool(subset_present)),
     ]);
-    Ok(Outcome { findings, skips: Vec::new(), summary })
+    Ok(Outcome {
+        findings,
+        skips: Vec::new(),
+        summary,
+    })
 }

@@ -31,7 +31,9 @@ fn py_strip(s: &str) -> &str {
 }
 
 fn split_ws(s: &str) -> Vec<&str> {
-    s.split(is_py_space).filter(|part| !part.is_empty()).collect()
+    s.split(is_py_space)
+        .filter(|part| !part.is_empty())
+        .collect()
 }
 
 fn splitlines(s: &str) -> Vec<String> {
@@ -41,7 +43,15 @@ fn splitlines(s: &str) -> Vec<String> {
     while let Some(c) = chars.next() {
         let is_break = matches!(
             c,
-            '\n' | '\r' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+            '\n' | '\r'
+                | '\u{0b}'
+                | '\u{0c}'
+                | '\u{1c}'
+                | '\u{1d}'
+                | '\u{1e}'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
         );
         if is_break {
             if c == '\r' && chars.peek() == Some(&'\n') {
@@ -112,7 +122,11 @@ enum PatToken {
     Star,
     Any,
     Lit(char),
-    Class { negate: bool, items: Vec<ClassItem>, valid: bool },
+    Class {
+        negate: bool,
+        items: Vec<ClassItem>,
+        valid: bool,
+    },
 }
 
 /// `fnmatch.fnmatchcase` 的模式编译（`*` `?` `[...]`，大小写敏感）。
@@ -148,7 +162,11 @@ fn compile_pattern(pattern: &str) -> Vec<PatToken> {
                     let stuff: Vec<char> = chars[i..j].to_vec();
                     i = j + 1;
                     if stuff.is_empty() {
-                        out.push(PatToken::Class { negate: false, items: Vec::new(), valid: false });
+                        out.push(PatToken::Class {
+                            negate: false,
+                            items: Vec::new(),
+                            valid: false,
+                        });
                     } else {
                         let mut idx = 0usize;
                         let negate = stuff[0] == '!';
@@ -157,7 +175,11 @@ fn compile_pattern(pattern: &str) -> Vec<PatToken> {
                         }
                         let body: Vec<char> = stuff[idx..].to_vec();
                         if body.is_empty() {
-                            out.push(PatToken::Class { negate: false, items: Vec::new(), valid: false });
+                            out.push(PatToken::Class {
+                                negate: false,
+                                items: Vec::new(),
+                                valid: false,
+                            });
                             continue;
                         }
                         let mut items: Vec<ClassItem> = Vec::new();
@@ -175,7 +197,11 @@ fn compile_pattern(pattern: &str) -> Vec<PatToken> {
                                 k += 1;
                             }
                         }
-                        out.push(PatToken::Class { negate, items, valid: true });
+                        out.push(PatToken::Class {
+                            negate,
+                            items,
+                            valid: true,
+                        });
                     }
                 }
             }
@@ -202,7 +228,11 @@ fn match_tokens(name: &[char], tokens: &[PatToken], ni: usize, ti: usize) -> boo
         PatToken::Lit(c) => {
             ni < name.len() && name[ni] == *c && match_tokens(name, tokens, ni + 1, ti + 1)
         }
-        PatToken::Class { negate, items, valid } => {
+        PatToken::Class {
+            negate,
+            items,
+            valid,
+        } => {
             if !*valid || ni >= name.len() {
                 return false;
             }
@@ -240,7 +270,10 @@ pub fn pattern_matches(pattern: &str, path: &str) -> bool {
 }
 
 /// 命中自定义 merge driver 的路径集合（空集 = 无命中）。
-pub fn custom_driver_paths(gitattributes_text: Option<&str>, paths: &BTreeSet<String>) -> BTreeSet<String> {
+pub fn custom_driver_paths(
+    gitattributes_text: Option<&str>,
+    paths: &BTreeSet<String>,
+) -> BTreeSet<String> {
     let rules = parse_gitattributes(gitattributes_text);
     let mut hit: BTreeSet<String> = BTreeSet::new();
     if rules.is_empty() {
@@ -353,7 +386,11 @@ pub fn classify_hunks(
         }
         dropped.push(hunk.clone());
     }
-    Ok(ClassifiedHunks { smuggled, dropped, resolution })
+    Ok(ClassifiedHunks {
+        smuggled,
+        dropped,
+        resolution,
+    })
 }
 
 pub struct RenderedHunk {
@@ -490,7 +527,7 @@ fn valid_as_of(text: &str) -> bool {
             Some(d) => d,
             None => continue,
         };
-        if year < 1 || year > 9999 {
+        if !(1..=9999).contains(&year) {
             continue;
         }
         let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
@@ -524,17 +561,17 @@ pub fn build_side_index(side_facts: &[JsonValue]) -> SideIndex {
     let mut by_patchid: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut by_content: BTreeMap<Vec<String>, Vec<(String, String)>> = BTreeMap::new();
     for fact in side_facts {
-        let commit = fact
-            .get("commit")
-            .map(py_str)
-            .unwrap_or_default();
+        let commit = fact.get("commit").map(py_str).unwrap_or_default();
         let diff_u0 = match fact.get("diff_u0_text") {
             Some(JsonValue::Str(s)) => s.clone(),
             _ => String::new(),
         };
         if let Some(JsonValue::Str(patch)) = fact.get("patch_id") {
             if !patch.is_empty() {
-                by_patchid.entry(patch.clone()).or_default().push(commit.clone());
+                by_patchid
+                    .entry(patch.clone())
+                    .or_default()
+                    .push(commit.clone());
             }
         }
         for hunk in diffparse::parse_unified_diff(&diff_u0) {
@@ -544,11 +581,17 @@ pub fn build_side_index(side_facts: &[JsonValue]) -> SideIndex {
                 .push((hunk.path.clone(), commit.clone()));
         }
     }
-    SideIndex { by_patchid, by_content }
+    SideIndex {
+        by_patchid,
+        by_content,
+    }
 }
 
 /// apply 三态兜底（两个布尔由输入层的 worktree 检查给出）。
-pub fn classify_apply(reverse_check: bool, forward_check: bool) -> (&'static str, &'static str, Option<&'static str>) {
+pub fn classify_apply(
+    reverse_check: bool,
+    forward_check: bool,
+) -> (&'static str, &'static str, Option<&'static str>) {
     if reverse_check {
         return (STATUS_PRESENT, BASIS_APPLY, Some(NOTE_ALREADY_PRESENT));
     }
@@ -601,7 +644,10 @@ fn truthy_opt(value: Option<&JsonValue>) -> bool {
 }
 
 /// 同内容落在别的路径 → 只提示（这种候选**仍是** MISSING）。
-pub fn other_path_note(side_index: &SideIndex, diff_u0: &str) -> (Option<&'static str>, Option<String>) {
+pub fn other_path_note(
+    side_index: &SideIndex,
+    diff_u0: &str,
+) -> (Option<&'static str>, Option<String>) {
     for hunk in diffparse::parse_unified_diff(diff_u0) {
         if let Some(rows) = side_index.by_content.get(&hunk.lines) {
             for (path, commit) in rows {
@@ -624,7 +670,10 @@ pub fn evaluate_candidate(
         Some(JsonValue::Str(s)) => s.clone(),
         _ => String::new(),
     };
-    let patch_u0 = candidate.get("patch_id").cloned().unwrap_or(JsonValue::Null);
+    let patch_u0 = candidate
+        .get("patch_id")
+        .cloned()
+        .unwrap_or(JsonValue::Null);
 
     let mut equivalent_source: Option<String> = None;
     let status: &'static str;
@@ -645,7 +694,10 @@ pub fn evaluate_candidate(
         note = None;
     } else {
         let apply = candidate.get("apply");
-        let available = apply.map(|a| a.get("available")).map(|v| v.map(|x| x.truthy()).unwrap_or(false)).unwrap_or(false);
+        let available = apply
+            .map(|a| a.get("available"))
+            .map(|v| v.map(|x| x.truthy()).unwrap_or(false))
+            .unwrap_or(false);
         if !available {
             status = STATUS_MODIFIED;
             basis = BASIS_PATCHID;
@@ -672,10 +724,7 @@ pub fn evaluate_candidate(
     };
 
     ParityRow {
-        commit: candidate
-            .get("commit")
-            .map(py_str)
-            .unwrap_or_default(),
+        commit: candidate.get("commit").map(py_str).unwrap_or_default(),
         subject: candidate.get("subject").cloned().unwrap_or(JsonValue::Null),
         u0_patchid: patch_u0,
         status,
@@ -795,7 +844,8 @@ pub fn ledger_entry(
 
     let revert_fact = commit_facts.get(revert_oid);
     let reverted_fact = commit_facts.get(&reverted_oid);
-    let revert_pid = fact_truthy(revert_fact, "u0_patchid").or_else(|| fact_truthy(revert_fact, "patch_id"));
+    let revert_pid =
+        fact_truthy(revert_fact, "u0_patchid").or_else(|| fact_truthy(revert_fact, "patch_id"));
     let reversed_pid = fact_truthy(reverted_fact, "reversed_patch_id");
 
     let verified = match (&revert_pid, &reversed_pid) {
@@ -827,7 +877,8 @@ pub fn ledger_entry(
         });
     }
 
-    let original_pid = fact_truthy(reverted_fact, "u0_patchid").or_else(|| fact_truthy(reverted_fact, "patch_id"));
+    let original_pid =
+        fact_truthy(reverted_fact, "u0_patchid").or_else(|| fact_truthy(reverted_fact, "patch_id"));
     let mut successor: Option<String> = None;
     if let Some(pid) = &original_pid {
         if let Some(pid_str) = pid.as_str() {
@@ -861,4 +912,3 @@ pub fn ledger_entry(
         with_original: true,
     })
 }
-

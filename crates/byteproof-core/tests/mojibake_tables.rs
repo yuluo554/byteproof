@@ -33,8 +33,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 #[test]
 fn tables_bin_matches_generator() {
     let path = organ_file("tables.bin");
-    let bytes =
-        fs::read(&path).unwrap_or_else(|e| panic!("cannot read {}: {}", path.display(), e));
+    let bytes = fs::read(&path).unwrap_or_else(|e| panic!("cannot read {}: {}", path.display(), e));
     assert_eq!(
         bytes.len(),
         4_013_420,
@@ -50,8 +49,7 @@ fn tables_bin_matches_generator() {
 #[test]
 fn printable_bin_matches_generator() {
     let path = organ_file("printable.bin");
-    let bytes =
-        fs::read(&path).unwrap_or_else(|e| panic!("cannot read {}: {}", path.display(), e));
+    let bytes = fs::read(&path).unwrap_or_else(|e| panic!("cannot read {}: {}", path.display(), e));
     assert_eq!(
         bytes.len(),
         5_900,

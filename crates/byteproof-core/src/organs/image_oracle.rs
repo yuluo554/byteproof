@@ -10,7 +10,13 @@ use organ_core::json::{py_repr_str, py_str, JsonValue};
 use organ_core::ledger::Record;
 
 // ---------------------------------------------------------------- 口径表
-const MODES: [&str; 5] = ["orientation", "double-rotate", "color", "container", "consumers"];
+const MODES: [&str; 5] = [
+    "orientation",
+    "double-rotate",
+    "color",
+    "container",
+    "consumers",
+];
 
 const CONSUMERS: [&str; 9] = [
     "chrome",
@@ -314,10 +320,18 @@ fn read_xmp_orientation(text: Option<&JsonValue>) -> Option<i128> {
     let s = text.and_then(|t| t.as_str())?;
     let chars: Vec<char> = s.chars().collect();
     if let Some(value) = scan_attr_form(&chars) {
-        return if (1..=8).contains(&value) { Some(value) } else { None };
+        return if (1..=8).contains(&value) {
+            Some(value)
+        } else {
+            None
+        };
     }
     if let Some(value) = scan_elem_form(&chars) {
-        return if (1..=8).contains(&value) { Some(value) } else { None };
+        return if (1..=8).contains(&value) {
+            Some(value)
+        } else {
+            None
+        };
     }
     None
 }
@@ -468,13 +482,21 @@ fn analyze_orientation(facts: &JsonValue) -> Result<OrientationResult, OrganErro
     let height = facts.get("height").and_then(as_int);
     let (width, height) = match (width, height) {
         (Some(w), Some(h)) => (w, h),
-        _ => return Err(OrganError::value_error("facts.width / facts.height 必须是整数")),
+        _ => {
+            return Err(OrganError::value_error(
+                "facts.width / facts.height 必须是整数",
+            ))
+        }
     };
     let swap = primary_num
         .and_then(orientation_matrix)
         .map(|(_, _, _, swap)| swap)
         .unwrap_or(false);
-    let (effective_width, effective_height) = if swap { (height, width) } else { (width, height) };
+    let (effective_width, effective_height) = if swap {
+        (height, width)
+    } else {
+        (width, height)
+    };
     Ok(OrientationResult {
         findings,
         sources,
@@ -542,7 +564,15 @@ fn condition_finding(number: i128, message: String, evidence: JsonValue) -> Find
         3 => "gray-heuristic",
         _ => "certain",
     };
-    nf(rule, code, severity, confidence, message, evidence, "double-rotate")
+    nf(
+        rule,
+        code,
+        severity,
+        confidence,
+        message,
+        evidence,
+        "double-rotate",
+    )
 }
 
 struct DoubleRotateResult {
@@ -556,8 +586,7 @@ fn analyze_double_rotate(facts: &JsonValue) -> Result<DoubleRotateResult, OrganE
     let lookup_raw = |name: &str| -> Option<JsonValue> {
         base.sources
             .iter()
-            .filter(|s| s.state == "present" && s.name == name)
-            .last()
+            .rfind(|s| s.state == "present" && s.name == name)
             .and_then(|s| s.raw.clone())
     };
     let lookup = |name: &str| -> Option<i128> { lookup_raw(name).as_ref().and_then(py_int) };
@@ -603,7 +632,7 @@ fn analyze_double_rotate(facts: &JsonValue) -> Result<DoubleRotateResult, OrganE
     let width = facts.get("width").and_then(as_int);
     let height = facts.get("height").and_then(as_int);
     if let Some(value) = primary_num {
-        if matches!(value, 5 | 6 | 7 | 8) {
+        if (5..=8).contains(&value) {
             if let (Some(w), Some(h)) = (width, height) {
                 if w > h {
                     entries.push((
@@ -672,7 +701,10 @@ fn icc_findings(icc: Option<&JsonValue>) -> (Vec<Finding>, JsonValue) {
         "icc_present",
         "info",
         "certain",
-        format!("ICC profile 存在（{}）", py_str_opt(icc_value.get("carrier"))),
+        format!(
+            "ICC profile 存在（{}）",
+            py_str_opt(icc_value.get("carrier"))
+        ),
         JsonValue::obj(vec![(
             "carrier",
             icc_value.get("carrier").cloned().unwrap_or(JsonValue::Null),
@@ -1396,7 +1428,10 @@ fn matrix_rows_json() -> Vec<JsonValue> {
         .map(|row| {
             JsonValue::obj(vec![
                 ("consumer", JsonValue::str(row.consumer)),
-                ("applies_orientation", JsonValue::str(row.applies_orientation)),
+                (
+                    "applies_orientation",
+                    JsonValue::str(row.applies_orientation),
+                ),
                 ("applies_icc", JsonValue::str(row.applies_icc)),
                 (
                     "dropped_chunks",
@@ -1519,7 +1554,12 @@ fn risk_rows(facts: &JsonValue) -> Result<Vec<JsonValue>, OrganError> {
             ("severity", JsonValue::str(risk_severity(risk))),
             (
                 "trigger",
-                JsonValue::Array(conditions.iter().map(|c| JsonValue::str(c.clone())).collect()),
+                JsonValue::Array(
+                    conditions
+                        .iter()
+                        .map(|c| JsonValue::str(c.clone()))
+                        .collect(),
+                ),
             ),
             ("confidence", JsonValue::str(consumer.confidence)),
         ]));
@@ -1533,7 +1573,10 @@ const PROCESSING_DROPS: [(&str, &[&str]); 6] = [
     ("jpegtran -copy all", &[]),
     ("exiftool -all=", &["APP1", "APP2", "eXIf", "iCCP"]),
     ("magick -strip", &["APP1", "APP2", "eXIf", "iCCP", "tEXt"]),
-    ("sharp .withMetadata(false)", &["APP1", "APP2", "eXIf", "iCCP"]),
+    (
+        "sharp .withMetadata(false)",
+        &["APP1", "APP2", "eXIf", "iCCP"],
+    ),
 ];
 
 struct ConsumersResult {
@@ -1659,7 +1702,11 @@ fn emit(
     evidence: Vec<(String, JsonValue)>,
 ) -> Result<(), OrganError> {
     let rule = basis.rule_ref(rule_id)?;
-    let suffix = if path.is_empty() { "-".to_string() } else { path };
+    let suffix = if path.is_empty() {
+        "-".to_string()
+    } else {
+        path
+    };
     let mut record = make_record(rule, verdict, &message, "", evidence);
     record.id = format!("{}@{}", record.key, suffix);
     record.extra = vec![("path".to_string(), JsonValue::str(suffix))];
@@ -1884,7 +1931,10 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             let result = analyze_consumers(facts)?;
             finding_records(&mut records, basis, &result.findings)?;
             let extra = vec![
-                ("matrix".to_string(), JsonValue::Array(result.matrix.clone())),
+                (
+                    "matrix".to_string(),
+                    JsonValue::Array(result.matrix.clone()),
+                ),
                 ("risks".to_string(), JsonValue::Array(result.risks.clone())),
             ];
             summary(&mut records, basis, &result.findings, extra)?;

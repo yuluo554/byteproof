@@ -161,7 +161,10 @@ fn normalize_entry(raw: &JsonValue, side: &str) -> Result<Entry, OrganError> {
     };
     let kind = match raw.get("kind") {
         None => KIND_FILE,
-        Some(v) => match v.as_str().and_then(|k| KINDS.iter().copied().find(|x| *x == k)) {
+        Some(v) => match v
+            .as_str()
+            .and_then(|k| KINDS.iter().copied().find(|x| *x == k))
+        {
             Some(k) => k,
             None => {
                 return Err(OrganError::value_error(format!(
@@ -630,9 +633,12 @@ fn attribute(left_entries: &[Entry], right_entries: &[Entry]) -> AttributeResult
 
     let same_set = left.len() == right.len()
         && left.keys().all(|k| right.contains_key(k))
-        && left
-            .iter()
-            .all(|(k, le)| right.get(k).map(|re| re.sha256 == le.sha256).unwrap_or(false));
+        && left.iter().all(|(k, le)| {
+            right
+                .get(k)
+                .map(|re| re.sha256 == le.sha256)
+                .unwrap_or(false)
+        });
 
     let mut overlap = false;
     let mut all_paths: BTreeSet<&str> = BTreeSet::new();
@@ -819,7 +825,11 @@ fn apply_facts(entry: &Entry, ops: &[&str]) -> (BTreeMap<String, String>, Vec<u8
         }
     }
 
-    let data = if explained { Vec::new() } else { entry.data.clone() };
+    let data = if explained {
+        Vec::new()
+    } else {
+        entry.data.clone()
+    };
     if facts.contains_key("tar.size") {
         facts.insert("tar.size".to_string(), data.len().to_string());
     }
@@ -934,7 +944,7 @@ fn minimal_cause_set(left_entries: &[Entry], right_entries: &[Entry]) -> Option<
 }
 
 fn residue_bytes(left_entries: &[Entry], right_entries: &[Entry]) -> usize {
-    let ops: Vec<&str> = METADATA_RULES.iter().copied().collect();
+    let ops: Vec<&str> = METADATA_RULES.to_vec();
     let (left_norm, right_norm) = normalized_pair(left_entries, right_entries, &ops);
     let mut left_map: BTreeMap<&str, &NormEntry> = BTreeMap::new();
     for entry in &left_norm {
@@ -995,9 +1005,7 @@ fn resolve_params(params: Option<&JsonValue>) -> Result<Settings, OrganError> {
                 if let Some(value) = v.get("budget") {
                     let items = match value.as_array() {
                         Some(a) => a,
-                        None => {
-                            return Err(OrganError::value_error("params.budget 必须是列表"))
-                        }
+                        None => return Err(OrganError::value_error("params.budget 必须是列表")),
                     };
                     for item in items {
                         let known = item
@@ -1145,9 +1153,7 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             "minimal_cause_set".to_string(),
             match &result.minimal_cause_set {
                 None => JsonValue::Null,
-                Some(items) => {
-                    JsonValue::Array(items.iter().map(|r| JsonValue::str(*r)).collect())
-                }
+                Some(items) => JsonValue::Array(items.iter().map(|r| JsonValue::str(*r)).collect()),
             },
         ),
         (

@@ -1,13 +1,11 @@
 //! R2 result store (port of `byteproof/pack/store.py`): `.staging/` first,
 //! atomic `os.replace` publish only after validation passes.
 
-use super::contract::{
-    breach, input, is_valid_delivery_id, output_name, KINDS, STAGING_DIR,
-};
+use super::contract::{breach, input, is_valid_delivery_id, output_name, KINDS, STAGING_DIR};
 use super::jsonx::serialize;
 use organ_core::exit::OrganError;
-use organ_core::json::{self, py_repr_str, JsonValue};
 use organ_core::io::decode_utf8;
+use organ_core::json::{self, py_repr_str, JsonValue};
 use std::path::{Path, PathBuf};
 
 fn safe_file_name(delivery_id: &str, kind: &str) -> Result<String, OrganError> {
@@ -15,7 +13,10 @@ fn safe_file_name(delivery_id: &str, kind: &str) -> Result<String, OrganError> {
         return Err(breach(format!("未知结论文件类型：{}", kind)));
     }
     if !is_valid_delivery_id(&JsonValue::str(delivery_id)) {
-        return Err(breach(format!("落盘 delivery_id 非法：{}", py_repr_str(delivery_id))));
+        return Err(breach(format!(
+            "落盘 delivery_id 非法：{}",
+            py_repr_str(delivery_id)
+        )));
     }
     let name = format!("{}.{}.json", delivery_id, kind);
     let safe = |c: char| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-';
@@ -70,7 +71,10 @@ fn base_dir(out_dir: &str) -> Result<PathBuf, OrganError> {
 fn checked_child(parent: &Path, name: &str) -> Result<PathBuf, OrganError> {
     let parent_real = resolve_path(parent);
     let child = resolve_path(&parent_real.join(name));
-    let is_direct_child = child.parent().map(|p| p == parent_real.as_path()).unwrap_or(false);
+    let is_direct_child = child
+        .parent()
+        .map(|p| p == parent_real.as_path())
+        .unwrap_or(false);
     if !child.starts_with(&parent_real) || !is_direct_child {
         return Err(breach(format!(
             "落盘路径越出输出目录：{}",
@@ -106,12 +110,7 @@ fn sorted_dir_entries(dir: &Path) -> Result<Vec<(String, PathBuf)>, OrganError> 
     let mut items: Vec<(String, PathBuf)> = Vec::new();
     let handle = match std::fs::read_dir(dir) {
         Ok(h) => h,
-        Err(e) => {
-            return Err(organ_core::io::py_os_error(
-                &dir.to_string_lossy(),
-                &e,
-            ))
-        }
+        Err(e) => return Err(organ_core::io::py_os_error(&dir.to_string_lossy(), &e)),
     };
     for entry in handle.flatten() {
         let name = entry.file_name().to_string_lossy().to_string();
@@ -156,7 +155,8 @@ fn write_staging(
 ) -> Result<(PathBuf, PathBuf), OrganError> {
     let name = safe_file_name(delivery_id, kind)?;
     check_output_dir(&base.to_string_lossy())?;
-    std::fs::create_dir_all(base).map_err(|e| organ_core::io::py_os_error(&base.to_string_lossy(), &e))?;
+    std::fs::create_dir_all(base)
+        .map_err(|e| organ_core::io::py_os_error(&base.to_string_lossy(), &e))?;
     let staging_dir = checked_child(base, STAGING_DIR)?;
     std::fs::create_dir_all(&staging_dir)
         .map_err(|e| organ_core::io::py_os_error(&staging_dir.to_string_lossy(), &e))?;
@@ -182,9 +182,8 @@ pub fn stage_and_publish(
     if let Some(check) = validate {
         check(payload)?;
     }
-    std::fs::rename(&staging, &final_path).map_err(|e| {
-        organ_core::io::py_os_error(&final_path.to_string_lossy(), &e)
-    })?;
+    std::fs::rename(&staging, &final_path)
+        .map_err(|e| organ_core::io::py_os_error(&final_path.to_string_lossy(), &e))?;
     Ok(final_path.to_string_lossy().to_string())
 }
 
@@ -194,10 +193,7 @@ pub fn stage_only(out_dir: &str, delivery_id: &str, kind: &str, payload: &JsonVa
         let (staging, _) = write_staging(&base, delivery_id, kind, payload)?;
         Ok(staging.to_string_lossy().to_string())
     })();
-    match attempt {
-        Ok(path) => path,
-        Err(_) => String::new(),
-    }
+    attempt.unwrap_or_default()
 }
 
 pub fn read_json_object(path: &str, label: &str) -> Result<JsonValue, OrganError> {

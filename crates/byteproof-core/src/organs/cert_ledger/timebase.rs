@@ -76,10 +76,7 @@ pub fn format_utc(seconds: i64) -> String {
     let hh = rem / 3600;
     let mm = (rem % 3600) / 60;
     let ss = rem % 60;
-    format!(
-        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z",
-        y, m, d, hh, mm, ss
-    )
+    format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", y, m, d, hh, mm, ss)
 }
 
 pub fn add_days(seconds: i64, days: i64) -> i64 {
@@ -113,10 +110,7 @@ pub fn parse_stamp(text: Option<&JsonValue>) -> Option<i64> {
     }
     // month: 1[0-2]|0[1-9]|[1-9]
     let mut pos = 5usize;
-    let month = match take_field(&chars, &mut pos, |c| c.is_ascii_digit(), 1, 2) {
-        Some(tok) => tok,
-        None => return None,
-    };
+    let month = take_field(&chars, &mut pos, |c| c.is_ascii_digit(), 1, 2)?;
     let month: i64 = month.iter().collect::<String>().parse().ok()?;
     if !(1..=12).contains(&month) {
         return None;
@@ -125,10 +119,7 @@ pub fn parse_stamp(text: Option<&JsonValue>) -> Option<i64> {
         return None;
     }
     pos += 1;
-    let day_chars = match take_field(&chars, &mut pos, |c| c.is_ascii_digit(), 1, 2) {
-        Some(tok) => tok,
-        None => return None,
-    };
+    let day_chars = take_field(&chars, &mut pos, |c| c.is_ascii_digit(), 1, 2)?;
     let day: i64 = day_chars.iter().collect::<String>().parse().ok()?;
     if chars.get(pos) != Some(&'T') {
         return None;
@@ -156,7 +147,7 @@ pub fn parse_stamp(text: Option<&JsonValue>) -> Option<i64> {
         return None;
     }
     let year = digits_val(&chars[..4]);
-    if year < 1 || year > 9999 {
+    if !(1..=9999).contains(&year) {
         return None;
     }
     if day < 1 || day > days_in_month(year, month) {
@@ -289,8 +280,7 @@ fn parse_offset(text: &str) -> Option<i128> {
     if m >= 60 || s >= 60 {
         return None;
     }
-    let total = sign
-        * (((h as i128) * 3600 + (m as i128) * 60 + (s as i128)) * 1_000_000 + frac);
+    let total = sign * (((h as i128) * 3600 + (m as i128) * 60 + (s as i128)) * 1_000_000 + frac);
     if total.abs() >= 24 * 3600 * 1_000_000 {
         return None;
     }
@@ -327,7 +317,7 @@ fn parse_iso(text: &str) -> Option<IsoMoment> {
     } else {
         return None;
     };
-    if year < 1 || year > 9999 || month < 1 || month > 12 {
+    if !(1..=9999).contains(&year) || !(1..=12).contains(&month) {
         return None;
     }
     if day < 1 || day > days_in_month(year, month) {
@@ -373,7 +363,11 @@ fn parse_iso(text: &str) -> Option<IsoMoment> {
     }
 
     let naive = days_from_civil(year, month, day) * 86400 + hour * 3600 + minute * 60 + second;
-    Some(IsoMoment { offset, naive_seconds: naive, micros })
+    Some(IsoMoment {
+        offset,
+        naive_seconds: naive,
+        micros,
+    })
 }
 
 /// Unix 秒或带时区的 ISO-8601；无时区/无法解析 -> `ValueError`（退出码 2）。
@@ -383,7 +377,9 @@ pub fn parse_as_of(value: Option<&JsonValue>) -> Result<AsOf, OrganError> {
         Some(v) => py_strip(&py_str(v)).to_string(),
     };
     if text.is_empty() {
-        return Err(OrganError::value_error("as_of 必填：没有「当前时间」缺省值"));
+        return Err(OrganError::value_error(
+            "as_of 必填：没有「当前时间」缺省值",
+        ));
     }
     let raw = py_str(value.unwrap());
     if is_epoch(&text) {

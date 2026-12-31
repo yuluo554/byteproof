@@ -175,9 +175,14 @@ pub fn run_lock_manifest_check(
         .deps
         .get("optionalDependencies")
         .unwrap_or(&empty_map);
-    let root_pairs: [(&str, &std::collections::BTreeMap<String, String>, &std::collections::BTreeMap<String, String>); 2] = [
+    type DepMap = std::collections::BTreeMap<String, String>;
+    let root_pairs: [(&str, &DepMap, &DepMap); 2] = [
         ("dependencies", &lock.root_manifest_deps, manifest_deps),
-        ("optionalDependencies", &lock.root_optional_deps, manifest_optional),
+        (
+            "optionalDependencies",
+            &lock.root_optional_deps,
+            manifest_optional,
+        ),
     ];
     let has_lock_root_deps = !root_pairs[0].1.is_empty() || !root_pairs[1].1.is_empty();
     if has_lock_root_deps {

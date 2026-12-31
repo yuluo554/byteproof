@@ -24,8 +24,8 @@ use codec::Codec;
 use organ_core::basis::Basis;
 use organ_core::exit::OrganError;
 use organ_core::json::{py_str, JsonValue};
-use pyrepr::{py_repr_str, py_repr_value};
 use organ_core::ledger::Record;
+use pyrepr::{py_repr_str, py_repr_value};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 const MODES: [&str; 5] = ["attr", "explain", "recover", "file", "scan"];
@@ -105,7 +105,14 @@ fn add(
     path: &str,
     evidence: Vec<(String, JsonValue)>,
 ) -> Result<(), OrganError> {
-    records.push(rec(basis, rule_id, verdict_of(rule_id), &message, path, evidence)?);
+    records.push(rec(
+        basis,
+        rule_id,
+        verdict_of(rule_id),
+        &message,
+        path,
+        evidence,
+    )?);
     Ok(())
 }
 
@@ -115,7 +122,9 @@ fn require_text(subject: &JsonValue) -> Result<&str, OrganError> {
     match subject.get("text").and_then(|v| v.as_str()) {
         Some(text) => {
             if text.is_empty() {
-                Err(OrganError::value_error("subject.text 为空，没有可归因的字符"))
+                Err(OrganError::value_error(
+                    "subject.text 为空，没有可归因的字符",
+                ))
             } else {
                 Ok(text)
             }
@@ -151,7 +160,10 @@ fn codec_list_names(subject: &JsonValue, field: &str) -> Result<Option<Vec<Strin
             }
             Ok(Some(names))
         }
-        Some(_) => Err(OrganError::value_error(format!("subject.{} 必须是字符串数组", field))),
+        Some(_) => Err(OrganError::value_error(format!(
+            "subject.{} 必须是字符串数组",
+            field
+        ))),
     }
 }
 
@@ -267,7 +279,10 @@ fn attr_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganErr
                 ("total_candidates", JsonValue::Int(0)),
                 ("total_chains", JsonValue::Int(search.total_chains as i64)),
                 ("max_depth", JsonValue::Int(chain::MAX_DEPTH as i64)),
-                ("notes", JsonValue::arr(vec![JsonValue::str("depth_limit_reached")])),
+                (
+                    "notes",
+                    JsonValue::arr(vec![JsonValue::str("depth_limit_reached")]),
+                ),
             ]),
         )?;
         return Ok(records);
@@ -416,18 +431,13 @@ fn explain_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
     }
 
     let n = search.ranked.len();
-    let picked: Vec<usize>;
-    if all_candidates {
-        picked = (1..=n).collect();
+    let picked: Vec<usize> = if all_candidates {
+        (1..=n).collect()
     } else {
         let pick = positive_int(subject, "pick", Some(1))?;
         let pick = match pick {
             Some(p) => p,
-            None => {
-                return Err(OrganError::value_error(
-                    "subject.pick 必须是 >= 1 的整数",
-                ))
-            }
+            None => return Err(OrganError::value_error("subject.pick 必须是 >= 1 的整数")),
         };
         if pick as usize > n {
             return Err(OrganError::value_error(format!(
@@ -435,8 +445,8 @@ fn explain_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
                 pick, n
             )));
         }
-        picked = vec![pick as usize];
-    }
+        vec![pick as usize]
+    };
 
     let mut first_replay: Option<chain::Replay> = None;
     for &rank in &picked {
@@ -585,7 +595,14 @@ fn find_char_seq(haystack: &[char], needle: &[char]) -> Option<usize> {
     (0..=haystack.len() - needle.len()).find(|&i| haystack[i..i + needle.len()] == *needle)
 }
 
-fn triage(text: &str) -> Option<(&'static str, &'static str, Option<JsonValue>, Vec<&'static str>)> {
+fn triage(
+    text: &str,
+) -> Option<(
+    &'static str,
+    &'static str,
+    Option<JsonValue>,
+    Vec<&'static str>,
+)> {
     let chars: Vec<char> = text.chars().collect();
 
     if let Some(offset) = chars.iter().position(|&c| c == '\u{FFFD}') {
@@ -618,7 +635,10 @@ fn triage(text: &str) -> Option<(&'static str, &'static str, Option<JsonValue>, 
             ("repeat", JsonValue::Int(repeat as i64)),
             ("bytes_hex", JsonValue::str("EF BF BD")),
             ("replaced_with", JsonValue::str("U+FFFD")),
-            ("cause", JsonValue::str("errors=replace bytes misread as gbk")),
+            (
+                "cause",
+                JsonValue::str("errors=replace bytes misread as gbk"),
+            ),
         ]);
         return Some((
             STATUS_LOST,
@@ -712,7 +732,10 @@ fn recover_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
                 ("verify", JsonValue::Bool(false)),
                 ("total_candidates", JsonValue::Int(0)),
                 ("total_chains", JsonValue::Int(search.total_chains as i64)),
-                ("notes", JsonValue::arr(vec![JsonValue::str("depth_limit_reached")])),
+                (
+                    "notes",
+                    JsonValue::arr(vec![JsonValue::str("depth_limit_reached")]),
+                ),
             ]),
         )?;
         return Ok(records);
@@ -791,10 +814,16 @@ fn recover_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
 
 fn zip_entry_evidence(e: &probe::ZipEntry) -> Vec<(String, JsonValue)> {
     let mut out: Vec<(String, JsonValue)> = Vec::with_capacity(7);
-    out.push(("raw_name_hex".to_string(), JsonValue::str(e.raw_name_hex.clone())));
+    out.push((
+        "raw_name_hex".to_string(),
+        JsonValue::str(e.raw_name_hex.clone()),
+    ));
     out.push(("flag_bits".to_string(), JsonValue::Int(e.flag_bits as i64)));
     out.push(("flag_utf8".to_string(), JsonValue::Bool(e.flag_utf8)));
-    out.push(("interpretation".to_string(), JsonValue::str(e.interpretation)));
+    out.push((
+        "interpretation".to_string(),
+        JsonValue::str(e.interpretation),
+    ));
     out.push((
         "name".to_string(),
         match &e.name {
@@ -854,7 +883,14 @@ fn file_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganErr
     } else {
         ev(vec![("present", JsonValue::Bool(false))])
     };
-    add(&mut records, basis, RULE_FILE_BOM, bom_message, "bom", bom_evidence)?;
+    add(
+        &mut records,
+        basis,
+        RULE_FILE_BOM,
+        bom_message,
+        "bom",
+        bom_evidence,
+    )?;
 
     if sections.bom_conflict {
         let (body_hex, as_utf8, as_gb18030) = match &sections.content {
@@ -1092,14 +1128,13 @@ fn scan_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganErr
             ))
         }
     };
-    let existing_items = match subject.get("existing_paths") {
-        Some(JsonValue::Array(items)) if items.iter().all(|v| v.as_str().is_some()) => items,
-        _ => {
-            return Err(OrganError::value_error(
+    let existing_items =
+        match subject.get("existing_paths") {
+            Some(JsonValue::Array(items)) if items.iter().all(|v| v.as_str().is_some()) => items,
+            _ => return Err(OrganError::value_error(
                 "mode=scan 需要 subject.existing_paths（基线路径的存在性由输入层提供，器官不读盘）",
-            ))
-        }
-    };
+            )),
+        };
 
     let mut allowed: HashMap<String, JsonValue> = HashMap::new();
     let mut baselined_paths: BTreeSet<String> = BTreeSet::new();

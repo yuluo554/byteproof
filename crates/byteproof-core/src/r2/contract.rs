@@ -5,8 +5,8 @@
 //! * `ContractBreach` — const/enum/pattern violations, identity/state closure (exit 3).
 
 use super::jsonx::{as_pyint, canonical_json, py_eq, IntVal};
-use organ_core::json::{py_str, JsonValue};
 use organ_core::exit::OrganError;
+use organ_core::json::{py_str, JsonValue};
 use sha2::{Digest, Sha256};
 use std::cmp::Ordering;
 
@@ -22,7 +22,13 @@ pub const FORMATS: [&str; 4] = ["wheel", "zip", "tar", "tar.gz"];
 pub const STATUSES: [&str; 3] = ["accepted", "rejected", "incomplete"];
 pub const SEVERITIES: [&str; 3] = ["error", "warn", "info"];
 pub const ENTRY_STATUSES: [&str; 4] = ["checked", "missing", "hash_mismatch", "not_checked"];
-pub const AUDITOR_STATUSES: [&str; 5] = ["checked", "not_checked", "missing_reader", "failed", "not_required"];
+pub const AUDITOR_STATUSES: [&str; 5] = [
+    "checked",
+    "not_checked",
+    "missing_reader",
+    "failed",
+    "not_required",
+];
 pub const AGREEMENTS: [&str; 3] = ["same", "different", "not_compared"];
 pub const SIDES: [&str; 2] = ["sender", "receiver"];
 pub const MANIFEST_STATUSES: [&str; 2] = ["complete", "incomplete"];
@@ -53,7 +59,13 @@ pub const DIVERGENCE_KINDS: [&str; 6] = [
     "status",
     "field",
 ];
-pub const COMPARISONS: [&str; 5] = ["match", "mismatch", "incomplete", "invalid_input", "contract_breach"];
+pub const COMPARISONS: [&str; 5] = [
+    "match",
+    "mismatch",
+    "incomplete",
+    "invalid_input",
+    "contract_breach",
+];
 pub const RECOMPUTE_SOURCE: &str = "artifact+profile";
 pub const INTEGRITY_SCOPE: &str = "artifact_and_inputs";
 pub const METADATA_FACT_KEYS: [&str; 17] = [
@@ -75,7 +87,9 @@ pub const METADATA_FACT_KEYS: [&str; 17] = [
     "elf.build_id",
     "elf.comp_dir",
 ];
-pub const METADATA_CLASSES: [&str; 11] = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11"];
+pub const METADATA_CLASSES: [&str; 11] = [
+    "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11",
+];
 
 pub const MANIFEST_REQUIRED: [&str; 9] = [
     "schema",
@@ -194,8 +208,8 @@ fn delivery_id_core(s: &str) -> bool {
     }
     let lower = s.to_ascii_lowercase();
     let reserved = [
-        "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7",
-        "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+        "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8",
+        "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
     ];
     for name in reserved {
         if lower == name || lower.starts_with(&format!("{}.", name)) {
@@ -250,8 +264,9 @@ pub fn organ_ok(s: &str) -> bool {
     let core = |t: &str| {
         let mut chars = t.chars();
         match chars.next() {
-            Some(c) if c.is_ascii_lowercase() => chars
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+            Some(c) if c.is_ascii_lowercase() => {
+                chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            }
             _ => false,
         }
     };
@@ -269,9 +284,9 @@ pub fn reader_id_ok(s: &str) -> bool {
             Some(c) if c.is_ascii_lowercase() => {
                 let rest: Vec<char> = chars.collect();
                 !rest.is_empty()
-                    && rest
-                        .iter()
-                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '.' || *c == '-')
+                    && rest.iter().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '.' || *c == '-'
+                    })
             }
             _ => false,
         }
@@ -329,8 +344,9 @@ pub fn kind_ok(s: &str) -> bool {
     let core = |t: &str| {
         let mut chars = t.chars();
         match chars.next() {
-            Some(c) if c.is_ascii_lowercase() => chars
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
+            Some(c) if c.is_ascii_lowercase() => {
+                chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+            }
             _ => false,
         }
     };
@@ -397,7 +413,11 @@ pub fn need_keys(obj: &JsonValue, where_: &str, required: &[&str]) -> Result<(),
         .filter(|k| !pairs.iter().any(|(key, _)| key == k))
         .collect();
     if !missing.is_empty() {
-        return Err(input(format!("{} 缺必填字段：{}", where_, missing.join(", "))));
+        return Err(input(format!(
+            "{} 缺必填字段：{}",
+            where_,
+            missing.join(", ")
+        )));
     }
     Ok(())
 }
@@ -412,7 +432,11 @@ pub fn no_extra_keys(obj: &JsonValue, where_: &str, allowed: &[&str]) -> Result<
     extra.sort_unstable();
     extra.dedup();
     if !extra.is_empty() {
-        return Err(breach(format!("{} 含未声明字段：{}", where_, extra.join(", "))));
+        return Err(breach(format!(
+            "{} 含未声明字段：{}",
+            where_,
+            extra.join(", ")
+        )));
     }
     Ok(())
 }
@@ -544,7 +568,11 @@ fn has_duplicates(items: &[JsonValue]) -> bool {
 pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
     need_keys(manifest, "manifest", &MANIFEST_REQUIRED)?;
     no_extra_keys(manifest, "manifest", &MANIFEST_REQUIRED)?;
-    need_const(g(manifest, "schema"), "manifest.schema", &JsonValue::str(MANIFEST_SCHEMA))?;
+    need_const(
+        g(manifest, "schema"),
+        "manifest.schema",
+        &JsonValue::str(MANIFEST_SCHEMA),
+    )?;
     need_delivery_id(g(manifest, "delivery_id"), "manifest.delivery_id")?;
     let real = g(manifest, "real_artifact");
     if real.as_bool().is_none() {
@@ -625,7 +653,11 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
         1,
         80,
     )?;
-    need_const(g(reader, "mode"), "manifest.reader.mode", &JsonValue::str("read-only"))?;
+    need_const(
+        g(reader, "mode"),
+        "manifest.reader.mode",
+        &JsonValue::str("read-only"),
+    )?;
     need_sha(
         g(reader, "artifact_sha256_before"),
         "manifest.reader.artifact_sha256_before",
@@ -669,9 +701,21 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
     ];
     need_keys(coverage, "manifest.coverage", &cov_keys)?;
     no_extra_keys(coverage, "manifest.coverage", &cov_keys)?;
-    need_enum(g(coverage, "status"), "manifest.coverage.status", &MANIFEST_STATUSES)?;
-    let total = need_int(g(coverage, "entries_total"), "manifest.coverage.entries_total", 0)?;
-    let read = need_int(g(coverage, "entries_read"), "manifest.coverage.entries_read", 0)?;
+    need_enum(
+        g(coverage, "status"),
+        "manifest.coverage.status",
+        &MANIFEST_STATUSES,
+    )?;
+    let total = need_int(
+        g(coverage, "entries_total"),
+        "manifest.coverage.entries_total",
+        0,
+    )?;
+    let read = need_int(
+        g(coverage, "entries_read"),
+        "manifest.coverage.entries_read",
+        0,
+    )?;
     need_int(
         g(coverage, "uncompressed_bytes_read"),
         "manifest.coverage.uncompressed_bytes_read",
@@ -702,13 +746,7 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
             let kind = g(region, "kind");
             match kind.as_str() {
                 Some(s) if kind_ok(s) => {}
-                _ => {
-                    return Err(breach(format!(
-                        "{}.kind 非法：{}",
-                        where_,
-                        kind.py_repr()
-                    )))
-                }
+                _ => return Err(breach(format!("{}.kind 非法：{}", where_, kind.py_repr()))),
             }
             if region.contains_key("path") {
                 need_str(g(region, "path"), &format!("{}.path", where_), 1, 1024)?;
@@ -752,7 +790,9 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
     let fmt = g(artifact, "format").as_str().unwrap_or("");
     if fmt == "wheel" && cov_status == "complete" {
         if facts.get("wheel.record_verified").and_then(|v| v.as_bool()) != Some(true) {
-            return Err(breach("wheel + coverage=complete 必须 wheel.record_verified=true"));
+            return Err(breach(
+                "wheel + coverage=complete 必须 wheel.record_verified=true",
+            ));
         }
         if let Some(mismatches) = facts.get("wheel.record_mismatches") {
             if mismatches.truthy() {
@@ -794,7 +834,7 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
         seen_paths.push(path.to_string());
         let encoded = path.as_bytes().to_vec();
         if let Some(prev) = &previous {
-            if !(prev.as_slice() < encoded.as_slice()) {
+            if prev.as_slice() >= encoded.as_slice() {
                 return Err(breach(format!(
                     "manifest.entries 必须按 path 的 UTF-8 字节序严格递增：{}",
                     where_
@@ -832,13 +872,7 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
         let id_val = g(entry, "id");
         match id_val.as_str() {
             Some(s) if entry_id_ok(s) => {}
-            _ => {
-                return Err(breach(format!(
-                    "{}.id 非法：{}",
-                    where_,
-                    id_val.py_repr()
-                )))
-            }
+            _ => return Err(breach(format!("{}.id 非法：{}", where_, id_val.py_repr()))),
         }
         let id_text = id_val.as_str().unwrap_or("");
         let expected_id = format!("{}:{}!/{}", fmt, art_sha.as_str().unwrap_or(""), path);
@@ -860,7 +894,11 @@ pub fn validate_manifest(manifest: &JsonValue) -> Result<(), OrganError> {
 pub fn validate_profile(profile: &JsonValue) -> Result<(), OrganError> {
     need_keys(profile, "profile", &PROFILE_REQUIRED)?;
     no_extra_keys(profile, "profile", &PROFILE_REQUIRED)?;
-    need_const(g(profile, "schema"), "profile.schema", &JsonValue::str(PROFILE_SCHEMA))?;
+    need_const(
+        g(profile, "schema"),
+        "profile.schema",
+        &JsonValue::str(PROFILE_SCHEMA),
+    )?;
     need_delivery_id(g(profile, "delivery_id"), "profile.delivery_id")?;
 
     let policy = need_object(g(profile, "policy"), "profile.policy")?;
@@ -1040,7 +1078,11 @@ pub fn validate_profile(profile: &JsonValue) -> Result<(), OrganError> {
             &format!("{}.fact", where_),
             &METADATA_FACT_KEYS,
         )?;
-        let class = need_enum(g(item, "class"), &format!("{}.class", where_), &METADATA_CLASSES)?;
+        let class = need_enum(
+            g(item, "class"),
+            &format!("{}.class", where_),
+            &METADATA_CLASSES,
+        )?;
         if !classes.iter().any(|c| c == &class) {
             classes.push(class);
         }
@@ -1164,7 +1206,11 @@ fn nonzero(v: &IntVal) -> bool {
 pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), OrganError> {
     need_keys(receipt, "receipt", &RECEIPT_REQUIRED)?;
     no_extra_keys(receipt, "receipt", &RECEIPT_REQUIRED)?;
-    need_const(g(receipt, "schema"), "receipt.schema", &JsonValue::str(RECEIPT_SCHEMA))?;
+    need_const(
+        g(receipt, "schema"),
+        "receipt.schema",
+        &JsonValue::str(RECEIPT_SCHEMA),
+    )?;
     need_delivery_id(g(receipt, "delivery_id"), "receipt.delivery_id")?;
     need_enum(g(receipt, "status"), "receipt.status", &STATUSES)?;
 
@@ -1192,10 +1238,7 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         "receipt.identity.artifact.size_bytes",
         1,
     )?;
-    need_sha(
-        g(artifact, "sha256"),
-        "receipt.identity.artifact.sha256",
-    )?;
+    need_sha(g(artifact, "sha256"), "receipt.identity.artifact.sha256")?;
     for key in ["profile", "manifest"] {
         let where_ = format!("receipt.identity.{}", key);
         let refobj = need_object(g(identity, key), &where_)?;
@@ -1217,18 +1260,12 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         }
     }
     let receipt_delivery = g(receipt, "delivery_id");
-    if !py_eq(
-        g(g(identity, "profile"), "delivery_id"),
-        receipt_delivery,
-    ) {
+    if !py_eq(g(g(identity, "profile"), "delivery_id"), receipt_delivery) {
         return Err(breach(
             "receipt.identity.profile.delivery_id 必须等于 receipt.delivery_id",
         ));
     }
-    if !py_eq(
-        g(g(identity, "manifest"), "delivery_id"),
-        receipt_delivery,
-    ) {
+    if !py_eq(g(g(identity, "manifest"), "delivery_id"), receipt_delivery) {
         return Err(breach(
             "receipt.identity.manifest.delivery_id 必须等于 receipt.delivery_id",
         ));
@@ -1300,39 +1337,35 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         if !observed.is_null() {
             need_sha(observed, &format!("{}.observed_sha256", where_))?;
         }
-        let status = need_enum(g(item, "status"), &format!("{}.status", where_), &ENTRY_STATUSES)?;
+        let status = need_enum(
+            g(item, "status"),
+            &format!("{}.status", where_),
+            &ENTRY_STATUSES,
+        )?;
         match status.as_str() {
-            "checked" => {
-                if !py_eq(observed, expected) {
-                    return Err(breach(format!(
-                        "{}.status=checked 但 observed != expected",
-                        where_
-                    )));
-                }
+            "checked" if !py_eq(observed, expected) => {
+                return Err(breach(format!(
+                    "{}.status=checked 但 observed != expected",
+                    where_
+                )));
             }
-            "missing" => {
-                if !observed.is_null() {
-                    return Err(breach(format!(
-                        "{}.status=missing 但 observed_sha256 非 null",
-                        where_
-                    )));
-                }
+            "missing" if !observed.is_null() => {
+                return Err(breach(format!(
+                    "{}.status=missing 但 observed_sha256 非 null",
+                    where_
+                )));
             }
-            "hash_mismatch" => {
-                if observed.is_null() || py_eq(observed, expected) {
-                    return Err(breach(format!(
-                        "{}.status=hash_mismatch 但 observed 为空或等于 expected",
-                        where_
-                    )));
-                }
+            "hash_mismatch" if observed.is_null() || py_eq(observed, expected) => {
+                return Err(breach(format!(
+                    "{}.status=hash_mismatch 但 observed 为空或等于 expected",
+                    where_
+                )));
             }
-            "not_checked" => {
-                if !observed.is_null() {
-                    return Err(breach(format!(
-                        "{}.status=not_checked 但 observed_sha256 非 null",
-                        where_
-                    )));
-                }
+            "not_checked" if !observed.is_null() => {
+                return Err(breach(format!(
+                    "{}.status=not_checked 但 observed_sha256 非 null",
+                    where_
+                )));
             }
             _ => {}
         }
@@ -1341,9 +1374,7 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
     let auditors = need_list(g(coverage, "auditors"), "receipt.coverage.auditors", 0)?;
     for (index, item) in auditors.iter().enumerate() {
         let where_ = format!("receipt.coverage.auditors[{}]", index);
-        let keys = [
-            "organ", "version", "required", "status", "records", "notes",
-        ];
+        let keys = ["organ", "version", "required", "status", "records", "notes"];
         need_keys(item, &where_, &keys)?;
         no_extra_keys(item, &where_, &keys)?;
         let organ = g(item, "organ");
@@ -1372,7 +1403,10 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
             need_str(note, &format!("{}.notes 项", where_), 1, 400)?;
         }
         if status == "not_required" && g(item, "required").as_bool() == Some(true) {
-            return Err(breach(format!("{}.status=not_required 但 required=true", where_)));
+            return Err(breach(format!(
+                "{}.status=not_required 但 required=true",
+                where_
+            )));
         }
     }
     let required_auditor_total = auditors
@@ -1485,10 +1519,7 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         }
         let fid_text = fid.as_str().unwrap_or("");
         if seen_findings.iter().any(|x| x == fid_text) {
-            return Err(breach(format!(
-                "{}.finding_id 重复：{}",
-                where_, fid_text
-            )));
+            return Err(breach(format!("{}.finding_id 重复：{}", where_, fid_text)));
         }
         seen_findings.push(fid_text.to_string());
         let organ = g(finding, "organ");
@@ -1597,10 +1628,14 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         ));
     }
     if warn_n.to_i64() != Some(warn_count as i64) {
-        return Err(breach("receipt.result.warn_count 必须等于 findings 里 warn 条数"));
+        return Err(breach(
+            "receipt.result.warn_count 必须等于 findings 里 warn 条数",
+        ));
     }
     if info_n.to_i64() != Some(info_count as i64) {
-        return Err(breach("receipt.result.info_count 必须等于 findings 里 info 条数"));
+        return Err(breach(
+            "receipt.result.info_count 必须等于 findings 里 info 条数",
+        ));
     }
     if blocking_n.to_i64() != Some(blocking_count as i64) {
         return Err(breach(
@@ -1616,7 +1651,11 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
         return Err(breach("receipt.result.blocking_reasons 不得重复"));
     }
     for reason in blocking_reasons {
-        need_enum(reason, "receipt.result.blocking_reasons 项", &BLOCKING_REASONS)?;
+        need_enum(
+            reason,
+            "receipt.result.blocking_reasons 项",
+            &BLOCKING_REASONS,
+        )?;
     }
     let incomplete_reasons = need_list(
         g(result, "incomplete_reasons"),
@@ -1666,14 +1705,18 @@ pub fn validate_receipt(receipt: &JsonValue, check_digest: bool) -> Result<(), O
             ));
         }
         if !nonzero(&error_n) && blocking_reasons.is_empty() {
-            return Err(breach("receipt.status=rejected 必须有 error 或 blocking_reasons"));
+            return Err(breach(
+                "receipt.status=rejected 必须有 error 或 blocking_reasons",
+            ));
         }
         if !py_eq(exit_val, &JsonValue::Int(1)) {
             return Err(breach("receipt.status=rejected 必须 exit_code=1"));
         }
     } else {
         if incomplete_reasons.is_empty() {
-            return Err(breach("receipt.status=incomplete 必须有 incomplete_reasons"));
+            return Err(breach(
+                "receipt.status=incomplete 必须有 incomplete_reasons",
+            ));
         }
         if !py_eq(exit_val, &JsonValue::Int(1)) {
             return Err(breach("receipt.status=incomplete 必须 exit_code=1"));
@@ -1808,8 +1851,16 @@ fn need_divergence(value: &JsonValue, where_: &str) -> Result<(), OrganError> {
             "byte_offset",
         ],
     )?;
-    need_enum(g(divergence, "kind"), &format!("{}.kind", where_), &DIVERGENCE_KINDS)?;
-    need_int(g(divergence, "sequence"), &format!("{}.sequence", where_), 0)?;
+    need_enum(
+        g(divergence, "kind"),
+        &format!("{}.kind", where_),
+        &DIVERGENCE_KINDS,
+    )?;
+    need_int(
+        g(divergence, "sequence"),
+        &format!("{}.sequence", where_),
+        0,
+    )?;
     for label in ["left_value", "right_value"] {
         let item = g(divergence, label);
         let ok = item.is_null()
@@ -1824,7 +1875,11 @@ fn need_divergence(value: &JsonValue, where_: &str) -> Result<(), OrganError> {
             )));
         }
     }
-    for (label, maximum) in [("path", 1024usize), ("entry_id", 2048usize), ("field", 512usize)] {
+    for (label, maximum) in [
+        ("path", 1024usize),
+        ("entry_id", 2048usize),
+        ("field", 512usize),
+    ] {
         if divergence.contains_key(label) {
             need_str(
                 g(divergence, label),
@@ -1847,7 +1902,11 @@ fn need_divergence(value: &JsonValue, where_: &str) -> Result<(), OrganError> {
 pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
     need_keys(verify, "verify", &VERIFY_REQUIRED)?;
     no_extra_keys(verify, "verify", &VERIFY_REQUIRED)?;
-    need_const(g(verify, "schema"), "verify.schema", &JsonValue::str(VERIFY_SCHEMA))?;
+    need_const(
+        g(verify, "schema"),
+        "verify.schema",
+        &JsonValue::str(VERIFY_SCHEMA),
+    )?;
     need_delivery_id(g(verify, "delivery_id"), "verify.delivery_id")?;
 
     let verifier = need_object(g(verify, "verifier"), "verify.verifier")?;
@@ -1863,7 +1922,9 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
     no_extra_keys(artifact, "verify.artifact", &art_keys)?;
     let filename = need_str(g(artifact, "filename"), "verify.artifact.filename", 1, 255)?;
     if !file_name_ok(filename) {
-        return Err(breach("verify.artifact.filename 不得含路径分隔符或盘符冒号"));
+        return Err(breach(
+            "verify.artifact.filename 不得含路径分隔符或盘符冒号",
+        ));
     }
     need_enum(g(artifact, "format"), "verify.artifact.format", &FORMATS)?;
     need_int(g(artifact, "size_bytes"), "verify.artifact.size_bytes", 1)?;
@@ -1873,7 +1934,10 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
     let ref_keys = ["delivery_id", "sha256"];
     need_keys(profile_ref, "verify.profile_ref", &ref_keys)?;
     no_extra_keys(profile_ref, "verify.profile_ref", &ref_keys)?;
-    need_delivery_id(g(profile_ref, "delivery_id"), "verify.profile_ref.delivery_id")?;
+    need_delivery_id(
+        g(profile_ref, "delivery_id"),
+        "verify.profile_ref.delivery_id",
+    )?;
     need_sha(g(profile_ref, "sha256"), "verify.profile_ref.sha256")?;
     if !py_eq(g(profile_ref, "delivery_id"), g(verify, "delivery_id")) {
         return Err(breach(
@@ -1892,13 +1956,20 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
     ];
     need_keys(receipt_ref, "verify.receipt_ref", &rr_keys)?;
     no_extra_keys(receipt_ref, "verify.receipt_ref", &rr_keys)?;
-    need_delivery_id(g(receipt_ref, "delivery_id"), "verify.receipt_ref.delivery_id")?;
+    need_delivery_id(
+        g(receipt_ref, "delivery_id"),
+        "verify.receipt_ref.delivery_id",
+    )?;
     if !py_eq(g(receipt_ref, "delivery_id"), g(verify, "delivery_id")) {
         return Err(breach(
             "verify.receipt_ref.delivery_id 必须等于 verify.delivery_id",
         ));
     }
-    need_enum(g(receipt_ref, "status"), "verify.receipt_ref.status", &STATUSES)?;
+    need_enum(
+        g(receipt_ref, "status"),
+        "verify.receipt_ref.status",
+        &STATUSES,
+    )?;
     for key in [
         "sha256",
         "receipt_digest",
@@ -2002,11 +2073,7 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
         "verify.recompute.source",
         &JsonValue::str(RECOMPUTE_SOURCE),
     )?;
-    let recompute_status = need_enum(
-        g(recompute, "status"),
-        "verify.recompute.status",
-        &STATUSES,
-    )?;
+    let recompute_status = need_enum(g(recompute, "status"), "verify.recompute.status", &STATUSES)?;
 
     let summary = need_object(
         g(recompute, "coverage_summary"),
@@ -2079,7 +2146,9 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
         ));
     }
     if recompute_status == "accepted" && summary_status != "complete" {
-        return Err(breach("verify.recompute.status=accepted 要求重算覆盖 complete"));
+        return Err(breach(
+            "verify.recompute.status=accepted 要求重算覆盖 complete",
+        ));
     }
 
     let recompute_first = g(recompute, "first_divergence");
@@ -2105,12 +2174,7 @@ pub fn validate_verify(verify: &JsonValue) -> Result<(), OrganError> {
     for key in &integrity_keys[1..] {
         match g(integrity, key).as_bool() {
             Some(b) => recheck_flags.push(b),
-            None => {
-                return Err(breach(format!(
-                    "verify.integrity.{} 必须是布尔",
-                    key
-                )))
-            }
+            None => return Err(breach(format!("verify.integrity.{} 必须是布尔", key))),
         }
     }
     if recheck_flags[0] != py_eq(g(artifact, "sha256"), g(receipt_ref, "artifact_sha256")) {

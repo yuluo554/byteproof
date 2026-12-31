@@ -72,13 +72,20 @@ fn coverage_mode(subject: &JsonValue) -> Result<Outcome, OrganError> {
         Some(v) if v.truthy() => v.clone(),
         _ => JsonValue::Object(Vec::new()),
     };
-    let subset_cmap: Option<JsonValue> = subject.get("subset_cmap").filter(|v| !v.is_null()).cloned();
+    let subset_cmap: Option<JsonValue> =
+        subject.get("subset_cmap").filter(|v| !v.is_null()).cloned();
     let strict_source = match subject.get("options") {
         Some(v) if v.truthy() => v.get("strict_source").map(|x| x.truthy()).unwrap_or(false),
         _ => false,
     };
-    let source_facts = subject.get("source_cmap_facts").cloned().unwrap_or(JsonValue::Null);
-    let subset_facts = subject.get("subset_cmap_facts").cloned().unwrap_or(JsonValue::Null);
+    let source_facts = subject
+        .get("source_cmap_facts")
+        .cloned()
+        .unwrap_or(JsonValue::Null);
+    let subset_facts = subject
+        .get("subset_cmap_facts")
+        .cloned()
+        .unwrap_or(JsonValue::Null);
     coverage::evaluate_coverage(
         &required0,
         &source_cmap,
@@ -119,7 +126,9 @@ fn rule_of(f: &Finding) -> (String, &'static str) {
         ("coverage-diff", "LOST_IN_SUBSET") => Some(("sa-lost-in-subset", ERROR)),
         ("layout-survival", "LAYOUT_FEATURE_LOST") => Some(("sa-layout-feature-lost", ERROR)),
         ("layout-survival", "LAYOUT_LIGATURE_LOST") => Some(("sa-layout-ligature-lost", ERROR)),
-        ("layout-survival", "LAYOUT_LIGATURE_RENAMED") => Some(("sa-layout-ligature-renamed", WARN)),
+        ("layout-survival", "LAYOUT_LIGATURE_RENAMED") => {
+            Some(("sa-layout-ligature-renamed", WARN))
+        }
         _ => None,
     };
     if let Some((rule, verdict)) = mapped {
@@ -136,7 +145,9 @@ fn rule_of(f: &Finding) -> (String, &'static str) {
 
 fn meta_rule(code: &str) -> Option<(&'static str, &'static str)> {
     match code {
-        "CODEPAGE_CLAIMS_LATIN1_WITHOUT_COVERAGE" => Some(("sa-codepage-latin1-overdeclared", ERROR)),
+        "CODEPAGE_CLAIMS_LATIN1_WITHOUT_COVERAGE" => {
+            Some(("sa-codepage-latin1-overdeclared", ERROR))
+        }
         "UNICODE_RANGE_OVER_DECLARED" => Some(("sa-unicode-range-overdeclared", WARN)),
         "MAXP_NUM_GLYPHS_MISMATCH" => Some(("sa-maxp-mismatch", ERROR)),
         "CHAR_INDEX_MISMATCH" => Some(("sa-char-index-mismatch", WARN)),
@@ -215,7 +226,10 @@ fn summary_record(
     let errors = records.iter().filter(|r| r.verdict == ERROR).count();
     let warns = records.iter().filter(|r| r.verdict == WARN).count();
     let infos = records.iter().filter(|r| r.verdict == INFO).count();
-    let message = format!("mode={}：error={} warn={} info={}", mode, errors, warns, infos);
+    let message = format!(
+        "mode={}：error={} warn={} info={}",
+        mode, errors, warns, infos
+    );
     let summary_value = if outcome.summary.truthy() {
         outcome.summary.clone()
     } else {

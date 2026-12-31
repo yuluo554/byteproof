@@ -24,15 +24,7 @@ const QUANTITY_SEGMENTS: [&str; 5] = [
     "hugepages-",
 ];
 const DURATION_SEGMENTS: [&str; 10] = [
-    "duration",
-    "timeout",
-    "ttl",
-    "interval",
-    "delay",
-    "period",
-    "grace",
-    "deadline",
-    "cooldown",
+    "duration", "timeout", "ttl", "interval", "delay", "period", "grace", "deadline", "cooldown",
     "backoff",
 ];
 
@@ -53,7 +45,11 @@ impl From<OrganError> for PairError {
 }
 
 // ------------------------------------------------------------- 1. read bytes
-fn zip_member_bytes(archive_path: &str, member: &str, max_bytes: i64) -> Result<Option<Vec<u8>>, OrganError> {
+fn zip_member_bytes(
+    archive_path: &str,
+    member: &str,
+    max_bytes: i64,
+) -> Result<Option<Vec<u8>>, OrganError> {
     let archive = match ZipArchive::open(archive_path) {
         Ok(a) => a,
         Err(err) => {
@@ -191,9 +187,7 @@ fn screen_constants_and_duplicates(text: &str) -> Result<(), OrganError> {
             continue;
         }
         if c == 'N' && chars[i..].starts_with(&['N', 'a', 'N']) {
-            return Err(input(
-                "JSON 含非标准常量 NaN（NaN/Infinity 不是合法 JSON）",
-            ));
+            return Err(input("JSON 含非标准常量 NaN（NaN/Infinity 不是合法 JSON）"));
         }
         if c == 'I' && chars[i..].starts_with(&['I', 'n', 'f', 'i', 'n', 'i', 't', 'y']) {
             return Err(input(
@@ -219,7 +213,10 @@ fn decode_json(member: &str, raw: &[u8]) -> Result<JsonValue, OrganError> {
     let text = match std::str::from_utf8(raw) {
         Ok(t) => t.to_string(),
         Err(_) => {
-            let err = organ_core::io::decode_utf8(raw).err().map(|e| e.message).unwrap_or_default();
+            let err = organ_core::io::decode_utf8(raw)
+                .err()
+                .map(|e| e.message)
+                .unwrap_or_default();
             return Err(input(format!("{} 不是 UTF-8 文本：{}", member, err)));
         }
     };
@@ -357,10 +354,7 @@ fn quantity_of(text: &str) -> (Option<cfg_value::Frac>, Option<String>) {
 }
 
 fn duration_of(text: &str) -> Option<cfg_value::Frac> {
-    match cfg_value::parse_duration(&JsonValue::str(text)) {
-        Ok(value) => Some(value),
-        Err(_) => None,
-    }
+    cfg_value::parse_duration(&JsonValue::str(text)).ok()
 }
 
 fn is_decimal_literal(text: &str) -> bool {
@@ -415,10 +409,7 @@ fn decimal_of(text: &str) -> Option<cfg_value::Frac> {
     if !is_decimal_literal(stripped) {
         return None;
     }
-    match cfg_value::parse_decimal(&JsonValue::str(stripped)) {
-        Ok(value) => Some(value),
-        Err(_) => None,
-    }
+    cfg_value::parse_decimal(&JsonValue::str(stripped)).ok()
 }
 
 fn number_text(value: &JsonValue) -> String {
@@ -426,7 +417,13 @@ fn number_text(value: &JsonValue) -> String {
         JsonValue::Int(i) => i.to_string(),
         JsonValue::BigInt(s) => s.clone(),
         JsonValue::Float(f) => json::format_float_python(*f),
-        JsonValue::Bool(b) => if *b { "true".to_string() } else { "false".to_string() },
+        JsonValue::Bool(b) => {
+            if *b {
+                "true".to_string()
+            } else {
+                "false".to_string()
+            }
+        }
         other => json::py_str(other),
     }
 }
@@ -535,8 +532,14 @@ pub fn diff_trees(old: &JsonValue, new: &JsonValue) -> Vec<JsonValue> {
     pointers.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
     let mut entries: Vec<JsonValue> = Vec::new();
     for pointer in pointers {
-        let left = old_leaves.iter().find(|(p, _)| *p == pointer).map(|(_, v)| v);
-        let right = new_leaves.iter().find(|(p, _)| *p == pointer).map(|(_, v)| v);
+        let left = old_leaves
+            .iter()
+            .find(|(p, _)| *p == pointer)
+            .map(|(_, v)| v);
+        let right = new_leaves
+            .iter()
+            .find(|(p, _)| *p == pointer)
+            .map(|(_, v)| v);
         match (left, right) {
             (Some(l), Some(r)) => {
                 if same_leaf(l, r) {

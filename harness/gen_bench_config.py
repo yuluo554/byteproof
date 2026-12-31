@@ -23,6 +23,7 @@ ORGANS = [
     "http-semantics", "image-oracle", "media-trace", "media-type-check", "merge-fidelity",
     "mojibake-forensics", "sqltrace", "subset-audit", "testdeck", "version-audit",
 ]
+EXE = ".exe" if os.name == "nt" else ""
 
 
 def main(argv=None):
@@ -91,10 +92,10 @@ def main(argv=None):
             },
             "rust": {
                 "cwd": "{workspace}",
-                "cmd": ["{workspace}/target/release/byteproof.exe"],
+                "cmd": ["{workspace}/target/release/byteproof" + EXE],
                 "env": {},
                 "tokens": {"samples": "samples", "workspace": "{workspace}"},
-                "inproc_exe": "{workspace}/target/release/examples/inproc_bench.exe",
+                "inproc_exe": "{workspace}/target/release/examples/inproc_bench" + EXE,
             },
         },
         "cases": cases,

@@ -135,7 +135,9 @@ pub fn py_eq(a: &JsonValue, b: &JsonValue) -> bool {
         (Float(x), Float(y)) => x == y,
         (Float(x), Int(y)) | (Int(y), Float(x)) => *x == (*y as f64),
         (Float(x), Bool(y)) | (Bool(y), Float(x)) => *x == if *y { 1.0 } else { 0.0 },
-        (Array(x), Array(y)) => x.len() == y.len() && x.iter().zip(y.iter()).all(|(p, q)| py_eq(p, q)),
+        (Array(x), Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y.iter()).all(|(p, q)| py_eq(p, q))
+        }
         (Object(x), Object(y)) => {
             x.len() == y.len()
                 && x.iter().all(|(k, v)| {
@@ -167,7 +169,10 @@ impl IntVal {
         } else {
             v.unsigned_abs().to_string()
         };
-        IntVal { neg: neg && mag != "0", mag }
+        IntVal {
+            neg: neg && mag != "0",
+            mag,
+        }
     }
     pub fn from_decimal(text: &str) -> Option<IntVal> {
         let (neg, digits) = match text.strip_prefix('-') {
@@ -216,7 +221,11 @@ impl IntVal {
         if ra == 0 {
             return Ordering::Equal;
         }
-        let mag_ord = self.mag.len().cmp(&other.mag.len()).then_with(|| self.mag.cmp(&other.mag));
+        let mag_ord = self
+            .mag
+            .len()
+            .cmp(&other.mag.len())
+            .then_with(|| self.mag.cmp(&other.mag));
         if ra < 0 {
             mag_ord.reverse()
         } else {

@@ -55,7 +55,11 @@ impl Nat {
             return None;
         }
         let trimmed = s.trim_start_matches('0');
-        Some(Nat(if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() }))
+        Some(Nat(if trimmed.is_empty() {
+            "0".to_string()
+        } else {
+            trimmed.to_string()
+        }))
     }
 
     pub fn is_zero(&self) -> bool {
@@ -97,7 +101,10 @@ impl std::fmt::Display for Nat {
 
 impl Ord for Nat {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.0.len().cmp(&other.0.len()).then_with(|| self.0.cmp(&other.0))
+        self.0
+            .len()
+            .cmp(&other.0.len())
+            .then_with(|| self.0.cmp(&other.0))
     }
 }
 

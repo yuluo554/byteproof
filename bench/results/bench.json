@@ -1,0 +1,673 @@
+{
+  "product": "byteproof",
+  "config": "harness/cases/byteproof-bench.json",
+  "methodology": {
+    "cold": "fresh process per sample (warmup 1 + n), min/median/mean/max, PeakWorkingSet via psapi",
+    "inproc": "process-internal single call (Python main(argv) with stdout=devnull; Rust run() into Vec sink)",
+    "pure": "pack.evaluate(subject, basis) with inputs pre-loaded"
+  },
+  "cases": [
+    {
+      "id": "list --json",
+      "args": [
+        "list",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 150.356,
+          "median_ms": 163.529,
+          "mean_ms": 165.832,
+          "max_ms": 187.136,
+          "peak_ws_max_mb": 27.32,
+          "returncode": 0,
+          "stdout_bytes": 3650,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 31.261,
+          "median_ms": 35.421,
+          "mean_ms": 34.761,
+          "max_ms": 38.157,
+          "peak_ws_max_mb": 4.79,
+          "returncode": 0,
+          "stdout_bytes": 3650,
+          "stderr_head": ""
+        },
+        "speedup": 4.62
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 0.7037,
+          "min_ms": 0.5662,
+          "p90_ms": 0.9579,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.0148,
+          "min_ms": 0.0144,
+          "p90_ms": 0.0154
+        },
+        "speedup": 47.55
+      }
+    },
+    {
+      "id": "check contract-drift --json",
+      "args": [
+        "check",
+        "contract-drift",
+        "--input",
+        "{samples}/contract-drift.minimal.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 157.892,
+          "median_ms": 170.062,
+          "mean_ms": 170.709,
+          "max_ms": 189.897,
+          "peak_ws_max_mb": 27.3,
+          "returncode": 0,
+          "stdout_bytes": 2442,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 58.78,
+          "median_ms": 84.454,
+          "mean_ms": 81.332,
+          "max_ms": 91.775,
+          "peak_ws_max_mb": 5.13,
+          "returncode": 0,
+          "stdout_bytes": 2442,
+          "stderr_head": ""
+        },
+        "speedup": 2.01
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.0447,
+          "min_ms": 0.9179,
+          "p90_ms": 1.6845,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.0615,
+          "min_ms": 0.0539,
+          "p90_ms": 0.0852
+        },
+        "speedup": 16.99
+      }
+    },
+    {
+      "id": "check mojibake-forensics --json",
+      "args": [
+        "check",
+        "mojibake-forensics",
+        "--input",
+        "{samples}/mojibake-forensics.minimal.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 188.553,
+          "median_ms": 216.03,
+          "mean_ms": 236.008,
+          "max_ms": 398.669,
+          "peak_ws_max_mb": 29.29,
+          "returncode": 0,
+          "stdout_bytes": 9284,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 75.789,
+          "median_ms": 82.768,
+          "mean_ms": 83.499,
+          "max_ms": 92.615,
+          "peak_ws_max_mb": 6.36,
+          "returncode": 0,
+          "stdout_bytes": 9284,
+          "stderr_head": ""
+        },
+        "speedup": 2.61
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 25.2336,
+          "min_ms": 23.818,
+          "p90_ms": 30.2678,
+          "mode": "cli",
+          "n": 20,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 20,
+          "median_ms": 0.3872,
+          "min_ms": 0.367,
+          "p90_ms": 0.5985
+        },
+        "speedup": 65.17
+      }
+    },
+    {
+      "id": "check version-audit --json",
+      "args": [
+        "check",
+        "version-audit",
+        "--input",
+        "{samples}/version-audit.minimal.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 157.757,
+          "median_ms": 164.463,
+          "mean_ms": 165.654,
+          "max_ms": 179.992,
+          "peak_ws_max_mb": 27.32,
+          "returncode": 0,
+          "stdout_bytes": 1133,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 59.174,
+          "median_ms": 80.704,
+          "mean_ms": 79.41,
+          "max_ms": 87.193,
+          "peak_ws_max_mb": 7.36,
+          "returncode": 0,
+          "stdout_bytes": 1133,
+          "stderr_head": ""
+        },
+        "speedup": 2.04
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.8322,
+          "min_ms": 1.4315,
+          "p90_ms": 2.6821,
+          "mode": "cli",
+          "n": 30,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 30,
+          "median_ms": 0.1991,
+          "min_ms": 0.1752,
+          "p90_ms": 0.2237
+        },
+        "speedup": 9.2
+      }
+    },
+    {
+      "id": "check contract-drift (text)",
+      "args": [
+        "check",
+        "contract-drift",
+        "--input",
+        "{samples}/contract-drift.minimal.json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 169.768,
+          "median_ms": 188.17,
+          "mean_ms": 188.817,
+          "max_ms": 203.815,
+          "peak_ws_max_mb": 27.35,
+          "returncode": 0,
+          "stdout_bytes": 394,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 67.258,
+          "median_ms": 81.374,
+          "mean_ms": 79.442,
+          "max_ms": 91.563,
+          "peak_ws_max_mb": 5.11,
+          "returncode": 0,
+          "stdout_bytes": 394,
+          "stderr_head": ""
+        },
+        "speedup": 2.31
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.9097,
+          "min_ms": 1.0588,
+          "p90_ms": 3.4008,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.1396,
+          "min_ms": 0.0853,
+          "p90_ms": 0.1838
+        },
+        "speedup": 13.68
+      }
+    }
+  ],
+  "pure": [
+    {
+      "id": "mojibake-forensics evaluate (sample, 3 chars)",
+      "n": 30,
+      "python": {
+        "median_ms": 23.8132,
+        "min_ms": 20.9479,
+        "p90_ms": 29.553,
+        "mode": "pure",
+        "n": 30,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 30,
+        "median_ms": 0.1638,
+        "min_ms": 0.1437,
+        "p90_ms": 0.2251
+      },
+      "speedup": 145.38
+    },
+    {
+      "id": "mojibake-forensics evaluate (generated mojibake-1kb.json)",
+      "n": 10,
+      "python": {
+        "median_ms": 795.8519,
+        "min_ms": 388.351,
+        "p90_ms": 941.4019,
+        "mode": "pure",
+        "n": 10,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 10,
+        "median_ms": 3.5297,
+        "min_ms": 3.3133,
+        "p90_ms": 3.693
+      },
+      "speedup": 225.47
+    },
+    {
+      "id": "mojibake-forensics evaluate (generated mojibake-8kb.json)",
+      "n": 10,
+      "python": {
+        "median_ms": 6084.0093,
+        "min_ms": 5248.1135,
+        "p90_ms": 7207.2731,
+        "mode": "pure",
+        "n": 10,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 10,
+        "median_ms": 27.2736,
+        "min_ms": 25.7296,
+        "p90_ms": 29.5966
+      },
+      "speedup": 223.07
+    },
+    {
+      "id": "mojibake-forensics evaluate (generated mojibake-50kb.json)",
+      "n": 10,
+      "python": {
+        "median_ms": 36409.4755,
+        "min_ms": 18481.6491,
+        "p90_ms": 40382.0986,
+        "mode": "pure",
+        "n": 10,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 10,
+        "median_ms": 206.9565,
+        "min_ms": 194.7266,
+        "p90_ms": 214.1453
+      },
+      "speedup": 175.93
+    },
+    {
+      "id": "artifact-drift evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.043,
+        "min_ms": 0.0368,
+        "p90_ms": 0.1448,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0168,
+        "min_ms": 0.0144,
+        "p90_ms": 0.0238
+      },
+      "speedup": 2.56
+    },
+    {
+      "id": "cert-ledger evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0795,
+        "min_ms": 0.0622,
+        "p90_ms": 0.2184,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0441,
+        "min_ms": 0.0343,
+        "p90_ms": 0.0625
+      },
+      "speedup": 1.8
+    },
+    {
+      "id": "config-drift evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0174,
+        "min_ms": 0.0141,
+        "p90_ms": 0.0234,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0047,
+        "min_ms": 0.0041,
+        "p90_ms": 0.0139
+      },
+      "speedup": 3.7
+    },
+    {
+      "id": "contract-drift evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0096,
+        "min_ms": 0.0078,
+        "p90_ms": 0.0135,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0037,
+        "min_ms": 0.0032,
+        "p90_ms": 0.0038
+      },
+      "speedup": 2.59
+    },
+    {
+      "id": "depcheck-live evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.1163,
+        "min_ms": 0.0979,
+        "p90_ms": 0.1891,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.1104,
+        "min_ms": 0.0933,
+        "p90_ms": 0.1675
+      },
+      "speedup": 1.05
+    },
+    {
+      "id": "http-semantics evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0132,
+        "min_ms": 0.0115,
+        "p90_ms": 0.0176,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0028,
+        "min_ms": 0.0026,
+        "p90_ms": 0.003
+      },
+      "speedup": 4.71
+    },
+    {
+      "id": "image-oracle evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0042,
+        "min_ms": 0.0036,
+        "p90_ms": 0.0047,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0018,
+        "min_ms": 0.0017,
+        "p90_ms": 0.0049
+      },
+      "speedup": 2.33
+    },
+    {
+      "id": "media-trace evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0089,
+        "min_ms": 0.0076,
+        "p90_ms": 0.0332,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0016,
+        "min_ms": 0.0014,
+        "p90_ms": 0.0017
+      },
+      "speedup": 5.56
+    },
+    {
+      "id": "media-type-check evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0103,
+        "min_ms": 0.0086,
+        "p90_ms": 0.0409,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0026,
+        "min_ms": 0.0022,
+        "p90_ms": 0.0027
+      },
+      "speedup": 3.96
+    },
+    {
+      "id": "merge-fidelity evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0367,
+        "min_ms": 0.0294,
+        "p90_ms": 0.0924,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0129,
+        "min_ms": 0.0112,
+        "p90_ms": 0.0143
+      },
+      "speedup": 2.84
+    },
+    {
+      "id": "sqltrace evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0498,
+        "min_ms": 0.0434,
+        "p90_ms": 0.0776,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0127,
+        "min_ms": 0.0115,
+        "p90_ms": 0.0135
+      },
+      "speedup": 3.92
+    },
+    {
+      "id": "subset-audit evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0281,
+        "min_ms": 0.0247,
+        "p90_ms": 0.0875,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0112,
+        "min_ms": 0.0085,
+        "p90_ms": 0.0136
+      },
+      "speedup": 2.51
+    },
+    {
+      "id": "testdeck evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.1986,
+        "min_ms": 0.1612,
+        "p90_ms": 0.3821,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.044,
+        "min_ms": 0.04,
+        "p90_ms": 0.06
+      },
+      "speedup": 4.51
+    },
+    {
+      "id": "version-audit evaluate (sample)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.3423,
+        "min_ms": 0.2821,
+        "p90_ms": 0.9309,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0923,
+        "min_ms": 0.0774,
+        "p90_ms": 0.2083
+      },
+      "speedup": 3.71
+    }
+  ],
+  "spawn_floor": {
+    "python_noop": {
+      "n": 20,
+      "min_ms": 27.47,
+      "median_ms": 33.45,
+      "peak_ws_max_mb": 12.05
+    },
+    "python_import_json": {
+      "n": 20,
+      "min_ms": 46.58,
+      "median_ms": 62.26,
+      "peak_ws_max_mb": 16.55
+    },
+    "node_noop": {
+      "n": 20,
+      "min_ms": 71.6,
+      "median_ms": 81.68,
+      "peak_ws_max_mb": 33.9
+    },
+    "rust_list": {
+      "n": 30,
+      "min_ms": 9.6,
+      "median_ms": 18.09,
+      "peak_ws_max_mb": 4.86
+    },
+    "cmd_noop": {
+      "n": 20,
+      "min_ms": 16.34,
+      "median_ms": 19.03,
+      "peak_ws_max_mb": 5.41
+    }
+  },
+  "notes": [
+    "冷启动口径：每次新进程（subprocess.Popen），1 次预热 + n 次，取 min/median/max，PeakWorkingSet 由 psapi.GetProcessMemoryInfo 取得（沿用 baselines/measure.py）。",
+    "进程内口径：Python 导入 CLI 模块后循环调用 main(argv)、stdout 重定向到 devnull；Rust 循环调用进程内入口写入内存 sink（不含进程创建）；n 次取中位（沿用 baselines/inproc_rules.py）。",
+    "纯计算口径：只调用 pack.evaluate(subject, basis)，输入 JSON 预先读入；Python/Rust 各自 n 次取中位（沿用 baselines/inproc_pure.py）。",
+    "倍数列 = python 中位耗时 / rust 中位耗时（>1 表示 Rust 更快）。",
+    "Windows 进程创建地板（harness/reference/spawn_floors.json，Phase-1 实测）：Rust 极小二进制冷启动 min 9.60 / 中位 18.09 ms（峰值 WS 4.86 MB）；python -c pass min 27.47 / 中位 33.45 ms；python -c 'import json,argparse,hashlib,re,unicodedata' min 46.58 / 中位 62.26 ms；cmd /c echo min 16.34 / 中位 19.03 ms。因此 CLI 冷启动端到端最多约 8–15×（Python→Rust），不能把解释器启动包装成算法 100×。"
+  ]
+}

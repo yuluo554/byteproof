@@ -70,7 +70,10 @@ pub fn last_segment(path: &str) -> &str {
 
 pub fn normalize_entry(raw: &JsonValue, index: usize) -> Result<Entry, OrganError> {
     if raw.as_object().is_none() {
-        return Err(OrganError::value_error(format!("entries[{}] 必须是对象", index)));
+        return Err(OrganError::value_error(format!(
+            "entries[{}] 必须是对象",
+            index
+        )));
     }
     let path = match raw.get("path").and_then(|v| v.as_str()) {
         Some(p) => p.to_string(),
@@ -189,9 +192,16 @@ pub fn is_exposure_path(path: &str) -> bool {
 }
 
 pub fn is_config_path(path: &str) -> bool {
-    ["/env", "/data", "/stringData", "/envFrom", "/configMap", "/secret"]
-        .iter()
-        .any(|marker| path.contains(marker))
+    [
+        "/env",
+        "/data",
+        "/stringData",
+        "/envFrom",
+        "/configMap",
+        "/secret",
+    ]
+    .iter()
+    .any(|marker| path.contains(marker))
 }
 
 fn tag_of(canonical: &Option<Canonical>) -> String {
@@ -208,7 +218,11 @@ fn tag_of(canonical: &Option<Canonical>) -> String {
 
 /// \`\`^\d+\.\d+\.\d+$\`\` (Python \`$\` also matches before a final newline).
 fn parse_semver(text: &str) -> Option<(String, String, String)> {
-    let candidate = if let Some(stripped) = text.strip_suffix('\n') { stripped } else { text };
+    let candidate = if let Some(stripped) = text.strip_suffix('\n') {
+        stripped
+    } else {
+        text
+    };
     let parts: Vec<&str> = candidate.split('.').collect();
     if parts.len() != 3 {
         return None;
@@ -219,7 +233,11 @@ fn parse_semver(text: &str) -> Option<(String, String, String)> {
             return None;
         }
         let trimmed = part.trim_start_matches('0');
-        normalized.push(if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() });
+        normalized.push(if trimmed.is_empty() {
+            "0".to_string()
+        } else {
+            trimmed.to_string()
+        });
     }
     Some((
         normalized[0].clone(),

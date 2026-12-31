@@ -77,9 +77,7 @@ fn resolve_params(params: Option<&JsonValue>) -> Result<Settings, OrganError> {
                 if let Some(value) = v.get("fail_on") {
                     let items = match value.as_array() {
                         Some(a) => a,
-                        None => {
-                            return Err(OrganError::value_error("params.fail_on 必须是列表"))
-                        }
+                        None => return Err(OrganError::value_error("params.fail_on 必须是列表")),
                     };
                     for item in items {
                         let known = item
@@ -216,7 +214,10 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         let evidence = vec![
             ("path".to_string(), JsonValue::str(entry.path.clone())),
             ("class".to_string(), JsonValue::str(entry.class)),
-            ("subclass".to_string(), JsonValue::str(entry.subclass.clone())),
+            (
+                "subclass".to_string(),
+                JsonValue::str(entry.subclass.clone()),
+            ),
             ("class_guess".to_string(), JsonValue::Bool(entry.guess)),
             ("kind".to_string(), JsonValue::str(entry.kind)),
             ("left".to_string(), canonical_evidence(&entry.left)),
@@ -234,17 +235,18 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         add(&mut records, basis, rule, &message, path, evidence)?;
     }
 
-    let (blocked, reason) = classify::gate(
-        &summary,
-        &settings.fail_on,
-        settings.allow_indeterminate,
-    );
+    let (blocked, reason) =
+        classify::gate(&summary, &settings.fail_on, settings.allow_indeterminate);
     if blocked {
         let message = format!(
             "门禁命中：{}（fail_on={}，allow_indeterminate={}）",
             reason,
             fail_on_repr(&settings.fail_on),
-            if settings.allow_indeterminate { "True" } else { "False" }
+            if settings.allow_indeterminate {
+                "True"
+            } else {
+                "False"
+            }
         );
         let evidence = vec![
             ("reason".to_string(), JsonValue::str(reason.clone())),
@@ -264,7 +266,14 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             ),
             ("summary".to_string(), summary.to_json()),
         ];
-        add(&mut records, basis, RULE_GATE, &message, "<summary>", evidence)?;
+        add(
+            &mut records,
+            basis,
+            RULE_GATE,
+            &message,
+            "<summary>",
+            evidence,
+        )?;
     }
 
     let summary_message = format!(

@@ -816,9 +816,7 @@ pub fn hexdump(data: &[u8]) -> String {
 /// reads as a hangul-composition lead).  Every other encoder round-trips.
 pub fn encode_roundtrips(codec: Codec, s: &str) -> bool {
     match codec {
-        Codec::ShiftJis | Codec::EucJp => {
-            !s.chars().any(|c| c == '\u{A5}' || c == '\u{203E}')
-        }
+        Codec::ShiftJis | Codec::EucJp => !s.chars().any(|c| c == '\u{A5}' || c == '\u{203E}'),
         Codec::EucKr => !s.chars().any(|c| c == '\u{3164}'),
         _ => true,
     }

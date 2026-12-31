@@ -62,16 +62,14 @@ static RE_FULL: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-static RE_XRANGE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!("^((?:<|>)?=?)\\s*{}$", xrangeplain_pat())).unwrap()
-});
+static RE_XRANGE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^((?:<|>)?=?)\\s*{}$", xrangeplain_pat())).unwrap());
 static RE_TILDE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("^(?:~>?){}$", xrangeplain_pat())).unwrap());
 static RE_CARET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("^(?:\\^){}$", xrangeplain_pat())).unwrap());
-static RE_COMPARATOR: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!("^((?:<|>)?=?)\\s*({})$|^$", fullplain_pat())).unwrap()
-});
+static RE_COMPARATOR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^((?:<|>)?=?)\\s*({})$|^$", fullplain_pat())).unwrap());
 static RE_COMPARATORTRIM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         "(\\s*)((?:<|>)?=?)\\s*({}|{})",
@@ -80,10 +78,8 @@ static RE_COMPARATORTRIM: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-static RE_TILDETRIM: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(\s*)(?:~>?)\s+").unwrap());
-static RE_CARETTRIM: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(\s*)(?:\^)\s+").unwrap());
+static RE_TILDETRIM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\s*)(?:~>?)\s+").unwrap());
+static RE_CARETTRIM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\s*)(?:\^)\s+").unwrap());
 static RE_HYPHENRANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         "^\\s*({})\\s+-\\s+({})\\s*$",
@@ -93,8 +89,7 @@ static RE_HYPHENRANGE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 static RE_STAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(<|>)?=?\s*\*").unwrap());
-static RE_GTE0: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*>=\s*0\.0\.0\s*$").unwrap());
+static RE_GTE0: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*>=\s*0\.0\.0\s*$").unwrap());
 static RE_BUILD: LazyLock<Regex> = LazyLock::new(|| Regex::new(&build_pat()).unwrap());
 static RE_SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s+").unwrap());
 
@@ -380,16 +375,10 @@ impl Comparator {
         {
             return true;
         }
-        if ss.compare(cs) < 0
-            && self.operator.starts_with('>')
-            && comp.operator.starts_with('<')
-        {
+        if ss.compare(cs) < 0 && self.operator.starts_with('>') && comp.operator.starts_with('<') {
             return true;
         }
-        if cs.compare(ss) < 0
-            && self.operator.starts_with('<')
-            && comp.operator.starts_with('>')
-        {
+        if cs.compare(ss) < 0 && self.operator.starts_with('<') && comp.operator.starts_with('>') {
             return true;
         }
         false
@@ -424,35 +413,11 @@ fn replace_caret(comp: &str) -> String {
     if !pr.is_empty() {
         if m == "0" {
             if mm == "0" {
-                return format!(
-                    ">={}.{}.{}-{} <{}.{}.{}-0",
-                    m,
-                    mm,
-                    p,
-                    pr,
-                    m,
-                    mm,
-                    inc_str(p)
-                );
+                return format!(">={}.{}.{}-{} <{}.{}.{}-0", m, mm, p, pr, m, mm, inc_str(p));
             }
-            return format!(
-                ">={}.{}.{}-{} <{}.{}.0-0",
-                m,
-                mm,
-                p,
-                pr,
-                m,
-                inc_str(mm)
-            );
+            return format!(">={}.{}.{}-{} <{}.{}.0-0", m, mm, p, pr, m, inc_str(mm));
         }
-        return format!(
-            ">={}.{}.{}-{} <{}.0.0-0",
-            m,
-            mm,
-            p,
-            pr,
-            inc_str(m)
-        );
+        return format!(">={}.{}.{}-{} <{}.0.0-0", m, mm, p, pr, inc_str(m));
     }
     if m == "0" {
         if mm == "0" {
@@ -486,22 +451,13 @@ fn replace_tilde(comp: &str) -> String {
     let p = p_opt.unwrap();
     let pr = g(4).unwrap_or("");
     if !pr.is_empty() {
-        return format!(
-            ">={}.{}.{}-{} <{}.{}.0-0",
-            m,
-            mm,
-            p,
-            pr,
-            m,
-            inc_str(mm)
-        );
+        return format!(">={}.{}.{}-{} <{}.{}.0-0", m, mm, p, pr, m, inc_str(mm));
     }
     format!(">={}.{}.{} <{}.{}.0-0", m, mm, p, m, inc_str(mm))
 }
 
 fn invalid_xrange_order(m: Option<&str>, mm: Option<&str>, p: Option<&str>) -> bool {
-    (is_x(m) && !is_x(mm))
-        || (is_x(mm) && p.map(|s| !s.is_empty()).unwrap_or(false) && !is_x(p))
+    (is_x(m) && !is_x(mm)) || (is_x(mm) && p.map(|s| !s.is_empty()).unwrap_or(false) && !is_x(p))
 }
 
 fn replace_xrange(comp: &str) -> String {
@@ -573,7 +529,6 @@ fn hyphen_replace(caps: &regex::Captures) -> String {
     let fm = g(2);
     let fmm = g(3);
     let fp = g(4);
-    let fpr = g(5).unwrap_or("");
     let to_part = g(7).unwrap_or("");
     let tm = g(8);
     let tmm = g(9);
@@ -585,8 +540,6 @@ fn hyphen_replace(caps: &regex::Captures) -> String {
         format!(">={}.0.0", fm.unwrap())
     } else if is_x(fp) {
         format!(">={}.{}.0", fm.unwrap(), fmm.unwrap())
-    } else if !fpr.is_empty() {
-        format!(">={}", from_part)
     } else {
         format!(">={}", from_part)
     };
@@ -597,13 +550,7 @@ fn hyphen_replace(caps: &regex::Captures) -> String {
     } else if is_x(tp) {
         format!("<{}.{}.0-0", tm.unwrap(), inc_str(tmm.unwrap()))
     } else if !tpr.is_empty() {
-        format!(
-            "<={}.{}.{}-{}",
-            tm.unwrap(),
-            tmm.unwrap(),
-            tp.unwrap(),
-            tpr
-        )
+        format!("<={}.{}.{}-{}", tm.unwrap(), tmm.unwrap(), tp.unwrap(), tpr)
     } else {
         format!("<={}", to_part)
     };
@@ -622,10 +569,7 @@ fn parse_comparator_token(comp: &str) -> String {
         .map(replace_tilde)
         .collect();
     c = reps.join(" ");
-    let reps: Vec<String> = py_split_ws(&c)
-        .into_iter()
-        .map(replace_xrange)
-        .collect();
+    let reps: Vec<String> = py_split_ws(&c).into_iter().map(replace_xrange).collect();
     c = reps.join(" ");
     let stripped = py_strip(&c);
     RE_STAR.replace(stripped, "").into_owned()
@@ -661,10 +605,7 @@ impl Range {
         }
         if set.len() > 1 {
             let first = set[0].clone();
-            set = set
-                .into_iter()
-                .filter(|comps| !is_null_set(&comps[0]))
-                .collect();
+            set.retain(|comps| !is_null_set(&comps[0]));
             if set.is_empty() {
                 set = vec![first];
             } else if set.len() > 1 {
@@ -684,7 +625,12 @@ impl Range {
         if let Some(caps) = RE_HYPHENRANGE.captures(&range_str) {
             let m = caps.get(0).unwrap();
             let rep = hyphen_replace(&caps);
-            range_str = format!("{}{}{}", &range_str[..m.start()], rep, &range_str[m.end()..]);
+            range_str = format!(
+                "{}{}{}",
+                &range_str[..m.start()],
+                rep,
+                &range_str[m.end()..]
+            );
         }
         range_str = RE_COMPARATORTRIM
             .replace_all(&range_str, |caps: &regex::Captures| {
@@ -956,12 +902,11 @@ fn simple_subset(sub_in: &[Comparator], dom_in: &[Comparator]) -> Option<bool> {
     } else {
         None
     };
-    let dom_owned: Option<Vec<Comparator>> =
-        if dom_in.len() == 1 && comparator_any(&dom_in[0]) {
-            Some(minimum_version())
-        } else {
-            None
-        };
+    let dom_owned: Option<Vec<Comparator>> = if dom_in.len() == 1 && comparator_any(&dom_in[0]) {
+        Some(minimum_version())
+    } else {
+        None
+    };
     let sub: &[Comparator] = sub_owned.as_deref().unwrap_or(sub_in);
     let dom: &[Comparator] = dom_owned.as_deref().unwrap_or(dom_in);
     let mut eq_set: Vec<&SemVer> = Vec::new();
@@ -993,7 +938,7 @@ fn simple_subset(sub_in: &[Comparator], dom_in: &[Comparator]) -> Option<bool> {
             return None;
         }
     }
-    for eq in &eq_set {
+    if let Some(eq) = eq_set.first() {
         let eqv = eq.version();
         if let Some(g) = gt {
             if !satisfies(Some(&eqv), &g.value) {
@@ -1089,10 +1034,7 @@ fn simple_subset(sub_in: &[Comparator], dom_in: &[Comparator]) -> Option<bool> {
                 return Some(false);
             }
         }
-        if comp.operator.is_empty()
-            && (lt.is_some() || gt.is_some())
-            && gtlt_comp != 0
-        {
+        if comp.operator.is_empty() && (lt.is_some() || gt.is_some()) && gtlt_comp != 0 {
             return Some(false);
         }
     }

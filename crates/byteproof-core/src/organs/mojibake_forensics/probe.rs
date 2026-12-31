@@ -52,7 +52,6 @@ fn invalid_preset(v: &JsonValue) -> OrganError {
     ))
 }
 
-
 pub struct Bom {
     pub present: bool,
     pub kind: &'static str,
@@ -122,7 +121,12 @@ fn sniff_bom(data: &[u8]) -> Bom {
             };
         }
     }
-    Bom { present: false, kind: "", bytes_hex: String::new(), byte_length: 0 }
+    Bom {
+        present: false,
+        kind: "",
+        bytes_hex: String::new(),
+        byte_length: 0,
+    }
 }
 
 fn utf16_section(data: &[u8], bom_present: bool) -> Option<Utf16Info> {
@@ -219,7 +223,11 @@ fn central_entries(data: &[u8]) -> Vec<(u32, Vec<u8>)> {
         let comment_length = le_u16(data, (cursor + 32) as usize) as i64;
         let ns = (cursor + 46) as usize;
         let ne = ((cursor + 46 + name_length) as usize).min(data.len());
-        let raw_name = if ns <= ne { data[ns..ne].to_vec() } else { Vec::new() };
+        let raw_name = if ns <= ne {
+            data[ns..ne].to_vec()
+        } else {
+            Vec::new()
+        };
         entries.push((flags, raw_name));
         cursor += 46 + name_length + extra_length + comment_length;
     }
@@ -295,13 +303,22 @@ fn csv_section(data: &[u8], preset: Preset) -> Option<CsvInfo> {
             best_count = counts[k];
         }
     }
-    Some(CsvInfo { delimiter, counts, candidates })
+    Some(CsvInfo {
+        delimiter,
+        counts,
+        candidates,
+    })
 }
 
 /// `probe.inspect_bytes(data, preset)`.
 pub fn inspect_bytes(data: &[u8], preset: Preset) -> Sections {
     let mut sections = Sections {
-        bom: Bom { present: false, kind: "", bytes_hex: String::new(), byte_length: 0 },
+        bom: Bom {
+            present: false,
+            kind: "",
+            bytes_hex: String::new(),
+            byte_length: 0,
+        },
         bom_conflict: false,
         content: None,
         utf16: None,

@@ -156,10 +156,9 @@ fn freshness_lifetime(
     if let Some(raw) = directives.get("s-maxage") {
         from_sharing = delta_seconds_dir(raw);
         match from_sharing {
-            None => findings.push(catalog.finding(
-                "CACHE_INVALID_MAX_AGE",
-                &[("max_age", raw.pval())],
-            )?),
+            None => {
+                findings.push(catalog.finding("CACHE_INVALID_MAX_AGE", &[("max_age", raw.pval())])?)
+            }
             Some(0) => findings.push(catalog.finding("CACHE_MAX_AGE_ZERO", &[])?),
             _ => {}
         }
@@ -172,10 +171,9 @@ fn freshness_lifetime(
     if let Some(raw) = directives.get("max-age") {
         from_private = delta_seconds_dir(raw);
         match from_private {
-            None => findings.push(catalog.finding(
-                "CACHE_INVALID_MAX_AGE",
-                &[("max_age", raw.pval())],
-            )?),
+            None => {
+                findings.push(catalog.finding("CACHE_INVALID_MAX_AGE", &[("max_age", raw.pval())])?)
+            }
             Some(0) => findings.push(catalog.finding("CACHE_MAX_AGE_ZERO", &[])?),
             _ => {}
         }
@@ -210,15 +208,8 @@ fn freshness_lifetime(
     let heuristic = match first_value(headers, "last-modified") {
         None => 0i64,
         Some(last_modified_raw) => {
-            let (_, last_modified) =
-                parse_time(Some(&JsonValue::str(last_modified_raw.clone())))?;
-            let mut heuristic = floor_div(date_value - last_modified, 10);
-            if heuristic < 0 {
-                heuristic = 0;
-            } else if heuristic > 86400 {
-                heuristic = 86400;
-            }
-            heuristic
+            let (_, last_modified) = parse_time(Some(&JsonValue::str(last_modified_raw.clone())))?;
+            floor_div(date_value - last_modified, 10).clamp(0, 86400)
         }
     };
     findings.push(catalog.finding(
@@ -247,7 +238,9 @@ pub fn evaluate_cache(arguments: &JsonValue, catalog: &Catalogue) -> Result<Json
     normalise_headers(stored.get("headers"))?;
 
     if arguments.get("now").is_none() {
-        return Err(invalid_input("now is required; the cache never reads a clock"));
+        return Err(invalid_input(
+            "now is required; the cache never reads a clock",
+        ));
     }
     let (_, now) = parse_time(arguments.get("now"))?;
 
@@ -261,7 +254,10 @@ pub fn evaluate_cache(arguments: &JsonValue, catalog: &Catalogue) -> Result<Json
             ("current_age", JsonValue::Int(0)),
             ("freshness_lifetime", JsonValue::Int(0)),
             ("is_fresh", JsonValue::Bool(false)),
-            ("must_revalidate", JsonValue::Bool(directives.contains_key("must-revalidate"))),
+            (
+                "must_revalidate",
+                JsonValue::Bool(directives.contains_key("must-revalidate")),
+            ),
             ("stale_while_revalidate_window", JsonValue::Int(0)),
             ("reasons", sorted_findings(findings)),
         ]));
@@ -280,23 +276,25 @@ pub fn evaluate_cache(arguments: &JsonValue, catalog: &Catalogue) -> Result<Json
 
     let age_raw: Option<JsonValue> = match stored.get("age") {
         Some(v) if !v.is_null() => Some(v.clone()),
-        _ => first_value(&response_headers, "age").map(|s| JsonValue::str(s)),
+        _ => first_value(&response_headers, "age").map(JsonValue::str),
     };
     let age_value: i64 = match &age_raw {
         None => 0,
         Some(raw) => match delta_seconds_json(raw) {
             Some(value) => value,
             None => {
-                findings.push(catalog.finding(
-                    "CACHE_INVALID_AGE",
-                    &[("age", PVal::J(raw.clone()))],
-                )?);
+                findings
+                    .push(catalog.finding("CACHE_INVALID_AGE", &[("age", PVal::J(raw.clone()))])?);
                 0
             }
         },
     };
 
-    let corrected_initial_age = if apparent_age > age_value { apparent_age } else { age_value };
+    let corrected_initial_age = if apparent_age > age_value {
+        apparent_age
+    } else {
+        age_value
+    };
     let resident_time = now - response_time;
     let current_age = corrected_initial_age + resident_time;
 
@@ -395,7 +393,10 @@ fn parse_entity_tag(raw: &str) -> Result<EntityTag, OrganError> {
     {
         return Err(invalid_header_value(NOT_A_TAG));
     }
-    Ok(EntityTag { weak, tag: text.to_string() })
+    Ok(EntityTag {
+        weak,
+        tag: text.to_string(),
+    })
 }
 
 /// `parse_condition_value(raw)` -> `(is_wildcard, tags)`.
@@ -490,12 +491,7 @@ fn if_none_match_holds(wildcard: bool, tags: &[EntityTag], etag: &Option<EntityT
     tags.iter().any(|tag| weak_compare(tag, etag))
 }
 
-fn cond_result(
-    rule: &str,
-    status: i64,
-    findings: Vec<Finding>,
-    weak_used: bool,
-) -> JsonValue {
+fn cond_result(rule: &str, status: i64, findings: Vec<Finding>, weak_used: bool) -> JsonValue {
     obj(vec![
         ("explain", sorted_findings(findings)),
         ("rule_applied", JsonValue::str(rule)),
@@ -526,7 +522,9 @@ pub fn evaluate_conditional(
     }
 
     if let Some(if_unmodified) = first_value(&headers, IF_UNMODIFIED_SINCE) {
-        if let Some(limit) = header_date(&if_unmodified, IF_UNMODIFIED_SINCE, &mut findings, catalog)? {
+        if let Some(limit) =
+            header_date(&if_unmodified, IF_UNMODIFIED_SINCE, &mut findings, catalog)?
+        {
             if let Some(modified) = modified {
                 if modified > limit {
                     findings.push(catalog.finding(
@@ -545,7 +543,11 @@ pub fn evaluate_conditional(
         findings.push(catalog.finding("COND_WEAK_COMPARISON_USED", &[])?);
         if if_none_match_holds(wildcard, &tags, &etag) {
             findings.push(catalog.finding("COND_IF_NONE_MATCH_MATCHED", &[])?);
-            let status = if SAFE_METHODS.contains(&method.as_str()) { 304 } else { 412 };
+            let status = if SAFE_METHODS.contains(&method.as_str()) {
+                304
+            } else {
+                412
+            };
             return Ok(cond_result(RULE_IF_NONE_MATCH, status, findings, true));
         }
         return Ok(cond_result(RULE_IF_NONE_MATCH, 200, findings, true));
@@ -553,7 +555,9 @@ pub fn evaluate_conditional(
 
     if let Some(if_modified) = first_value(&headers, IF_MODIFIED_SINCE) {
         if SAFE_METHODS.contains(&method.as_str()) {
-            if let Some(limit) = header_date(&if_modified, IF_MODIFIED_SINCE, &mut findings, catalog)? {
+            if let Some(limit) =
+                header_date(&if_modified, IF_MODIFIED_SINCE, &mut findings, catalog)?
+            {
                 if let Some(modified) = modified {
                     if modified <= limit {
                         findings.push(catalog.finding(
@@ -597,7 +601,18 @@ fn is_unsafe_byte(cp: u32) -> bool {
     (cp < 0x20 && cp != 0x09)
         || matches!(
             cp,
-            0x22 | 0x28 | 0x29 | 0x3A | 0x3C | 0x3E | 0x3F | 0x40 | 0x5B | 0x5C | 0x5D | 0x7B | 0x7D
+            0x22 | 0x28
+                | 0x29
+                | 0x3A
+                | 0x3C
+                | 0x3E
+                | 0x3F
+                | 0x40
+                | 0x5B
+                | 0x5C
+                | 0x5D
+                | 0x7B
+                | 0x7D
                 | 0x7F
         )
 }
@@ -623,11 +638,7 @@ fn is_simple_range(value: &str) -> bool {
         return false;
     }
     let (first, dash, last) = match specification.find('-') {
-        Some(pos) => (
-            &specification[..pos],
-            true,
-            &specification[pos + 1..],
-        ),
+        Some(pos) => (&specification[..pos], true, &specification[pos + 1..]),
         None => (specification.as_str(), false, ""),
     };
     if !dash || !is_digits(first) || !is_digits(last) {
@@ -647,7 +658,7 @@ fn value_is_safelisted(name: &str, value: &str) -> bool {
                 return false;
             }
             let essence = value
-                .splitn(2, ';')
+                .split(';')
                 .next()
                 .unwrap_or("")
                 .trim_matches(|c| c == ' ' || c == '\t')
@@ -733,7 +744,11 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
 
     let response = match arguments.get("response") {
         Some(v) if v.as_object().is_some() => v,
-        _ => return Err(invalid_input("response must be an object with status and headers")),
+        _ => {
+            return Err(invalid_input(
+                "response must be an object with status and headers",
+            ))
+        }
     };
     match response.get("status") {
         Some(JsonValue::Int(_)) => {}
@@ -757,7 +772,8 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
         Some(o) => *o == target,
     };
     let allow_origin = first_value(&response_headers, ALLOW_ORIGIN);
-    let credentials_true = first_value(&response_headers, ALLOW_CREDENTIALS).as_deref() == Some("true");
+    let credentials_true =
+        first_value(&response_headers, ALLOW_CREDENTIALS).as_deref() == Some("true");
 
     if origin.as_deref() == Some(NULL_ORIGIN) {
         findings.push(catalog.finding("CORS_NULL_ORIGIN", &[])?);
@@ -777,19 +793,19 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
 
                 match &allow_origin {
                     None => {
-                        findings.push(catalog.finding(
-                            "CORS_MISSING_ALLOW_ORIGIN",
-                            &[("origin", origin_param)],
-                        )?);
+                        findings.push(
+                            catalog.finding(
+                                "CORS_MISSING_ALLOW_ORIGIN",
+                                &[("origin", origin_param)],
+                            )?,
+                        );
                         missing.push(ALLOW_ORIGIN.to_string());
                         rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
                     }
-                    Some(ao) if ao == "*" => {
-                        if credentials == "include" {
-                            findings.push(catalog.finding("CORS_WILDCARD_WITH_CREDENTIALS", &[])?);
-                            wildcard_with_credentials = true;
-                            rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
-                        }
+                    Some(ao) if ao == "*" && credentials == "include" => {
+                        findings.push(catalog.finding("CORS_WILDCARD_WITH_CREDENTIALS", &[])?);
+                        wildcard_with_credentials = true;
+                        rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
                     }
                     Some(ao) if ao != origin_value => {
                         findings.push(catalog.finding(
@@ -813,12 +829,10 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
                         missing.push(ALLOW_ORIGIN.to_string());
                         rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
                     }
-                    Some(ao) if ao == "*" => {
-                        if credentials == "include" {
-                            findings.push(catalog.finding("CORS_WILDCARD_WITH_CREDENTIALS", &[])?);
-                            wildcard_with_credentials = true;
-                            rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
-                        }
+                    Some(ao) if ao == "*" && credentials == "include" => {
+                        findings.push(catalog.finding("CORS_WILDCARD_WITH_CREDENTIALS", &[])?);
+                        wildcard_with_credentials = true;
+                        rec_set(&mut recommended, ALLOW_ORIGIN, origin_value.clone());
                     }
                     Some(ao) if ao != origin_value => {
                         findings.push(catalog.finding(
@@ -886,12 +900,21 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
         }
     }
 
-    let decisive = findings
-        .iter()
-        .any(|finding| catalog.severity(&finding.code).map(|s| s == "decisive").unwrap_or(false));
+    let decisive = findings.iter().any(|finding| {
+        catalog
+            .severity(&finding.code)
+            .map(|s| s == "decisive")
+            .unwrap_or(false)
+    });
     let notes = obj(vec![
-        ("wildcard_with_credentials", JsonValue::Bool(wildcard_with_credentials)),
-        ("allow_credentials_null_origin", JsonValue::Bool(allow_credentials_null_origin)),
+        (
+            "wildcard_with_credentials",
+            JsonValue::Bool(wildcard_with_credentials),
+        ),
+        (
+            "allow_credentials_null_origin",
+            JsonValue::Bool(allow_credentials_null_origin),
+        ),
         ("max_age_capped_by_client", JsonValue::Bool(false)),
     ]);
     Ok(obj(vec![
@@ -900,7 +923,15 @@ pub fn evaluate_cors(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
             JsonValue::str(if decisive { "block" } else { "allow" }),
         ),
         ("violations", sorted_findings(findings)),
-        ("missing_headers", JsonValue::arr(header_name_list(&missing).into_iter().map(JsonValue::str).collect())),
+        (
+            "missing_headers",
+            JsonValue::arr(
+                header_name_list(&missing)
+                    .into_iter()
+                    .map(JsonValue::str)
+                    .collect(),
+            ),
+        ),
         (
             "recommended_headers",
             JsonValue::obj_owned(
@@ -1023,7 +1054,10 @@ fn vary_outcome(
             "differing_headers",
             JsonValue::arr(differing.into_iter().map(JsonValue::str).collect()),
         ),
-        ("match", JsonValue::str(if matched { "hit" } else { "miss" })),
+        (
+            "match",
+            JsonValue::str(if matched { "hit" } else { "miss" }),
+        ),
         (
             "normalized_vary",
             JsonValue::arr(members.into_iter().map(JsonValue::str).collect()),
@@ -1074,10 +1108,9 @@ pub fn evaluate_vary(arguments: &JsonValue, catalog: &Catalogue) -> Result<JsonV
         let incoming_value =
             normalise_vary_value(first_value(&incoming_headers, member).as_deref(), &policy);
         if stored_headers.contains_key(member) != incoming_headers.contains_key(member) {
-            findings.push(catalog.finding(
-                "VARY_FIELD_MISSING",
-                &[("header", PVal::S(member.clone()))],
-            )?);
+            findings.push(
+                catalog.finding("VARY_FIELD_MISSING", &[("header", PVal::S(member.clone()))])?,
+            );
         }
         if stored != incoming_value {
             differing.push(member.clone());
@@ -1167,7 +1200,11 @@ fn read_request(arguments: &JsonValue) -> Result<Request, OrganError> {
 
     let response = match arguments.get("response") {
         Some(v) if v.as_object().is_some() => v.clone(),
-        _ => return Err(invalid_input("response must be an object with status and headers")),
+        _ => {
+            return Err(invalid_input(
+                "response must be an object with status and headers",
+            ))
+        }
     };
     match response.get("status") {
         Some(JsonValue::Int(_)) => {}
@@ -1377,8 +1414,16 @@ pub fn evaluate_fetch(arguments: &JsonValue, catalog: &Catalogue) -> Result<Json
             if let Some(items) = final_violations.as_array() {
                 for item in items {
                     merged.push(Finding {
-                        code: item.get("code").and_then(|v| v.as_str()).unwrap_or("").to_string(),
-                        detail: item.get("detail").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                        code: item
+                            .get("code")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string(),
+                        detail: item
+                            .get("detail")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string(),
                         json: item.clone(),
                     });
                 }
@@ -1402,14 +1447,21 @@ pub fn evaluate_fetch(arguments: &JsonValue, catalog: &Catalogue) -> Result<Json
 
     let preflight_occurred = request.is_preflight
         || (mode == "cors" && needs_preflight(&request.method, &request.request_headers));
-    let origin_part = request.origin.clone().unwrap_or_else(|| NULL_ORIGIN.to_string());
+    let origin_part = request
+        .origin
+        .clone()
+        .unwrap_or_else(|| NULL_ORIGIN.to_string());
     let cache_key_input = format!("{}\n{}", origin_part, request.start);
     let hex_prefix = catalog.hex_prefix()?;
 
     Ok(obj(vec![
         (
             "decision",
-            JsonValue::str(if blocked || decision == "block" { "block" } else { "allow" }),
+            JsonValue::str(if blocked || decision == "block" {
+                "block"
+            } else {
+                "allow"
+            }),
         ),
         ("hops", JsonValue::arr(hops)),
         ("final_type", JsonValue::str(final_type(&mode))),

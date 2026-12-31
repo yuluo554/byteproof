@@ -65,7 +65,14 @@ fn py_splitlines(s: &str) -> Vec<String> {
         let c = cs[i];
         if matches!(
             c,
-            '\n' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+            '\n' | '\u{0b}'
+                | '\u{0c}'
+                | '\u{1c}'
+                | '\u{1d}'
+                | '\u{1e}'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
         ) {
             out.push(std::mem::take(&mut cur));
             i += 1;
@@ -411,7 +418,20 @@ fn is_token_char(c: char) -> bool {
     c.is_ascii_alphanumeric()
         || matches!(
             c,
-            '!' | '#' | '$' | '%' | '&' | '\'' | '*' | '+' | '.' | '^' | '_' | '`' | '|' | '~' | '-'
+            '!' | '#'
+                | '$'
+                | '%'
+                | '&'
+                | '\''
+                | '*'
+                | '+'
+                | '.'
+                | '^'
+                | '_'
+                | '`'
+                | '|'
+                | '~'
+                | '-'
         )
 }
 
@@ -420,7 +440,7 @@ fn split_media_type(value: &str) -> (String, Vec<(String, String)>) {
     let cs: Vec<char> = value.chars().collect();
     let len = cs.len();
     let main: String = {
-        let head: String = value.splitn(2, ';').next().unwrap_or("").to_string();
+        let head: String = value.split(';').next().unwrap_or("").to_string();
         py_strip(&head).to_lowercase()
     };
     let mut params: Vec<(String, String)> = Vec::new();
@@ -592,10 +612,7 @@ fn parse_parts(subject: &JsonValue) -> Result<Vec<Part>, OrganError> {
                 )))
             }
         };
-        let headers_val = match item.get("headers") {
-            None => None,
-            Some(v) => Some(v),
-        };
+        let headers_val = item.get("headers");
         let mut cleaned_headers: Vec<(String, String)> = Vec::new();
         match headers_val {
             None => {}
@@ -894,10 +911,7 @@ fn transfer_findings(
             if has_invalid_escape(line, idx + 1 == total) {
                 built.push(Finding {
                     rule_id: "MC-T07",
-                    detail: format!(
-                        "第 {} 行 QP 非法转义（'=' 后不是两位十六进制）",
-                        idx + 1
-                    ),
+                    detail: format!("第 {} 行 QP 非法转义（'=' 后不是两位十六进制）", idx + 1),
                     evidence: ev(vec![
                         ("line", JsonValue::Int(idx as i64 + 1)),
                         (
@@ -964,7 +978,11 @@ fn container_findings(part: &Part, params: &Params) -> Vec<Finding> {
     let boundary = part.boundary.as_deref();
     let boundary_truthy = matches!(boundary, Some(b) if !b.is_empty());
     if is_multipart_prefix(&content_type) && !boundary_truthy {
-        let sub = content_type.splitn(2, '/').nth(1).unwrap_or("").to_string();
+        let sub = content_type
+            .split_once('/')
+            .map(|x| x.1)
+            .unwrap_or("")
+            .to_string();
         built.push(Finding {
             rule_id: "MC-B01",
             detail: format!("multipart/{} 缺 boundary 参数：树无法建立", sub),
@@ -995,7 +1013,10 @@ fn container_findings(part: &Part, params: &Params) -> Vec<Finding> {
     if depth > max_depth {
         built.push(Finding {
             rule_id: "MC-B09",
-            detail: format!("嵌套深度 {} 超过 max_depth={}（RFC 未规定上限，策略项）", depth, max_depth),
+            detail: format!(
+                "嵌套深度 {} 超过 max_depth={}（RFC 未规定上限，策略项）",
+                depth, max_depth
+            ),
             evidence: ev(vec![
                 ("depth", JsonValue::Int(depth)),
                 ("max_depth", JsonValue::Int(max_depth)),
@@ -1005,7 +1026,10 @@ fn container_findings(part: &Part, params: &Params) -> Vec<Finding> {
     built
 }
 
-fn attribution_findings(part: &Part, headers_map: &HashMap<String, Vec<String>>) -> Result<Vec<Finding>, OrganError> {
+fn attribution_findings(
+    part: &Part,
+    headers_map: &HashMap<String, Vec<String>>,
+) -> Result<Vec<Finding>, OrganError> {
     let mut built = Vec::new();
     let content_type = py_strip(&part.content_type).to_lowercase();
     let ct_value: String = match &part.content_type_header {
@@ -1089,7 +1113,8 @@ fn attribution_findings(part: &Part, headers_map: &HashMap<String, Vec<String>>)
             let d = disposition.clone().unwrap_or_default();
             built.push(Finding {
                 rule_id: "MC-A07",
-                detail: "disposition 是 inline 却没有 Content-ID：正文无法用 cid: 引用它".to_string(),
+                detail: "disposition 是 inline 却没有 Content-ID：正文无法用 cid: 引用它"
+                    .to_string(),
                 evidence: ev(vec![("disposition", JsonValue::str(d))]),
             });
         }
@@ -1132,8 +1157,16 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             // is overwritten in place instead of appended a second time.
             let mut evidence = finding.evidence.clone();
             py_set(&mut evidence, "rule_id", JsonValue::str(rule_id));
-            py_set(&mut evidence, "severity", JsonValue::str(severity_for(rule_id)));
-            py_set(&mut evidence, "part_path", JsonValue::str(part.path.clone()));
+            py_set(
+                &mut evidence,
+                "severity",
+                JsonValue::str(severity_for(rule_id)),
+            );
+            py_set(
+                &mut evidence,
+                "part_path",
+                JsonValue::str(part.path.clone()),
+            );
             py_set(
                 &mut evidence,
                 "content_type",

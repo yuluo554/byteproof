@@ -23,7 +23,11 @@ const ST_NOT_EXPORTED_SUBPATH: &str = "NOT-EXPORTED-SUBPATH";
 const ST_AMBIGUOUS: &str = "AMBIGUOUS";
 const NO_BASELINE: &str = "NO-BASELINE";
 const DRIFT: &str = "VERSION-BEHAVIOR-DRIFT";
-const PROBLEM_STATUSES: [&str; 3] = [ST_MISSING_EXPORT, ST_ESM_CJS_MISMATCH, ST_NOT_EXPORTED_SUBPATH];
+const PROBLEM_STATUSES: [&str; 3] = [
+    ST_MISSING_EXPORT,
+    ST_ESM_CJS_MISMATCH,
+    ST_NOT_EXPORTED_SUBPATH,
+];
 const UNPARSEABLE: &str = "UNPARSEABLE";
 const LARGE_FILE_DOWNGRADED: &str = "LARGE_FILE_DOWNGRADED";
 const EXPORTS_KEYS_LIMIT: usize = 4096;
@@ -47,9 +51,7 @@ fn chars_of(s: &str) -> Vec<char> {
 
 fn substr(c: &[char], a: usize, b: usize) -> String {
     let mut s = String::new();
-    for i in a..b {
-        s.push(c[i]);
-    }
+    s.extend(c[a..b].iter());
     s
 }
 
@@ -62,17 +64,26 @@ fn py_int(v: &JsonValue) -> Result<i64, OrganError> {
             .map_err(|_| OrganError::value_error("Python int too large to convert to C ssize_t")),
         JsonValue::Float(f) => {
             if f.is_nan() {
-                return Err(OrganError::value_error("cannot convert float NaN to integer"));
+                return Err(OrganError::value_error(
+                    "cannot convert float NaN to integer",
+                ));
             }
             if f.is_infinite() {
-                return Err(OrganError::input("OverflowError", "cannot convert float infinity to integer"));
+                return Err(OrganError::input(
+                    "OverflowError",
+                    "cannot convert float infinity to integer",
+                ));
             }
             Ok(f.trunc() as i64)
         }
         JsonValue::Str(s) => {
             let t = py_strip(s);
-            t.parse::<i64>()
-                .map_err(|_| OrganError::value_error(format!("invalid literal for int() with base 10: {}", py_repr_str(s))))
+            t.parse::<i64>().map_err(|_| {
+                OrganError::value_error(format!(
+                    "invalid literal for int() with base 10: {}",
+                    py_repr_str(s)
+                ))
+            })
         }
         other => Err(OrganError::input(
             "TypeError",
@@ -285,14 +296,13 @@ impl RParser {
         match self.bump() {
             None => RNode::Empty,
             Some('(') => {
-                let capturing = if self.peek() == Some('?')
-                    && self.p.get(self.i + 1).copied() == Some(':')
-                {
-                    self.i += 2;
-                    false
-                } else {
-                    true
-                };
+                let capturing =
+                    if self.peek() == Some('?') && self.p.get(self.i + 1).copied() == Some(':') {
+                        self.i += 2;
+                        false
+                    } else {
+                        true
+                    };
                 let idx = if capturing {
                     self.groups += 1;
                     self.groups
@@ -320,12 +330,30 @@ impl RParser {
     fn parse_escape(&mut self) -> RNode {
         match self.bump() {
             None => RNode::Char('\\'),
-            Some('s') => RNode::Class(RClass { negated: false, items: vec![RItem::Space] }),
-            Some('S') => RNode::Class(RClass { negated: true, items: vec![RItem::Space] }),
-            Some('d') => RNode::Class(RClass { negated: false, items: vec![RItem::Digit] }),
-            Some('D') => RNode::Class(RClass { negated: true, items: vec![RItem::Digit] }),
-            Some('w') => RNode::Class(RClass { negated: false, items: vec![RItem::Word] }),
-            Some('W') => RNode::Class(RClass { negated: true, items: vec![RItem::Word] }),
+            Some('s') => RNode::Class(RClass {
+                negated: false,
+                items: vec![RItem::Space],
+            }),
+            Some('S') => RNode::Class(RClass {
+                negated: true,
+                items: vec![RItem::Space],
+            }),
+            Some('d') => RNode::Class(RClass {
+                negated: false,
+                items: vec![RItem::Digit],
+            }),
+            Some('D') => RNode::Class(RClass {
+                negated: true,
+                items: vec![RItem::Digit],
+            }),
+            Some('w') => RNode::Class(RClass {
+                negated: false,
+                items: vec![RItem::Word],
+            }),
+            Some('W') => RNode::Class(RClass {
+                negated: true,
+                items: vec![RItem::Word],
+            }),
             Some('b') => RNode::WordB,
             Some('B') => RNode::NotWordB,
             Some('Z') => RNode::EndZ,
@@ -1197,7 +1225,10 @@ macro_rules! lazy_re {
 }
 
 lazy_re!(re_exports_dot, r"\bexports\s*\.\s*([A-Za-z0-9_$]+)\s*=");
-lazy_re!(re_exports_bracket, r#"\bexports\s*\[\s*["']([A-Za-z0-9_$]+)["']\s*\]\s*="#);
+lazy_re!(
+    re_exports_bracket,
+    r#"\bexports\s*\[\s*["']([A-Za-z0-9_$]+)["']\s*\]\s*="#
+);
 lazy_re!(
     re_define_prop_exports,
     r#"\bObject\.defineProperty\s*\(\s*exports\s*,\s*["']([A-Za-z0-9_$]+)["']"#
@@ -1225,7 +1256,10 @@ lazy_re!(
 );
 lazy_re!(re_export_braces, r"\bexport\s*\{([^}]*)\}");
 lazy_re!(re_has_export_default, r"\bexport\s+default\b");
-lazy_re!(re_export_from, r#"\bexport\s+(?:\*|\{[^}]*\})\s+from\s+["']([^"']+)["']"#);
+lazy_re!(
+    re_export_from,
+    r#"\bexport\s+(?:\*|\{[^}]*\})\s+from\s+["']([^"']+)["']"#
+);
 lazy_re!(
     re_export_star_as,
     r#"\bexport\s+\*\s+as\s+[A-Za-z0-9_$]+\s+from\s+["']([^"']+)["']"#
@@ -1233,7 +1267,11 @@ lazy_re!(
 
 fn re_module_exports_assign() -> &'static Regex {
     static CELL: OnceLock<Regex> = OnceLock::new();
-    re_of(&CELL, r"module\.exports\s*=\s*\{([\s\S]*?)\}\s*;?\s*$", true)
+    re_of(
+        &CELL,
+        r"module\.exports\s*=\s*\{([\s\S]*?)\}\s*;?\s*$",
+        true,
+    )
 }
 
 fn re_split_as() -> &'static Regex {
@@ -1371,7 +1409,10 @@ fn read_cjs_surface(text: &str) -> SurfaceRead {
             }
         }
     }
-    if re_has_module_exports().find_from(&c, 0).is_some() && names.is_empty() && relative_from.is_empty() {
+    if re_has_module_exports().find_from(&c, 0).is_some()
+        && names.is_empty()
+        && relative_from.is_empty()
+    {
         return SurfaceRead {
             ok: false,
             reason: Some("module.exports 为表达式/标识符，具名导出集不可静态确定".to_string()),
@@ -1400,10 +1441,8 @@ fn read_esm_surface(text: &str) -> SurfaceRead {
                 let parts = re_split_as().split(item);
                 let raw = parts.last().cloned().unwrap_or_default();
                 let name = py_strip(&raw).to_string();
-                if !name.is_empty() && !name.starts_with("type ") {
-                    if !names.contains(&name) {
-                        names.push(name);
-                    }
+                if !name.is_empty() && !name.starts_with("type ") && !names.contains(&name) {
+                    names.push(name);
                 }
             }
         }
@@ -1422,7 +1461,10 @@ fn read_esm_surface(text: &str) -> SurfaceRead {
         }
     }
     let saw_reexport_external = relative_from.iter().any(|f| !f.starts_with('.'));
-    if saw_reexport_external && names.is_empty() && relative_from.iter().all(|f| !f.starts_with('.')) {
+    if saw_reexport_external
+        && names.is_empty()
+        && relative_from.iter().all(|f| !f.starts_with('.'))
+    {
         return SurfaceRead {
             ok: false,
             reason: Some("仅外部 re-export，具名导出集需递归解析（首期不复刻）".to_string()),
@@ -1656,7 +1698,10 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
                 evidence: evp(vec![
                     ("file", file_v()),
                     ("line", line_v()),
-                    ("note", JsonValue::str(format!("非已装依赖: {}", split.name))),
+                    (
+                        "note",
+                        JsonValue::str(format!("非已装依赖: {}", split.name)),
+                    ),
                 ]),
             }
         }
@@ -1667,7 +1712,10 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
             gap: Some(evp(vec![
                 ("kind", JsonValue::str("NO_PACKAGE_JSON")),
                 ("pkg", JsonValue::str(split.name.clone())),
-                ("detail", JsonValue::str("依赖未安装或 package.json 不可解析")),
+                (
+                    "detail",
+                    JsonValue::str("依赖未安装或 package.json 不可解析"),
+                ),
             ])),
             out_of_scope: false,
             evidence: evp(vec![
@@ -1683,7 +1731,10 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
             gap: Some(evp(vec![
                 ("kind", JsonValue::str(UNPARSEABLE)),
                 ("pkg", JsonValue::str(split.name.clone())),
-                ("detail", JsonValue::str("exports 形态无法解析，该引用点不可静态判定")),
+                (
+                    "detail",
+                    JsonValue::str("exports 形态无法解析，该引用点不可静态判定"),
+                ),
             ])),
             out_of_scope: false,
             evidence: evp(vec![
@@ -1699,7 +1750,10 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
             gap: Some(evp(vec![
                 ("kind", JsonValue::str("EXPORTS_NOT_DECLARED")),
                 ("pkg", JsonValue::str(split.name.clone())),
-                ("detail", JsonValue::str("该包未声明 exports，首期不复刻 main 兜底解析")),
+                (
+                    "detail",
+                    JsonValue::str("该包未声明 exports，首期不复刻 main 兜底解析"),
+                ),
             ])),
             out_of_scope: false,
             evidence: evp(vec![
@@ -1797,7 +1851,11 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
     }
     let target = own_resolved;
     if target.state != "ok" {
-        let view = if is_require_point { "require" } else { "import" };
+        let view = if is_require_point {
+            "require"
+        } else {
+            "import"
+        };
         return Judged {
             status: None,
             gap: Some(evp(vec![
@@ -1871,7 +1929,11 @@ fn judge_point(point: &Point, deps: &[(String, DepRecord)]) -> Judged {
     if !missing.is_empty() {
         let mut sorted = surface.names.clone();
         sorted.sort();
-        let avail: Vec<JsonValue> = sorted.iter().take(20).map(|s| JsonValue::str(s.clone())).collect();
+        let avail: Vec<JsonValue> = sorted
+            .iter()
+            .take(20)
+            .map(|s| JsonValue::str(s.clone()))
+            .collect();
         return Judged {
             status: Some(ST_MISSING_EXPORT),
             gap: None,
@@ -1930,10 +1992,7 @@ lazy_re!(
     re_bare_package_name,
     r#"^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*(/[^\s\"'`]*)?$"#
 );
-lazy_re!(
-    re_any_string_literal,
-    r#"([\"'`])([^\"'`\n$\\]{2,120})\1"#
-);
+lazy_re!(re_any_string_literal, r#"([\"'`])([^\"'`\n$\\]{2,120})\1"#);
 lazy_re!(re_ident, r"[A-Za-z_$][A-Za-z0-9_$]*");
 lazy_re!(
     re_decl_rhs,
@@ -2035,7 +2094,6 @@ fn parse_import_clause(clause: Option<&str>) -> Vec<String> {
                 let first = pieces.first().cloned().unwrap_or_default();
                 let name = py_strip(&first);
                 let name = re_type_prefix().sub_first(name, "");
-                let name = name;
                 if !name.is_empty() {
                     parts.push(name);
                 }
@@ -2300,14 +2358,17 @@ fn scan_sources_texts(
     for source in sources.iter() {
         let rel = py_str(source.get("file").unwrap_or(&JsonValue::str("")));
         let text = py_str(source.get("text").unwrap_or(&JsonValue::str("")));
-        let size = text.as_bytes().len() as i64;
+        let size = text.len() as i64;
         if size > limit {
             gaps.push(evp(vec![
                 ("kind", JsonValue::str(LARGE_FILE_DOWNGRADED)),
                 ("file", JsonValue::str(rel.clone())),
                 (
                     "detail",
-                    JsonValue::str(format!("{} 字节 > 上限 {}，降级为字符串兜底扫描", size, limit)),
+                    JsonValue::str(format!(
+                        "{} 字节 > 上限 {}，降级为字符串兜底扫描",
+                        size, limit
+                    )),
                 ),
             ]));
         }
@@ -2316,9 +2377,9 @@ fn scan_sources_texts(
         }
         if !dep_names.is_empty() {
             for (spec, line) in find_bare_package_literals(&text, dep_names) {
-                let already = points
-                    .iter()
-                    .any(|p| p.file == rel && p.line == line && p.specifier.as_deref() == Some(spec.as_str()));
+                let already = points.iter().any(|p| {
+                    p.file == rel && p.line == line && p.specifier.as_deref() == Some(spec.as_str())
+                });
                 if already {
                     continue;
                 }
@@ -2371,7 +2432,10 @@ fn validate_baseline(value: Option<&JsonValue>) -> Option<&JsonValue> {
 fn surface_names(baseline: &JsonValue, subpath: &str, view: &str) -> Option<Vec<JsonValue>> {
     let surfaces_ok = matches!(baseline.get("surfaces"), Some(JsonValue::Object(_)));
     let views = if surfaces_ok {
-        baseline.get("surfaces").and_then(|s| s.get(subpath)).cloned()
+        baseline
+            .get("surfaces")
+            .and_then(|s| s.get(subpath))
+            .cloned()
     } else {
         None
     };
@@ -2403,7 +2467,11 @@ fn installed_surface_names(record: &DepRecord, subpath: &str, view: &str) -> Opt
     } else {
         sub.value.clone().unwrap_or(JsonValue::Null)
     };
-    let conds: &[&str] = if view == "require" { &COND_REQUIRE } else { &COND_IMPORT };
+    let conds: &[&str] = if view == "require" {
+        &COND_REQUIRE
+    } else {
+        &COND_IMPORT
+    };
     let target = resolve_conditional(&value, conds);
     if target.state != "ok" {
         return None;
@@ -2480,7 +2548,10 @@ fn judge_drift_point(
             };
             fields.push((
                 "detail".to_string(),
-                JsonValue::str(format!("无离线基线（{}@{}），不猜", split.name, installed_text)),
+                JsonValue::str(format!(
+                    "无离线基线（{}@{}），不猜",
+                    split.name, installed_text
+                )),
             ));
             fields.push((
                 "why".to_string(),
@@ -2503,15 +2574,16 @@ fn judge_drift_point(
             fields.push(("baselineVersion".to_string(), bv.clone()));
             fields.push((
                 "detail".to_string(),
-                JsonValue::str(format!(
-                    "已装版本即基线版本 {}，无漂移可比",
-                    py_str(&bv)
-                )),
+                JsonValue::str(format!("已装版本即基线版本 {}，无漂移可比", py_str(&bv))),
             ));
             return Some(fields);
         }
     }
-    let view = if point.kind == "require" { "require" } else { "import" };
+    let view = if point.kind == "require" {
+        "require"
+    } else {
+        "import"
+    };
     let baseline_names = match surface_names(baseline, &split.subpath, view) {
         Some(n) => n,
         None => {
@@ -2561,7 +2633,9 @@ fn judge_drift_point(
     let missing: Vec<String> = wanted
         .iter()
         .filter(|sym| {
-            baseline_names.iter().any(|b| b.as_str() == Some(sym.as_str()))
+            baseline_names
+                .iter()
+                .any(|b| b.as_str() == Some(sym.as_str()))
                 && !installed_names.contains(sym)
         })
         .cloned()
@@ -2571,7 +2645,10 @@ fn judge_drift_point(
         sorted.sort();
         let mut fields = base.clone();
         fields.push(("status".to_string(), JsonValue::str(DRIFT)));
-        fields.push(("installedVersion".to_string(), installed.clone().unwrap_or(JsonValue::Null)));
+        fields.push((
+            "installedVersion".to_string(),
+            installed.clone().unwrap_or(JsonValue::Null),
+        ));
         fields.push(("baselineVersion".to_string(), bv.clone()));
         fields.push((
             "declaredRange".to_string(),
@@ -2607,7 +2684,10 @@ fn judge_drift_point(
     }
     let mut fields = base.clone();
     fields.push(("status".to_string(), JsonValue::Null));
-    fields.push(("installedVersion".to_string(), installed.clone().unwrap_or(JsonValue::Null)));
+    fields.push((
+        "installedVersion".to_string(),
+        installed.clone().unwrap_or(JsonValue::Null),
+    ));
     fields.push(("baselineVersion".to_string(), bv.clone()));
     fields.push(("subpath".to_string(), JsonValue::str(split.subpath.clone())));
     let inst_text = match &installed {
@@ -2677,7 +2757,9 @@ fn dedupe_path(rule_id: &str, path: &str, seen: &mut Seen) -> String {
 }
 
 fn finding_message(finding: &[(String, JsonValue)]) -> String {
-    let status = jget(finding, "status").and_then(|v| v.as_str()).unwrap_or("");
+    let status = jget(finding, "status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     match status {
         ST_MISSING_EXPORT => {
             let missing = join_str_list(jget(finding, "missing"));
@@ -2689,7 +2771,9 @@ fn finding_message(finding: &[(String, JsonValue)]) -> String {
             };
             format!("缺少导出符号 {}（可用前 20：{}）", missing, avail)
         }
-        ST_ESM_CJS_MISMATCH => "require() 拿到命名空间对象，API 在 .default 下（exports 无 require 分支）".to_string(),
+        ST_ESM_CJS_MISMATCH => {
+            "require() 拿到命名空间对象，API 在 .default 下（exports 无 require 分支）".to_string()
+        }
         ST_NOT_EXPORTED_SUBPATH => {
             let subpath = jstr_or(finding, "subpath", ".");
             let rule = jstr_or(finding, "rule", "");
@@ -2699,7 +2783,10 @@ fn finding_message(finding: &[(String, JsonValue)]) -> String {
             let bv = jstr_or(finding, "baselineVersion", "None");
             let missing = join_str_list(jget(finding, "missing"));
             let installed = jstr_or(finding, "installedVersion", "None");
-            format!("版本行为漂移：基线 {} 有 {}，已装 {} 没有", bv, missing, installed)
+            format!(
+                "版本行为漂移：基线 {} 有 {}，已装 {} 没有",
+                bv, missing, installed
+            )
         }
         ST_AMBIGUOUS => {
             let note = match jget(finding, "note") {
@@ -2714,11 +2801,9 @@ fn finding_message(finding: &[(String, JsonValue)]) -> String {
 
 fn join_str_list(v: Option<&JsonValue>) -> String {
     match v {
-        Some(JsonValue::Array(items)) => items
-            .iter()
-            .map(|x| py_str(x))
-            .collect::<Vec<String>>()
-            .join(","),
+        Some(JsonValue::Array(items)) => {
+            items.iter().map(py_str).collect::<Vec<String>>().join(",")
+        }
         Some(JsonValue::Null) | None => String::new(),
         Some(other) => py_str(other),
     }
@@ -2727,9 +2812,11 @@ fn join_str_list(v: Option<&JsonValue>) -> String {
 fn finding_record(
     finding: &[(String, JsonValue)],
     basis: &Basis,
-    mut seen: Option<&mut Seen>,
+    seen: Option<&mut Seen>,
 ) -> Result<Record, OrganError> {
-    let status = jget(finding, "status").and_then(|v| v.as_str()).unwrap_or("");
+    let status = jget(finding, "status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let (rule_id, verdict): (&str, &str) = if status == DRIFT {
         ("dp-version-behavior-drift", ERROR)
     } else if PROBLEM_STATUSES.contains(&status) {
@@ -2744,7 +2831,7 @@ fn finding_record(
         _ => String::new(),
     };
     let mut path = format!("{}:{}:{}", file, line, specifier);
-    if let Some(s) = seen.as_deref_mut() {
+    if let Some(s) = seen {
         path = dedupe_path(rule_id, &path, s);
     }
     let message = finding_message(finding);
@@ -2754,7 +2841,7 @@ fn finding_record(
 fn gap_record(
     row: &[(String, JsonValue)],
     basis: &Basis,
-    mut seen: Option<&mut Seen>,
+    seen: Option<&mut Seen>,
 ) -> Result<Record, OrganError> {
     let kind = jstr_or(row, "kind", "");
     let rule_id = gap_rule_id(&kind);
@@ -2786,14 +2873,17 @@ fn gap_record(
     } else {
         path = kind.clone();
     }
-    if let Some(s) = seen.as_deref_mut() {
+    if let Some(s) = seen {
         path = dedupe_path(rule_id, &path, s);
     }
     let detail = match jget(row, "detail") {
         Some(v) if v.truthy() => py_str(v),
         _ => kind.clone(),
     };
-    let message = format!("{}（算不了/覆盖率缺口：旧仓退出码 3 族，账本化为阻断记录）", detail);
+    let message = format!(
+        "{}（算不了/覆盖率缺口：旧仓退出码 3 族，账本化为阻断记录）",
+        detail
+    );
     rec(basis, rule_id, ERROR, &message, &path, row.to_vec())
 }
 
@@ -2810,7 +2900,7 @@ fn sort_key_gap(g: &[(String, JsonValue)]) -> String {
 
 fn sort_gaps(rows: &[Vec<(String, JsonValue)>]) -> Vec<Vec<(String, JsonValue)>> {
     let mut out = rows.to_vec();
-    out.sort_by(|a, b| sort_key_gap(a).cmp(&sort_key_gap(b)));
+    out.sort_by_key(|a| sort_key_gap(a));
     out
 }
 
@@ -2840,7 +2930,9 @@ fn sort_findings(findings: &[Vec<(String, JsonValue)>]) -> Vec<Vec<(String, Json
     out.sort_by(|a, b| {
         let ka = finding_sort_key(a);
         let kb = finding_sort_key(b);
-        ka.0.cmp(&kb.0).then_with(|| ka.1.cmp(&kb.1)).then_with(|| ka.2.cmp(&kb.2))
+        ka.0.cmp(&kb.0)
+            .then_with(|| ka.1.cmp(&kb.1))
+            .then_with(|| ka.2.cmp(&kb.2))
     });
     out
 }
@@ -2855,11 +2947,13 @@ fn point_key(f: &[(String, JsonValue)]) -> String {
     format!("{}|{}|{}", file, line, specifier)
 }
 
+type DepsBuild = (Vec<(String, DepRecord)>, Vec<Record>);
+
 fn build_deps(
     declared: &JsonValue,
     installed: &JsonValue,
     basis: &Basis,
-) -> Result<(Vec<(String, DepRecord)>, Vec<Record>), OrganError> {
+) -> Result<DepsBuild, OrganError> {
     let mut declared_clean: Vec<(String, String)> = Vec::new();
     if let JsonValue::Object(pairs) = declared {
         for (name, rng) in pairs.iter() {
@@ -2883,7 +2977,10 @@ fn build_deps(
                 let row = evp(vec![
                     ("kind", JsonValue::str(UNPARSEABLE)),
                     ("pkg", JsonValue::str(name.clone())),
-                    ("detail", JsonValue::str("exports 字段形态无法按 Node 语义解析")),
+                    (
+                        "detail",
+                        JsonValue::str("exports 字段形态无法按 Node 语义解析"),
+                    ),
                 ]);
                 records.push(gap_record(&row, basis, None)?);
             }
@@ -2908,7 +3005,10 @@ fn build_deps(
             let row = evp(vec![
                 ("kind", JsonValue::str("NO_PACKAGE_JSON")),
                 ("pkg", JsonValue::str(name.clone())),
-                ("detail", JsonValue::str("node_modules 下没有该包的 package.json")),
+                (
+                    "detail",
+                    JsonValue::str("node_modules 下没有该包的 package.json"),
+                ),
             ]);
             records.push(gap_record(&row, basis, None)?);
         }
@@ -2962,10 +3062,15 @@ fn check_flow(
         findings.push(f);
     }
 
-    let with_drift = options.get("with_drift").map(|v| v.truthy()).unwrap_or(false);
+    let with_drift = options
+        .get("with_drift")
+        .map(|v| v.truthy())
+        .unwrap_or(false);
     if with_drift {
         for d in drift_all(&deps, &scan.points, baselines) {
-            let status = jget(&d, "status").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let status = jget(&d, "status")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             match status.as_deref() {
                 Some(DRIFT) => {
                     let key = point_key(&d);
@@ -2981,8 +3086,14 @@ fn check_flow(
                         ("pkg", jget(&d, "pkg").cloned().unwrap_or(JsonValue::Null)),
                         ("file", jget(&d, "file").cloned().unwrap_or(JsonValue::Null)),
                         ("line", jget(&d, "line").cloned().unwrap_or(JsonValue::Null)),
-                        ("specifier", jget(&d, "specifier").cloned().unwrap_or(JsonValue::Null)),
-                        ("detail", jget(&d, "detail").cloned().unwrap_or(JsonValue::Null)),
+                        (
+                            "specifier",
+                            jget(&d, "specifier").cloned().unwrap_or(JsonValue::Null),
+                        ),
+                        (
+                            "detail",
+                            jget(&d, "detail").cloned().unwrap_or(JsonValue::Null),
+                        ),
                     ]));
                 }
                 _ => {}
@@ -3014,7 +3125,9 @@ fn drift_flow(
     let dep_names: Vec<String> = deps.iter().map(|(k, _)| k.clone()).collect();
     let scan = scan_sources_texts(sources, &dep_names, options.get("max_file_bytes"))?;
     for d in drift_all(&deps, &scan.points, baselines) {
-        let status = jget(&d, "status").and_then(|v| v.as_str()).map(|s| s.to_string());
+        let status = jget(&d, "status")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string());
         match status.as_deref() {
             Some(DRIFT) => {
                 let mut f: Vec<(String, JsonValue)> =
@@ -3028,8 +3141,14 @@ fn drift_flow(
                     ("pkg", jget(&d, "pkg").cloned().unwrap_or(JsonValue::Null)),
                     ("file", jget(&d, "file").cloned().unwrap_or(JsonValue::Null)),
                     ("line", jget(&d, "line").cloned().unwrap_or(JsonValue::Null)),
-                    ("specifier", jget(&d, "specifier").cloned().unwrap_or(JsonValue::Null)),
-                    ("detail", jget(&d, "detail").cloned().unwrap_or(JsonValue::Null)),
+                    (
+                        "specifier",
+                        jget(&d, "specifier").cloned().unwrap_or(JsonValue::Null),
+                    ),
+                    (
+                        "detail",
+                        jget(&d, "detail").cloned().unwrap_or(JsonValue::Null),
+                    ),
                 ]);
                 records.push(gap_record(&row, basis, None)?);
             }
@@ -3073,7 +3192,10 @@ fn summary_record(
             inc_count(&mut by_status, &s);
         }
         let st_str: Option<String> = if truthy {
-            status_val.as_ref().and_then(|v| v.as_str()).map(|s| s.to_string())
+            status_val
+                .as_ref()
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
         } else {
             None
         };
@@ -3134,7 +3256,11 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
 
     let project = match subject.get("project") {
         Some(v) if is_object(v) => v,
-        _ => return Err(OrganError::value_error("project 必须是 JSON 对象（依赖面事实）")),
+        _ => {
+            return Err(OrganError::value_error(
+                "project 必须是 JSON 对象（依赖面事实）",
+            ))
+        }
     };
     let declared = match project.get("declared_deps") {
         Some(v) if is_object(v) => v,
@@ -3159,10 +3285,16 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
     };
     let sources_arr: &[JsonValue] = match sources {
         JsonValue::Array(items) => items,
-        _ => return Err(OrganError::value_error("sources 必须是 [{file, text}] 数组")),
+        _ => {
+            return Err(OrganError::value_error(
+                "sources 必须是 [{file, text}] 数组",
+            ))
+        }
     };
     if sources_arr.iter().any(|s| !is_object(s)) {
-        return Err(OrganError::value_error("sources 必须是 [{file, text}] 数组"));
+        return Err(OrganError::value_error(
+            "sources 必须是 [{file, text}] 数组",
+        ));
     }
     let baselines = match subject.get("baselines") {
         Some(v) => v,

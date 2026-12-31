@@ -40,6 +40,33 @@ jobs:
       - name: data pack freeze (sha256)
         run: python tools/check_data_sha256.py
 
+  hygiene:
+    name: hygiene (license / secrets / large files / gitignore)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: LICENSE present and MIT
+        run: |
+          test -f LICENSE
+          grep -q "MIT License" LICENSE
+      - name: target/ and scratch excluded
+        run: |
+          if git ls-files | grep -Eq '(^|/)target/|harness/_r2_tmp/'; then
+            echo "build output or scratch is tracked" >&2; exit 1
+          fi
+          grep -q '^target/' .gitignore
+      - name: no secrets in tracked text
+        run: |
+          if git grep -nI -E 'AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}' -- . ':!corpus' ':!data' ':!fixtures'; then
+            echo "possible secret found" >&2; exit 1
+          fi
+      - name: no oversized files (> 5 MiB)
+        run: |
+          git ls-files -z | while IFS= read -r -d '' f; do
+            sz=$(stat -c %s "$f")
+            if [ "$sz" -gt 5242880 ]; then echo "oversized: $f ($sz B)" >&2; exit 1; fi
+          done
+
   legacy-python:
     name: legacy python suite (legacy branch)
     runs-on: ubuntu-latest

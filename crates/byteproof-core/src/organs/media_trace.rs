@@ -350,13 +350,20 @@ fn audit_structure(facts: &JsonValue) -> Result<Vec<Finding>, OrganError> {
         if is_mdat {
             mdats.push((offset, size));
         }
-        if is_mdat && num_eq_int(boxv.get("depth"), 1) && file_size.map(|fs| offset + size > fs).unwrap_or(false) {
+        if is_mdat
+            && num_eq_int(boxv.get("depth"), 1)
+            && file_size.map(|fs| offset + size > fs).unwrap_or(false)
+        {
             let fs = file_size.expect("checked above");
             findings.push(
                 mk(
                     "truncated_mdat",
                     STATUS_FAIL,
-                    format!("顶层 mdat 声明长度越过文件尾（需要 {} 字节，实际 {}）", size, fs - offset),
+                    format!(
+                        "顶层 mdat 声明长度越过文件尾（需要 {} 字节，实际 {}）",
+                        size,
+                        fs - offset
+                    ),
                     "M1",
                 )
                 .values(vec![nv("declared_size", json_int(size))])
@@ -425,7 +432,10 @@ fn audit_structure(facts: &JsonValue) -> Result<Vec<Finding>, OrganError> {
                 Some(n) => n,
                 None => return Err(OrganError::value_error("facts.stco 的每一项必须是整数")),
             };
-            if !mdats.iter().any(|(o, sz)| *o <= offset && offset < *o + *sz) {
+            if !mdats
+                .iter()
+                .any(|(o, sz)| *o <= offset && offset < *o + *sz)
+            {
                 findings.push(
                     mk(
                         "stco_out_of_mdat",
@@ -626,10 +636,7 @@ fn edit_rules(findings: &mut Vec<Finding>, track: &JsonValue, movie_timescale: i
     if intervals.is_empty() {
         return;
     }
-    if !elst
-        .iter()
-        .any(|item| get_int(item, "media_time", 0) >= 0)
-    {
+    if !elst.iter().any(|item| get_int(item, "media_time", 0) >= 0) {
         return;
     }
     let first_pts = match py_int(first_pts_v) {
@@ -660,14 +667,8 @@ fn edit_rules(findings: &mut Vec<Finding>, track: &JsonValue, movie_timescale: i
     let span: i128 = intervals.iter().map(|(lo, hi, _, _)| hi - lo).sum();
     let media_duration = get_int(track, "duration", 0);
     let timescale = match track.get("timescale") {
-        None => 1,
-        Some(v) => {
-            if v.truthy() {
-                py_int(v).unwrap_or(1)
-            } else {
-                1
-            }
-        }
+        Some(v) if v.truthy() => py_int(v).unwrap_or(1),
+        _ => 1,
     };
     let media_movie = py_floordiv(media_duration * movie_timescale, timescale);
     if (span - media_movie).abs() <= TICK_TOLERANCE {
@@ -741,7 +742,10 @@ fn audit_timestamps(facts: &JsonValue) -> Vec<Finding> {
                     mk(
                         "zero_duration_entry",
                         STATUS_FAIL,
-                        format!("stts 第 {} 条声明 duration=0（{} 个样本落在同一时刻）", index, count),
+                        format!(
+                            "stts 第 {} 条声明 duration=0（{} 个样本落在同一时刻）",
+                            index, count
+                        ),
                         "M3",
                     )
                     .values(vec![
@@ -861,7 +865,12 @@ fn audit_offset(facts: &JsonValue) -> Vec<Finding> {
                         mk(
                             "priming_mismatch",
                             STATUS_FAIL,
-                            format!("{} 声明 priming {}，期望 {}", py_str(&codec_v), py_d(dv), exp),
+                            format!(
+                                "{} 声明 priming {}，期望 {}",
+                                py_str(&codec_v),
+                                py_d(dv),
+                                exp
+                            ),
                             "M4",
                         )
                         .values(vec![
@@ -887,7 +896,9 @@ fn audit_offset(facts: &JsonValue) -> Vec<Finding> {
             );
         }
         if let Some(c) = codec_s {
-            if is_roll_distance_codec(c) && matches!(track.get("roll_distance"), None | Some(JsonValue::Null)) {
+            if is_roll_distance_codec(c)
+                && matches!(track.get("roll_distance"), None | Some(JsonValue::Null))
+            {
                 findings.push(mk(
                     "no_roll_distance",
                     STATUS_GRAY,
@@ -968,10 +979,7 @@ fn audit_display(facts: &JsonValue) -> Vec<Finding> {
                                     format!("±90° 旋转但呈现宽高未互换（{}x{}）", w, h),
                                     "M5",
                                 )
-                                .values(vec![
-                                    nv("width", json_int(w)),
-                                    nv("height", json_int(h)),
-                                ]),
+                                .values(vec![nv("width", json_int(w)), nv("height", json_int(h))]),
                             );
                         }
                     }
@@ -1052,7 +1060,9 @@ fn audit(facts: &JsonValue, modules: &[JsonValue]) -> Result<Vec<Finding>, Organ
     } else {
         for item in modules {
             if !item.as_str().map(|s| MODULES.contains(&s)).unwrap_or(false) {
-                return Err(OrganError::value_error("subject.modules 必须是 M1..M5 的子集"));
+                return Err(OrganError::value_error(
+                    "subject.modules 必须是 M1..M5 的子集",
+                ));
             }
         }
         modules
@@ -1098,7 +1108,11 @@ fn emit(
     Ok(())
 }
 
-fn finding_records(records: &mut Vec<Record>, basis: &Basis, findings: &[Finding]) -> Result<(), OrganError> {
+fn finding_records(
+    records: &mut Vec<Record>,
+    basis: &Basis,
+    findings: &[Finding],
+) -> Result<(), OrganError> {
     for (index, item) in findings.iter().enumerate() {
         let verdict = if item.status == "info" { INFO } else { WARN };
         let message = format!(
@@ -1170,7 +1184,12 @@ fn summary(
     Ok((fails, grays))
 }
 
-fn gate(records: &mut Vec<Record>, basis: &Basis, fails: i128, grays: i128) -> Result<(), OrganError> {
+fn gate(
+    records: &mut Vec<Record>,
+    basis: &Basis,
+    fails: i128,
+    grays: i128,
+) -> Result<(), OrganError> {
     if fails == 0 && grays == 0 {
         return Ok(());
     }
@@ -1214,12 +1233,18 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         Some(JsonValue::Array(items)) => {
             for item in items {
                 if !item.as_str().map(|s| MODULES.contains(&s)).unwrap_or(false) {
-                    return Err(OrganError::value_error("subject.modules 必须是 M1..M5 的子集"));
+                    return Err(OrganError::value_error(
+                        "subject.modules 必须是 M1..M5 的子集",
+                    ));
                 }
             }
             items.clone()
         }
-        Some(_) => return Err(OrganError::value_error("subject.modules 必须是 M1..M5 的子集")),
+        Some(_) => {
+            return Err(OrganError::value_error(
+                "subject.modules 必须是 M1..M5 的子集",
+            ))
+        }
     };
     let findings = audit(facts, &modules)?;
     let mut records: Vec<Record> = Vec::new();

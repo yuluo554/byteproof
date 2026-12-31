@@ -38,9 +38,13 @@ fn feature_lost_findings(source_flat: &JsonValue, subset_flat: &JsonValue) -> Ve
             continue;
         }
         let sub_entry = tag_value(subset_flat, table_tag);
-        let out_set: Vec<JsonValue> = if sub_entry.truthy() { triples_of(&sub_entry) } else { Vec::new() };
+        let out_set: Vec<JsonValue> = if sub_entry.truthy() {
+            triples_of(&sub_entry)
+        } else {
+            Vec::new()
+        };
         for triple in triples_of(&src) {
-            if out_set.iter().any(|t| *t == triple) {
+            if out_set.contains(&triple) {
                 continue;
             }
             let script = triple_field(&triple, 0);
@@ -71,7 +75,9 @@ fn feature_lost_findings(source_flat: &JsonValue, subset_flat: &JsonValue) -> Ve
 }
 
 /// `{inputs_codepoints: (glyph, state)}` —— 同输入序列保留首次。
-fn ligature_index(flat: Option<&JsonValue>) -> Result<BTreeMap<Vec<i64>, (JsonValue, JsonValue)>, OrganError> {
+fn ligature_index(
+    flat: Option<&JsonValue>,
+) -> Result<BTreeMap<Vec<i64>, (JsonValue, JsonValue)>, OrganError> {
     let mut index: BTreeMap<Vec<i64>, (JsonValue, JsonValue)> = BTreeMap::new();
     let flat = match flat {
         None => return Ok(index),
@@ -141,7 +147,12 @@ fn ligature_findings(
     let mut lost = 0i64;
     for table_tag in LAYOUT_TAGS {
         let src = tag_value(source_flat, table_tag);
-        if src.is_null() || !src.get("ligature_index").map(|v| v.truthy()).unwrap_or(false) {
+        if src.is_null()
+            || !src
+                .get("ligature_index")
+                .map(|v| v.truthy())
+                .unwrap_or(false)
+        {
             continue;
         }
         let sub = tag_value(subset_flat, table_tag);
@@ -226,7 +237,9 @@ fn counts(entry: &JsonValue) -> JsonValue {
         ]);
     }
     let mut types: Vec<(String, JsonValue)> = match entry.get("subtable_types") {
-        Some(JsonValue::Object(pairs)) => pairs.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
+        Some(JsonValue::Object(pairs)) => {
+            pairs.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+        }
         _ => Vec::new(),
     };
     types.sort_by(|a, b| a.0.cmp(&b.0));
@@ -276,7 +289,7 @@ fn triple_delta(source_flat: &JsonValue, subset_flat: &JsonValue) -> (i64, i64) 
         }
         let mut src_set: Vec<JsonValue> = Vec::new();
         for triple in triples_of(&src) {
-            if !src_set.iter().any(|t| *t == triple) {
+            if !src_set.contains(&triple) {
                 src_set.push(triple);
             }
         }
@@ -284,7 +297,7 @@ fn triple_delta(source_flat: &JsonValue, subset_flat: &JsonValue) -> (i64, i64) 
         let mut out_set: Vec<JsonValue> = Vec::new();
         if !sub_entry.is_null() {
             for triple in triples_of(&sub_entry) {
-                if !out_set.iter().any(|t| *t == triple) {
+                if !out_set.contains(&triple) {
                     out_set.push(triple);
                 }
             }
@@ -301,7 +314,10 @@ fn triple_delta(source_flat: &JsonValue, subset_flat: &JsonValue) -> (i64, i64) 
 }
 
 /// 布局保真判定（旧仓 `_compare`；字体对象摊平由输入层完成）。
-pub fn compare_layout(source_flat: &JsonValue, subset_flat: &JsonValue) -> Result<Outcome, OrganError> {
+pub fn compare_layout(
+    source_flat: &JsonValue,
+    subset_flat: &JsonValue,
+) -> Result<Outcome, OrganError> {
     let src_gsub = tag_value(source_flat, "GSUB");
     let src_gpos = tag_value(source_flat, "GPOS");
     let sub_gsub = tag_value(subset_flat, "GSUB");
@@ -374,5 +390,9 @@ pub fn compare_layout(source_flat: &JsonValue, subset_flat: &JsonValue) -> Resul
             ),
         ]),
     )]);
-    Ok(Outcome { findings, skips, summary })
+    Ok(Outcome {
+        findings,
+        skips,
+        summary,
+    })
 }

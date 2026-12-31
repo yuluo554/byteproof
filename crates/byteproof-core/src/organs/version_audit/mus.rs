@@ -15,10 +15,16 @@ pub struct MusResult {
     pub reason: Option<String>,
 }
 
-fn is_satisfiable_idx(indices: &[usize], requesters: &[MUSRequester], candidates: &[String]) -> bool {
-    candidates
-        .iter()
-        .any(|v| indices.iter().all(|&i| semver_core::satisfies(Some(v), &requesters[i].range)))
+fn is_satisfiable_idx(
+    indices: &[usize],
+    requesters: &[MUSRequester],
+    candidates: &[String],
+) -> bool {
+    candidates.iter().any(|v| {
+        indices
+            .iter()
+            .all(|&i| semver_core::satisfies(Some(v), &requesters[i].range))
+    })
 }
 
 struct Combs {
@@ -32,7 +38,13 @@ struct Combs {
 impl Combs {
     fn new(n: usize, k: usize) -> Combs {
         if k > n {
-            return Combs { n, k, idx: Vec::new(), first: false, done: true };
+            return Combs {
+                n,
+                k,
+                idx: Vec::new(),
+                first: false,
+                done: true,
+            };
         }
         Combs {
             n,
@@ -77,7 +89,11 @@ pub fn find_minimal_conflict_set(
     let total = requesters.len();
 
     let singles: Vec<usize> = (0..total)
-        .filter(|&i| !candidates.iter().any(|v| semver_core::satisfies(Some(v), &requesters[i].range)))
+        .filter(|&i| {
+            !candidates
+                .iter()
+                .any(|v| semver_core::satisfies(Some(v), &requesters[i].range))
+        })
         .collect();
     if !singles.is_empty() {
         let minimal_sets: Vec<Vec<MUSRequester>> = singles

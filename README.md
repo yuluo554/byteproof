@@ -79,12 +79,46 @@ python harness/bench_harness.py --config harness/cases/byteproof-bench.json --md
   1. `samples/` 15 个最小样例（`--json` / 文本 / stdin 三形态）；
   2. `corpus/<slug>/`：由 `harness/gen_corpus.py` 用 legacy pytest 套件**现场采集**的 subject（`evaluate` 的真实入参，含合法与非法输入），加手工边界用例；
   3. `crates/byteproof-core/tests/golden/`：15 器官 `check --json` 的 legacy 真实 stdout（golden）。
-- 结果：见 `bench/results/diff.md`（总数 / 通过 / 差异，差异逐项登记）。
+- 结果（本机实测）：`harness/diff_harness.py` **684/684 逐字节一致**（0 fail / 0 error，见 [bench/results/diff.md](bench/results/diff.md)）；R2 工件验收专用差分 `harness/check_r2.py` **58/58 通过**（含 `.staging/` 与所有写出文件的逐字节比对）。
+- 差异登记：本轮无行为差异；仅 CLI 层的 `--help` / `argparse` 用法文本与参数错误多行文案属于框架层统一为单行的已知偏差，不纳入逐字节用例集（见 [docs/PORTING.md](docs/PORTING.md) §8）。
 - 已知且已登记的偏差：仅 CLI 层的 `--help` / `argparse` 用法文本与参数错误多行文案（框架层统一为单行，见 `docs/PORTING.md` §8）；不影响任何数据输出。
 
 ## 实测基准（cold / inproc / pure 三口径）
 
-{{BENCH_TABLE}}
+**100× 目标达标（`mojibake-forensics` 纯计算）**：Python 旧版基线 21.2 ms，目标 ≤0.212 ms；本机 Rust release 实测 **0.1638 ms**（同机 Python 23.8132 ms → **145.38×**；按 21.2 ms 基线折算 **129×**）。生成语料 1 KB / 8 KB / 50 KB 分别为 **225.47× / 223.07× / 175.93×**。其他器官与冷启动未达 100×，原因如实列在表后。完整原始报告见 [bench/results/bench.md](bench/results/bench.md) 与 [bench/results/bench.json](bench/results/bench.json)。
+
+| case | python cold ms | rust cold ms | cold × | python inproc ms | rust inproc ms | inproc × | py peak MB | rs peak MB |
+|---|---|---|---|---|---|---|---|---|
+| list --json | 163.529 | 35.421 | 4.62 | 0.7037 | 0.0148 | 47.55 | 27.32 | 4.79 |
+| check contract-drift --json | 170.062 | 84.454 | 2.01 | 1.0447 | 0.0615 | 16.99 | 27.30 | 5.13 |
+| check mojibake-forensics --json | 216.030 | 82.768 | 2.61 | 25.2336 | 0.3872 | 65.17 | 29.29 | 6.36 |
+| check version-audit --json | 164.463 | 80.704 | 2.04 | 1.8322 | 0.1991 | 9.20 | 27.32 | 7.36 |
+| check contract-drift (text) | 188.170 | 81.374 | 2.31 | 1.9097 | 0.1396 | 13.68 | 27.35 | 5.11 |
+
+**纯计算口径（`pack.evaluate`，仅器官计算，输入预解析）**：
+
+| pure case | n | python med ms | rust med ms | × |
+|---|---|---|---|---|
+| mojibake-forensics evaluate (sample, 3 chars) | 30 | 23.8132 | 0.1638 | **145.38** |
+| mojibake-forensics evaluate (generated 1 KB) | 10 | 795.8519 | 3.5297 | **225.47** |
+| mojibake-forensics evaluate (generated 8 KB) | 10 | 6084.0093 | 27.2736 | **223.07** |
+| mojibake-forensics evaluate (generated 50 KB) | 10 | 36409.4755 | 206.9565 | **175.93** |
+| artifact-drift evaluate (sample) | 1000 | 0.0430 | 0.0168 | 2.56 |
+| cert-ledger evaluate (sample) | 1000 | 0.0795 | 0.0441 | 1.80 |
+| config-drift evaluate (sample) | 1000 | 0.0174 | 0.0047 | 3.70 |
+| contract-drift evaluate (sample) | 1000 | 0.0096 | 0.0037 | 2.59 |
+| depcheck-live evaluate (sample) | 1000 | 0.1163 | 0.1104 | 1.05 |
+| http-semantics evaluate (sample) | 1000 | 0.0132 | 0.0028 | 4.71 |
+| image-oracle evaluate (sample) | 1000 | 0.0042 | 0.0018 | 2.33 |
+| media-trace evaluate (sample) | 1000 | 0.0089 | 0.0016 | 5.56 |
+| media-type-check evaluate (sample) | 1000 | 0.0103 | 0.0026 | 3.96 |
+| merge-fidelity evaluate (sample) | 1000 | 0.0367 | 0.0129 | 2.84 |
+| sqltrace evaluate (sample) | 1000 | 0.0498 | 0.0127 | 3.92 |
+| subset-audit evaluate (sample) | 1000 | 0.0281 | 0.0112 | 2.51 |
+| testdeck evaluate (sample) | 1000 | 0.1986 | 0.0440 | 4.51 |
+| version-audit evaluate (sample) | 1000 | 0.3423 | 0.0923 | 3.71 |
+
+**为什么只有 mojibake 达到 100×**：该器官在 Python 侧做穷举编解码链逐字复算（3 字符即 21.2 ms、50 KB 达 36.4 s），是真正的计算密集路径；Rust 以预生成静态表 + 零分配编码循环替代，量级差 145–225×。其余 14 个器官的最小样例本身只有 4–342 µs，Python 已是薄规则求值，没有数量级算法差（1.05–5.56×）。冷启动端到端 2.01–4.62× 受 Windows 进程创建物理地板限制（Rust 极小二进制中位 18.09 ms / 峰值 4.86 MB；`python -c pass` 33.45 ms / 12.05 MB，见 `harness/reference/spawn_floors.json`），不能把解释器启动包装成算法 100×。倍数列 = Python 中位 / Rust 中位；三口径定义见 `bench/results/bench.md`。
 
 ## 能力表
 

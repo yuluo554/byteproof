@@ -142,9 +142,7 @@ pub fn build_graph(manifest: &Manifest, lock: &Lock) -> Result<Graph, OrganError
             if let Some(kind_map) = manifest.deps.get(kind) {
                 for (name, range_str) in kind_map {
                     let locked_path = resolve_dependency(&packages_by_path, ROOT_MARKER, name);
-                    let entry = locked_path
-                        .as_ref()
-                        .and_then(|p| packages_by_path.get(p));
+                    let entry = locked_path.as_ref().and_then(|p| packages_by_path.get(p));
                     push_edge(ROOT_MARKER, kind, name, range_str, entry);
                 }
             }
@@ -163,11 +161,8 @@ pub fn build_graph(manifest: &Manifest, lock: &Lock) -> Result<Graph, OrganError
                     _ => &pkg.peer_deps,
                 };
                 for (name, range_str) in kind_map {
-                    let locked_path =
-                        resolve_dependency(&packages_by_path, &pkg.path, name);
-                    let entry = locked_path
-                        .as_ref()
-                        .and_then(|p| packages_by_path.get(p));
+                    let locked_path = resolve_dependency(&packages_by_path, &pkg.path, name);
+                    let entry = locked_path.as_ref().and_then(|p| packages_by_path.get(p));
                     push_edge(&pkg.path, kind, name, range_str, entry);
                 }
             }
@@ -195,10 +190,7 @@ fn compute_reachable(edges: &[Edge]) -> BTreeSet<String> {
             .push(lp.clone());
     }
     let mut seen: BTreeSet<String> = BTreeSet::new();
-    let mut stack: Vec<String> = by_requester
-        .get(ROOT_MARKER)
-        .cloned()
-        .unwrap_or_default();
+    let mut stack: Vec<String> = by_requester.get(ROOT_MARKER).cloned().unwrap_or_default();
     while let Some(path) = stack.pop() {
         if seen.contains(&path) {
             continue;
@@ -213,7 +205,10 @@ fn compute_reachable(edges: &[Edge]) -> BTreeSet<String> {
     seen
 }
 
-pub fn path_to_chain(packages_by_path: &BTreeMap<String, Pkg>, declaring_path: &str) -> Vec<String> {
+pub fn path_to_chain(
+    packages_by_path: &BTreeMap<String, Pkg>,
+    declaring_path: &str,
+) -> Vec<String> {
     if declaring_path == ROOT_MARKER {
         return vec![ROOT_MARKER.to_string()];
     }

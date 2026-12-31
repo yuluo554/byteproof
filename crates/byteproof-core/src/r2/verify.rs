@@ -93,10 +93,7 @@ impl Ledger {
     }
 
     fn first(&self) -> JsonValue {
-        self.divergences
-            .first()
-            .cloned()
-            .unwrap_or(JsonValue::Null)
+        self.divergences.first().cloned().unwrap_or(JsonValue::Null)
     }
 
     fn count(&self) -> usize {
@@ -343,8 +340,8 @@ fn compare_findings(ledger: &mut Ledger, claimed: &JsonValue, recomputed: &JsonV
         .unwrap_or(&[])
         .iter()
         .collect();
-    left_rows.sort_by(|a, b| finding_key(a).cmp(&finding_key(b)));
-    right_rows.sort_by(|a, b| finding_key(a).cmp(&finding_key(b)));
+    left_rows.sort_by_key(|a| finding_key(a));
+    right_rows.sort_by_key(|a| finding_key(a));
     let length = left_rows.len().max(right_rows.len());
     for index in 0..length {
         let left = left_rows.get(index).copied();
@@ -407,7 +404,9 @@ fn compare_findings(ledger: &mut Ledger, claimed: &JsonValue, recomputed: &JsonV
         } else {
             Some(left_key.0.as_str())
         };
-        for key in ["severity", "blocking", "organ", "rule_id", "location", "evidence"] {
+        for key in [
+            "severity", "blocking", "organ", "rule_id", "location", "evidence",
+        ] {
             let lvalue = left.get(key).unwrap_or(&NULLV);
             let rvalue = right.get(key).unwrap_or(&NULLV);
             ledger.slot(

@@ -46,7 +46,9 @@ fn rule_of_state(state: &str) -> Option<&'static str> {
 fn verdict_of(rule_id: &str) -> &'static str {
     match rule_id {
         "mf-smuggled" | "mf-dropped" | "mf-parity-missing" | "mf-parity-modified" => ERROR,
-        "mf-revert-unverified" | "mf-warning-crosscheck" | "mf-warning-cherry-count"
+        "mf-revert-unverified"
+        | "mf-warning-crosscheck"
+        | "mf-warning-cherry-count"
         | "mf-patchid-unbound" => WARN,
         _ => INFO,
     }
@@ -134,8 +136,13 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
 
 // ---------------------------------------------------------------- fidelity
 enum SkipItem {
-    Octopus { merge_oid: String },
-    CustomDriver { merge_oid: String, paths: Vec<String> },
+    Octopus {
+        merge_oid: String,
+    },
+    CustomDriver {
+        merge_oid: String,
+        paths: Vec<String>,
+    },
 }
 
 impl SkipItem {
@@ -185,7 +192,12 @@ impl WarningItem {
             ("code", JsonValue::str(self.code)),
             (
                 "payload_paths_not_in_tree_diff",
-                JsonValue::Array(self.orphan.iter().map(|p| JsonValue::str(p.clone())).collect()),
+                JsonValue::Array(
+                    self.orphan
+                        .iter()
+                        .map(|p| JsonValue::str(p.clone()))
+                        .collect(),
+                ),
             ),
         ])
     }
@@ -254,7 +266,8 @@ fn fidelity(
                 payload_hunks = entry.hunks.clone();
             }
         }
-        let payload_paths: BTreeSet<String> = payload_hunks.iter().map(|h| h.path.clone()).collect();
+        let payload_paths: BTreeSet<String> =
+            payload_hunks.iter().map(|h| h.path.clone()).collect();
 
         let mut touched: BTreeSet<String> = hunks.iter().map(|h| h.path.clone()).collect();
         touched.extend(payload_paths.iter().cloned());
@@ -346,7 +359,10 @@ fn fidelity(
         let counts = JsonValue::obj(vec![
             ("smuggled", JsonValue::Int(classified.smuggled.len() as i64)),
             ("dropped", JsonValue::Int(classified.dropped.len() as i64)),
-            ("resolution", JsonValue::Int(classified.resolution.len() as i64)),
+            (
+                "resolution",
+                JsonValue::Int(classified.resolution.len() as i64),
+            ),
         ]);
         merges_report.push(JsonValue::obj(vec![
             ("merge_oid", JsonValue::str(oid.clone())),
@@ -354,7 +370,10 @@ fn fidelity(
             ("merge_base", opt_str(merge.get("merge_base"))),
             ("recorded_tree", opt_str(merge.get("recorded_tree"))),
             ("mechanical_tree", opt_str(merge.get("mechanical_tree"))),
-            ("mechanical_conflict", JsonValue::Bool(truthy(merge.get("mechanical_conflict")))),
+            (
+                "mechanical_conflict",
+                JsonValue::Bool(truthy(merge.get("mechanical_conflict"))),
+            ),
             ("counts", counts),
             (
                 "hunks",
@@ -466,17 +485,19 @@ fn fidelity(
                 ("code", JsonValue::str(item.code)),
                 (
                     "payload_paths_not_in_tree_diff",
-                    JsonValue::Array(item.orphan.iter().map(|p| JsonValue::str(p.clone())).collect()),
+                    JsonValue::Array(
+                        item.orphan
+                            .iter()
+                            .map(|p| JsonValue::str(p.clone()))
+                            .collect(),
+                    ),
                 ),
             ]),
         );
         emit(basis, records, rule, &item.merge_oid, &message, evidence)?;
     }
 
-    let octopus_count = skipped
-        .iter()
-        .filter(|s| s.reason() == "octopus")
-        .count() as i64;
+    let octopus_count = skipped.iter().filter(|s| s.reason() == "octopus").count() as i64;
     let summary = JsonValue::obj(vec![
         (
             "merges_total",
@@ -535,7 +556,11 @@ fn parity(
     };
     let mut rows: Vec<ParityRow> = Vec::new();
     for candidate in &candidates {
-        rows.push(judge::evaluate_candidate(candidate, &side_index, apply_fallback));
+        rows.push(judge::evaluate_candidate(
+            candidate,
+            &side_index,
+            apply_fallback,
+        ));
     }
     let counts = judge::parity_row_counts(&rows);
     let warnings: Vec<JsonValue> = match subject.get("warnings") {
@@ -617,7 +642,10 @@ fn parity(
     let mut report_pairs: Vec<(String, JsonValue)> = vec![
         ("module".to_string(), JsonValue::str("parity")),
         ("as_of".to_string(), opt_str(subject.get("as_of"))),
-        ("apply_fallback".to_string(), JsonValue::Bool(apply_fallback)),
+        (
+            "apply_fallback".to_string(),
+            JsonValue::Bool(apply_fallback),
+        ),
         (
             "commits".to_string(),
             JsonValue::Array(rows.iter().map(|r| r.to_json()).collect()),
@@ -714,7 +742,10 @@ fn ledger(
             "reverts",
             JsonValue::Array(entries.iter().map(|e| e.to_json()).collect()),
         ),
-        ("find_object_available", JsonValue::Bool(find_object_available)),
+        (
+            "find_object_available",
+            JsonValue::Bool(find_object_available),
+        ),
     ]))
 }
 
@@ -748,7 +779,10 @@ fn summary_record(
             JsonValue::obj(vec![("reverts", JsonValue::Int(count))])
         }
     };
-    let message = format!("mode={}：error={} warn={} info={}", mode, errors, warns, infos);
+    let message = format!(
+        "mode={}：error={} warn={} info={}",
+        mode, errors, warns, infos
+    );
     let evidence = ev(vec![
         ("mode", JsonValue::str(mode)),
         ("error", JsonValue::Int(errors as i64)),

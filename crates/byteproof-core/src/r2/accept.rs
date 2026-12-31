@@ -14,6 +14,8 @@ use organ_core::json::{self, py_repr_str, py_str, JsonValue};
 use organ_core::ledger::{Record, Report};
 use std::path::Path;
 
+type FactsTable = Vec<(String, Vec<(String, JsonValue)>)>;
+
 pub const DRIFT_ORGAN: &str = "artifact-drift";
 pub const DRIFT_ADAPTER_ID: &str = "artifact-drift.container-facts/1";
 pub const CONFIG_ORGAN: &str = "config-drift";
@@ -21,7 +23,11 @@ pub const ACCEPTANCE_ORGAN: &str = "acceptance";
 /// `DRIFT_PACK.version` / `CONFIG_PACK.version` in the legacy organ packs.
 const PACK_VERSION: &str = "1";
 const ORGAN_FACT_KEYS: [&str; 3] = ["zip.mtime", "zip.external_attr", "zip.create_system"];
-const BUDGET_REGIONS: [&str; 3] = ["entries_over_limit", "entry_over_limit", "total_over_budget"];
+const BUDGET_REGIONS: [&str; 3] = [
+    "entries_over_limit",
+    "entry_over_limit",
+    "total_over_budget",
+];
 
 pub struct InspectOutcome {
     pub manifest: JsonValue,
@@ -140,7 +146,10 @@ pub fn accept_and_write(
         party,
     )?;
     store::check_output_dir(out_dir)?;
-    let delivery_id = g(&receipt, "delivery_id").as_str().unwrap_or("").to_string();
+    let delivery_id = g(&receipt, "delivery_id")
+        .as_str()
+        .unwrap_or("")
+        .to_string();
     let final_name = store::stage_and_publish(
         out_dir,
         &delivery_id,
@@ -186,7 +195,13 @@ fn is_caught_organ_error(err: &OrganError) -> bool {
     false
 }
 
-fn block_json(organ: &str, version: &str, status: &str, records: usize, notes: &[String]) -> JsonValue {
+fn block_json(
+    organ: &str,
+    version: &str,
+    status: &str,
+    records: usize,
+    notes: &[String],
+) -> JsonValue {
     JsonValue::obj(vec![
         ("organ", JsonValue::str(organ)),
         ("version", JsonValue::str(version)),
@@ -230,12 +245,7 @@ fn prepare_organ(
     }
     let basis_text = match crate::data::shipped_basis(organ_slug) {
         Some(text) => text,
-        None => {
-            return Err(breach(format!(
-                "随包规则包缺失：{}.basis.json",
-                organ_slug
-            )))
-        }
+        None => return Err(breach(format!("随包规则包缺失：{}.basis.json", organ_slug))),
     };
     let basis_json = json::parse(basis_text).map_err(|e| OrganError::json_error(&e))?;
     let basis = Basis::from_rules_json(&basis_json)?;
@@ -263,7 +273,11 @@ fn prepare_organ(
 fn organ_fact_value(key: &str, value: &JsonValue) -> String {
     if key == "zip.external_attr" {
         if let Some(flag) = value.as_bool() {
-            return if flag { "1".to_string() } else { "0".to_string() };
+            return if flag {
+                "1".to_string()
+            } else {
+                "0".to_string()
+            };
         }
         if let Some(number) = as_pyint(value) {
             return number.to_py_string();
@@ -312,10 +326,7 @@ fn data_as_string(data: &[u8]) -> String {
     }
 }
 
-fn organ_entries(
-    entries: &[ReadingEntry],
-    facts_source: Option<&Vec<(String, Vec<(String, JsonValue)>)>>,
-) -> Vec<JsonValue> {
+fn organ_entries(entries: &[ReadingEntry], facts_source: Option<&FactsTable>) -> Vec<JsonValue> {
     let mut rows: Vec<JsonValue> = Vec::new();
     for entry in entries {
         let source: &[(String, JsonValue)] = match facts_source {
@@ -363,12 +374,13 @@ fn merge_records(records: Vec<Record>) -> Vec<Record> {
                         .collect::<Vec<String>>()
                 })
                 .unwrap_or_default();
-            for candidate in [previous.evidence_get("key"), record.evidence_get("key")] {
-                if let Some(value) = candidate {
-                    let text = py_str(value);
-                    if !text.is_empty() && !merged.iter().any(|m| m == &text) {
-                        merged.push(text);
-                    }
+            for value in [previous.evidence_get("key"), record.evidence_get("key")]
+                .into_iter()
+                .flatten()
+            {
+                let text = py_str(value);
+                if !text.is_empty() && !merged.iter().any(|m| m == &text) {
+                    merged.push(text);
                 }
             }
             merged.sort();
@@ -410,8 +422,7 @@ fn finding_from_record(
         .filter(|s| !s.is_empty())
         .map(|s| s.to_string());
     let mut location: Vec<(String, JsonValue)> = Vec::new();
-    let anchor: String;
-    if !path.is_empty() && path != "<tree>" {
+    let anchor: String = if !path.is_empty() && path != "<tree>" {
         location.push(("path".to_string(), JsonValue::str(path.clone())));
         if observed_paths.contains(&path.as_str()) {
             location.push((
@@ -423,14 +434,14 @@ fn finding_from_record(
             "field".to_string(),
             JsonValue::str(key_text.clone().unwrap_or_else(|| "content".to_string())),
         ));
-        anchor = path.clone();
+        path.clone()
     } else {
         location.push((
             "field".to_string(),
             JsonValue::str(key_text.clone().unwrap_or_else(|| "tree".to_string())),
         ));
-        anchor = "<tree>".to_string();
-    }
+        "<tree>".to_string()
+    };
     let mut evidence: Vec<(String, JsonValue)> = record.evidence.clone();
     set_or_push(
         &mut evidence,
@@ -476,10 +487,7 @@ fn config_finding(
     } else {
         String::new()
     };
-    let kind = record
-        .evidence_get("kind")
-        .map(py_str)
-        .unwrap_or_default();
+    let kind = record.evidence_get("kind").map(py_str).unwrap_or_default();
     let member: String;
     let anchor: String;
     let mut location: Vec<(String, JsonValue)> = Vec::new();
@@ -498,10 +506,7 @@ fn config_finding(
     } else {
         member = config_pair::NEW_MEMBER.to_string();
         anchor = "<summary>".to_string();
-        location.push((
-            "path".to_string(),
-            JsonValue::str(config_pair::NEW_MEMBER),
-        ));
+        location.push(("path".to_string(), JsonValue::str(config_pair::NEW_MEMBER)));
         location.push(("field".to_string(), JsonValue::str("summary")));
     }
     if observed_paths.contains(&member.as_str()) {
@@ -632,12 +637,21 @@ fn evaluate_artifact_drift(
             "right",
             JsonValue::obj(vec![("entries", JsonValue::Array(right_entries))]),
         ),
-        ("params", JsonValue::obj(vec![("budget", JsonValue::Array(budget))])),
+        (
+            "params",
+            JsonValue::obj(vec![("budget", JsonValue::Array(budget))]),
+        ),
     ]);
     let run = (|| -> Result<Report, OrganError> {
         let records = artifact_drift::evaluate(&subject, &basis)?;
         let merged = merge_records(records);
-        Report::byteproof("byteproof", DRIFT_ORGAN, PACK_VERSION, ctx.artifact_name, merged)
+        Report::byteproof(
+            "byteproof",
+            DRIFT_ORGAN,
+            PACK_VERSION,
+            ctx.artifact_name,
+            merged,
+        )
     })();
     let report = match run {
         Ok(report) => report,
@@ -656,8 +670,12 @@ fn evaluate_artifact_drift(
         .unwrap_or("")
         .to_string();
     for record in &report.records {
-        ctx.findings
-            .push(finding_from_record(record, &fmt, ctx.artifact_sha, &observed_paths));
+        ctx.findings.push(finding_from_record(
+            record,
+            &fmt,
+            ctx.artifact_sha,
+            &observed_paths,
+        ));
         if record.verdict == "error" {
             add_reason(ctx.blocking_reasons, "error_finding");
         }
@@ -713,7 +731,13 @@ fn evaluate_config_drift(
     };
     let run = (|| -> Result<Report, OrganError> {
         let records = config_drift::evaluate(&subject, &basis)?;
-        Report::byteproof("byteproof", CONFIG_ORGAN, PACK_VERSION, ctx.artifact_name, records)
+        Report::byteproof(
+            "byteproof",
+            CONFIG_ORGAN,
+            PACK_VERSION,
+            ctx.artifact_name,
+            records,
+        )
     })();
     let report = match run {
         Ok(report) => report,
@@ -729,8 +753,12 @@ fn evaluate_config_drift(
     let observed_paths: Vec<&str> = observed.entries.iter().map(|e| e.path.as_str()).collect();
     let fmt = observed.format.clone();
     for record in &report.records {
-        ctx.findings
-            .push(config_finding(record, &fmt, ctx.artifact_sha, &observed_paths));
+        ctx.findings.push(config_finding(
+            record,
+            &fmt,
+            ctx.artifact_sha,
+            &observed_paths,
+        ));
         if record.verdict == "error" {
             add_reason(ctx.blocking_reasons, "error_finding");
         }
@@ -747,12 +775,7 @@ fn evaluate_config_drift(
     Ok(block_json(organ, version, &status, count, &notes))
 }
 
-fn coverage_entry(
-    path: &str,
-    expected: &str,
-    observed: Option<&str>,
-    status: &str,
-) -> JsonValue {
+fn coverage_entry(path: &str, expected: &str, observed: Option<&str>, status: &str) -> JsonValue {
     JsonValue::obj(vec![
         ("path", JsonValue::str(path)),
         ("expected_sha256", JsonValue::str(expected)),
@@ -805,6 +828,7 @@ fn acceptance_finding(
     ])
 }
 
+#[allow(clippy::too_many_arguments)]
 fn summary_text(
     status: &str,
     entry_total: usize,
@@ -858,7 +882,10 @@ pub fn accept_core(
             py_repr_str(party)
         )));
     }
-    let manifest_delivery = g(manifest, "delivery_id").as_str().unwrap_or("").to_string();
+    let manifest_delivery = g(manifest, "delivery_id")
+        .as_str()
+        .unwrap_or("")
+        .to_string();
     let profile_delivery = g(profile, "delivery_id").as_str().unwrap_or("").to_string();
     if manifest_delivery != profile_delivery {
         return Err(breach(format!(
@@ -906,7 +933,11 @@ pub fn accept_core(
         Some(v) => v.to_py_string(),
         None => py_str(g(g(manifest, "artifact"), "size_bytes")),
     };
-    if observed_size as i64 != g(g(manifest, "artifact"), "size_bytes").as_i64().unwrap_or(-1) {
+    if observed_size as i64
+        != g(g(manifest, "artifact"), "size_bytes")
+            .as_i64()
+            .unwrap_or(-1)
+    {
         return Err(breach(format!(
             "工件整件字节数与 manifest 不一致：{} != {}",
             observed_size, manifest_size_text
@@ -938,7 +969,11 @@ pub fn accept_core(
                 observed.format, fmt
             )));
         }
-        for region in observed.unread_regions.iter().chain(observed.unsupported.iter()) {
+        for region in observed
+            .unread_regions
+            .iter()
+            .chain(observed.unsupported.iter())
+        {
             let kind = g(region, "kind").as_str().unwrap_or("");
             let reason = if BUDGET_REGIONS.contains(&kind) {
                 "budget_exceeded"
@@ -970,12 +1005,7 @@ pub fn accept_core(
         .as_array()
         .unwrap_or(&[])
         .iter()
-        .map(|entry| {
-            (
-                g(entry, "path").as_str().unwrap_or("").to_string(),
-                entry,
-            )
-        })
+        .map(|entry| (g(entry, "path").as_str().unwrap_or("").to_string(), entry))
         .collect();
     let observed_by_path: Vec<(String, &ReadingEntry)> = match &observed {
         Some(obs) => obs
@@ -1027,14 +1057,10 @@ pub fn accept_core(
         (Some(base), Some(_)) => base.unread_regions.is_empty() && base.unsupported.is_empty(),
         (None, Some(_)) => false,
     };
-    let entries_ready = reader_ready
-        && manifest_cov_status == "complete"
-        && observed_complete
-        && baseline_ok;
+    let entries_ready =
+        reader_ready && manifest_cov_status == "complete" && observed_complete && baseline_ok;
 
-    let make_entry_id = |path: &str| -> String {
-        format!("{}:{}!/{}", fmt, observed_sha, path)
-    };
+    let make_entry_id = |path: &str| -> String { format!("{}:{}!/{}", fmt, observed_sha, path) };
 
     let mut findings: Vec<JsonValue> = Vec::new();
     let mut coverage_entries: Vec<JsonValue> = Vec::new();
@@ -1063,10 +1089,7 @@ pub fn accept_core(
                     "path",
                     vec![
                         ("expected_sha256", JsonValue::str(expected)),
-                        (
-                            "reason",
-                            JsonValue::str("必需条目在工件中不存在"),
-                        ),
+                        ("reason", JsonValue::str("必需条目在工件中不存在")),
                     ],
                 ));
             }
@@ -1086,20 +1109,12 @@ pub fn accept_core(
                     "sha256",
                     vec![
                         ("expected_sha256", JsonValue::str(expected)),
-                        (
-                            "observed_sha256",
-                            JsonValue::str(entry.sha256.clone()),
-                        ),
+                        ("observed_sha256", JsonValue::str(entry.sha256.clone())),
                     ],
                 ));
             }
             Some(_) => {
-                coverage_entries.push(coverage_entry(
-                    &path,
-                    &expected,
-                    Some(&expected),
-                    "checked",
-                ));
+                coverage_entries.push(coverage_entry(&path, &expected, Some(&expected), "checked"));
             }
         }
     }
@@ -1206,10 +1221,7 @@ pub fn accept_core(
         (
             "summary",
             JsonValue::obj(vec![
-                (
-                    "required_entry_total",
-                    JsonValue::Int(entry_total as i64),
-                ),
+                ("required_entry_total", JsonValue::Int(entry_total as i64)),
                 (
                     "required_entry_checked",
                     JsonValue::Int(checked_entries as i64),
@@ -1300,27 +1312,21 @@ pub fn accept_core(
         ("blocking_count", JsonValue::Int(blocking_count as i64)),
         (
             "blocking_reasons",
-            JsonValue::Array(
-                blocking_sorted
-                    .into_iter()
-                    .map(JsonValue::str)
-                    .collect(),
-            ),
+            JsonValue::Array(blocking_sorted.into_iter().map(JsonValue::str).collect()),
         ),
         (
             "incomplete_reasons",
-            JsonValue::Array(
-                incomplete_sorted
-                    .into_iter()
-                    .map(JsonValue::str)
-                    .collect(),
-            ),
+            JsonValue::Array(incomplete_sorted.into_iter().map(JsonValue::str).collect()),
         ),
         ("summary", JsonValue::str(summary)),
     ]);
     let digest = contract::digest_of(&identity, &coverage, &findings_json, &result_json);
     let exit_code = if status == "accepted" { 0 } else { 1 };
-    let counterpart_side = if party == "sender" { "receiver" } else { "sender" };
+    let counterpart_side = if party == "sender" {
+        "receiver"
+    } else {
+        "sender"
+    };
     let receipt = JsonValue::obj(vec![
         ("schema", JsonValue::str(contract::RECEIPT_SCHEMA)),
         ("delivery_id", JsonValue::str(profile_delivery.clone())),

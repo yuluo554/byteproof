@@ -46,12 +46,7 @@ fn opt_string_map(
     }
     let obj = match v.as_object() {
         Some(o) => o,
-        None => {
-            return Err(OrganError::value_error(format!(
-                "{} 必须是对象",
-                label
-            )))
-        }
+        None => return Err(OrganError::value_error(format!("{} 必须是对象", label))),
     };
     let mut keys: Vec<String> = obj.iter().map(|(k, _)| k.clone()).collect();
     keys.sort();
@@ -180,19 +175,11 @@ fn lock_ir(subject: &JsonValue) -> Result<Lock, OrganError> {
         for pkg in arr {
             let obj = match pkg.as_object() {
                 Some(o) => o,
-                None => {
-                    return Err(OrganError::value_error(
-                        "lock.packages 的每一项必须是对象",
-                    ))
-                }
+                None => return Err(OrganError::value_error("lock.packages 的每一项必须是对象")),
             };
             let path = match obj_get_last(obj, "path").and_then(|v| v.as_str()) {
                 Some(s) if !s.is_empty() => s.to_string(),
-                _ => {
-                    return Err(OrganError::value_error(
-                        "lock.packages 每项必须有非空 path",
-                    ))
-                }
+                _ => return Err(OrganError::value_error("lock.packages 每项必须有非空 path")),
             };
             if path == spec::ROOT_MARKER {
                 return Err(OrganError::value_error(
@@ -387,7 +374,10 @@ fn lock_evidence(f: &lockcheck::LockFinding) -> Vec<(String, JsonValue)> {
             },
         ),
         ("declaring_path".to_string(), str_array(&f.declaring_path)),
-        ("dependency".to_string(), JsonValue::str(f.dependency.clone())),
+        (
+            "dependency".to_string(),
+            JsonValue::str(f.dependency.clone()),
+        ),
         ("declared_range".to_string(), opt_str(&f.declared_range)),
         ("locked_version".to_string(), opt_str(&f.locked_version)),
         ("requester_path".to_string(), str_array(&f.requester_path)),
@@ -449,7 +439,10 @@ fn dedupe_evidence(item: &dedupe::DedupeItem) -> Vec<(String, JsonValue)> {
     vec![
         ("package".to_string(), JsonValue::str(item.package.clone())),
         ("status".to_string(), JsonValue::str(item.status.clone())),
-        ("locked_versions".to_string(), str_array(&item.locked_versions)),
+        (
+            "locked_versions".to_string(),
+            str_array(&item.locked_versions),
+        ),
         (
             "requesters".to_string(),
             JsonValue::Int(item.requesters as i64),
@@ -467,7 +460,10 @@ fn dedupe_evidence(item: &dedupe::DedupeItem) -> Vec<(String, JsonValue)> {
                 None => JsonValue::Null,
             },
         ),
-        ("severity".to_string(), JsonValue::str(item.severity.clone())),
+        (
+            "severity".to_string(),
+            JsonValue::str(item.severity.clone()),
+        ),
     ]
 }
 
@@ -536,7 +532,10 @@ fn conflict_evidence(item: &conflict::ConflictItem) -> Vec<(String, JsonValue)> 
         ("degraded".to_string(), JsonValue::Bool(item.degraded)),
         ("degrade_reason".to_string(), opt_str(&item.degrade_reason)),
         ("downgraded_by".to_string(), opt_str(&item.downgraded_by)),
-        ("severity".to_string(), JsonValue::str(item.severity.clone())),
+        (
+            "severity".to_string(),
+            JsonValue::str(item.severity.clone()),
+        ),
     ]
 }
 
@@ -557,18 +556,21 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         for finding in findings {
             let rule_id = spec::rule_by_lint(&finding.rule);
             let verdict = spec::severity_to_verdict(&finding.severity);
-            let path = format!(
-                "manifest.deps.{}.{}",
-                finding.declaration, finding.package
-            );
+            let path = format!("manifest.deps.{}.{}", finding.declaration, finding.package);
             let mut evidence: Vec<(String, JsonValue)> = vec![
                 ("rule".to_string(), JsonValue::str(finding.rule.clone())),
-                ("package".to_string(), JsonValue::str(finding.package.clone())),
+                (
+                    "package".to_string(),
+                    JsonValue::str(finding.package.clone()),
+                ),
                 (
                     "declaration".to_string(),
                     JsonValue::str(finding.declaration.clone()),
                 ),
-                ("raw_range".to_string(), JsonValue::str(finding.raw_range.clone())),
+                (
+                    "raw_range".to_string(),
+                    JsonValue::str(finding.raw_range.clone()),
+                ),
                 (
                     "expanded_range".to_string(),
                     match &finding.expanded_range {
@@ -576,7 +578,10 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
                         None => JsonValue::Null,
                     },
                 ),
-                ("severity".to_string(), JsonValue::str(finding.severity.clone())),
+                (
+                    "severity".to_string(),
+                    JsonValue::str(finding.severity.clone()),
+                ),
             ];
             if let Some(d) = &finding.details {
                 evidence.push(("details".to_string(), d.clone()));
@@ -642,8 +647,11 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
 
     if mode == "audit" || mode == "dedupe" {
         let graph = graph_opt.as_ref().unwrap();
-        let results =
-            dedupe::run_dedupe_feasibility(graph, options.max_requesters, options.prefer.as_deref())?;
+        let results = dedupe::run_dedupe_feasibility(
+            graph,
+            options.max_requesters,
+            options.prefer.as_deref(),
+        )?;
         for item in results {
             let rule_id = match item.status.as_str() {
                 "CONVERGIBLE" => spec::RULE_CONVERGIBLE,

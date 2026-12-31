@@ -181,7 +181,10 @@ impl Entry {
         let mut items = Vec::with_capacity(n);
         for k in 0..n {
             items.push(JsonValue::obj(vec![
-                ("op", JsonValue::str(if k % 2 == 0 { "encode" } else { "decode" })),
+                (
+                    "op",
+                    JsonValue::str(if k % 2 == 0 { "encode" } else { "decode" }),
+                ),
                 ("codec", JsonValue::str(Codec::from_u8(self.path[k]).name())),
             ]));
         }
@@ -220,7 +223,12 @@ pub fn search(text: &str, encoders: &[Codec], decoders: &[Codec]) -> Search {
     let mut cur_states: Vec<u8> = Vec::with_capacity(64);
     let mut cur_frontier: Vec<Found> = Vec::with_capacity(64);
     cur_states.extend_from_slice(orig);
-    cur_frontier.push(Found { off: 0, len: orig.len() as u32, depth: 0, path: [0; 6] });
+    cur_frontier.push(Found {
+        off: 0,
+        len: orig.len() as u32,
+        depth: 0,
+        path: [0; 6],
+    });
 
     let mut next_states: Vec<u8> = Vec::new();
     let mut next_frontier: Vec<Found> = Vec::new();
@@ -313,11 +321,21 @@ pub fn search(text: &str, encoders: &[Codec], decoders: &[Codec]) -> Search {
                     let out_slice = &trans_arena[off as usize..(off + len) as usize];
                     let roff = arena.len() as u32;
                     arena.extend_from_slice(out_slice);
-                    results.push(Found { off: roff, len, depth: newdepth, path });
+                    results.push(Found {
+                        off: roff,
+                        len,
+                        depth: newdepth,
+                        path,
+                    });
                     if level < MAX_DEPTH {
                         let soff = next_states.len() as u32;
                         next_states.extend_from_slice(out_slice);
-                        next_frontier.push(Found { off: soff, len, depth: newdepth, path });
+                        next_frontier.push(Found {
+                            off: soff,
+                            len,
+                            depth: newdepth,
+                            path,
+                        });
                     }
                 }
             }
@@ -356,7 +374,8 @@ pub fn search(text: &str, encoders: &[Codec], decoders: &[Codec]) -> Search {
             if cur_key == key {
                 let better = f.depth < cur.depth
                     || (f.depth == cur.depth
-                        && cmp_path_string(&f.path, f.depth, &cur.path, cur.depth) == Ordering::Less);
+                        && cmp_path_string(&f.path, f.depth, &cur.path, cur.depth)
+                            == Ordering::Less);
                 if better {
                     best[(s - 1) as usize] = f;
                 }
@@ -396,7 +415,11 @@ pub fn search(text: &str, encoders: &[Codec], decoders: &[Codec]) -> Search {
             .then_with(|| a.path_key.cmp(&b.path_key))
     });
 
-    Search { arena, ranked, total_chains }
+    Search {
+        arena,
+        ranked,
+        total_chains,
+    }
 }
 
 /// Small non-cryptographic hash for folding the result texts (keys are codec
@@ -440,7 +463,10 @@ pub fn confidence(entries: &[Entry]) -> (Vec<Interval>, Option<&'static str>) {
         return (Vec::new(), None);
     }
     if count == 1 {
-        return (vec![Some((1.0, 1.0))], Some("single_candidate_in_bounded_search"));
+        return (
+            vec![Some((1.0, 1.0))],
+            Some("single_candidate_in_bounded_search"),
+        );
     }
     let mut total = 0.0f64;
     for e in entries {
@@ -484,7 +510,10 @@ pub struct Replay {
 fn step_base(index: u32, encode: bool, codec: Codec) -> Vec<(&'static str, JsonValue)> {
     vec![
         ("index", JsonValue::Int(index as i64)),
-        ("op", JsonValue::str(if encode { "encode" } else { "decode" })),
+        (
+            "op",
+            JsonValue::str(if encode { "encode" } else { "decode" }),
+        ),
         ("codec", JsonValue::str(codec.name())),
     ]
 }
@@ -500,10 +529,10 @@ pub fn replay_chain(text: &str, depth: u8, path: &[u8; 6]) -> Replay {
     let mut failed_step: Option<u32> = None;
     let mut buf: Vec<u8> = Vec::with_capacity(32);
 
-    for k in 0..total {
+    for (k, &path_byte) in path[..total].iter().enumerate() {
         let index = (k + 1) as u32;
         let encode = k % 2 == 0;
-        let codec = Codec::from_u8(path[k]);
+        let codec = Codec::from_u8(path_byte);
         if encode {
             let input = state_text.take().unwrap_or_default();
             buf.clear();
@@ -596,7 +625,12 @@ pub fn replay_chain(text: &str, depth: u8, path: &[u8; 6]) -> Replay {
         }
     }
 
-    Replay { steps, verify: failed_step.is_none(), failed_step, output: state_text }
+    Replay {
+        steps,
+        verify: failed_step.is_none(),
+        failed_step,
+        output: state_text,
+    }
 }
 
 fn bytes_from_hex(text: Option<&str>) -> Option<Vec<u8>> {
@@ -712,15 +746,21 @@ pub fn compare_proofs(
                 ("verify", JsonValue::Bool(r.verify)),
                 ("failure", r.failure.clone().unwrap_or(JsonValue::Null)),
             ]);
-            statement = format!("step {}: at least one proof fails verification there", step_no);
+            statement = format!(
+                "step {}: at least one proof fails verification there",
+                step_no
+            );
             settled = true;
             break;
         }
         if l.encode {
             let lb = bytes_from_hex(l.output_hex.as_deref());
             let rb = bytes_from_hex(r.output_hex.as_deref());
-            if lb.is_some() != rb.is_some() || lb.as_deref().unwrap_or(&[]) != rb.as_deref().unwrap_or(&[]) {
-                let offset = first_byte_diff(lb.as_deref().unwrap_or(&[]), rb.as_deref().unwrap_or(&[]));
+            if lb.is_some() != rb.is_some()
+                || lb.as_deref().unwrap_or(&[]) != rb.as_deref().unwrap_or(&[])
+            {
+                let offset =
+                    first_byte_diff(lb.as_deref().unwrap_or(&[]), rb.as_deref().unwrap_or(&[]));
                 let left_byte = lb
                     .as_ref()
                     .filter(|b| offset < b.len())
@@ -866,7 +906,15 @@ pub fn py_splitlines(text: &str) -> Vec<&str> {
         let w = ch.len_utf8();
         let is_break = matches!(
             ch,
-            '\n' | '\r' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+            '\n' | '\r'
+                | '\u{0b}'
+                | '\u{0c}'
+                | '\u{1c}'
+                | '\u{1d}'
+                | '\u{1e}'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
         );
         if is_break {
             out.push(&text[start..i]);
@@ -888,8 +936,11 @@ pub fn py_splitlines(text: &str) -> Vec<&str> {
 
 /// Python `chain.parse_hex(text)`.
 pub fn parse_hex(text: &str) -> Result<Vec<u8>, OrganError> {
-    let cleaned = text.replace('\n', " ").replace('\t', " ");
-    let mut tokens: Vec<String> = py_split_ws(&cleaned).into_iter().map(|s| s.to_string()).collect();
+    let cleaned = text.replace(['\n', '\t'], " ");
+    let mut tokens: Vec<String> = py_split_ws(&cleaned)
+        .into_iter()
+        .map(|s| s.to_string())
+        .collect();
     if tokens.is_empty() {
         return Err(OrganError::value_error("bytes_hex 为空"));
     }
@@ -897,9 +948,14 @@ pub fn parse_hex(text: &str) -> Result<Vec<u8>, OrganError> {
         let blob = &tokens[0];
         let chars: Vec<char> = blob.chars().collect();
         if chars.len() % 2 != 0 {
-            return Err(OrganError::value_error("bytes_hex 长度为奇数，无法按字节解析"));
+            return Err(OrganError::value_error(
+                "bytes_hex 长度为奇数，无法按字节解析",
+            ));
         }
-        tokens = chars.chunks(2).map(|c| c.iter().collect::<String>()).collect();
+        tokens = chars
+            .chunks(2)
+            .map(|c| c.iter().collect::<String>())
+            .collect();
     }
     let mut out: Vec<u8> = Vec::with_capacity(tokens.len());
     for token in &tokens {

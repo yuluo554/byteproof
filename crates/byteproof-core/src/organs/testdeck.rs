@@ -109,7 +109,15 @@ fn py_splitlines(s: &str) -> Vec<&str> {
     while let Some((i, c)) = iter.next() {
         let is_break = matches!(
             c,
-            '\n' | '\r' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+            '\n' | '\r'
+                | '\u{0b}'
+                | '\u{0c}'
+                | '\u{1c}'
+                | '\u{1d}'
+                | '\u{1e}'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
         );
         if is_break {
             out.push(&s[start..i]);
@@ -139,10 +147,15 @@ fn py_int(v: &JsonValue) -> Result<i64, OrganError> {
             .map_err(|_| OrganError::value_error("Python int too large to convert to C ssize_t")),
         JsonValue::Float(f) => {
             if f.is_nan() {
-                return Err(OrganError::value_error("cannot convert float NaN to integer"));
+                return Err(OrganError::value_error(
+                    "cannot convert float NaN to integer",
+                ));
             }
             if f.is_infinite() {
-                return Err(OrganError::input("OverflowError", "cannot convert float infinity to integer"));
+                return Err(OrganError::input(
+                    "OverflowError",
+                    "cannot convert float infinity to integer",
+                ));
             }
             Ok(f.trunc() as i64)
         }
@@ -158,7 +171,12 @@ fn py_int(v: &JsonValue) -> Result<i64, OrganError> {
 }
 
 fn py_int_str(s: &str) -> Result<i64, OrganError> {
-    let bad = || OrganError::value_error(format!("invalid literal for int() with base 10: {}", py_repr_str(s)));
+    let bad = || {
+        OrganError::value_error(format!(
+            "invalid literal for int() with base 10: {}",
+            py_repr_str(s)
+        ))
+    };
     let t = py_strip(s);
     let chars: Vec<char> = t.chars().collect();
     if chars.is_empty() {
@@ -176,7 +194,12 @@ fn py_int_str(s: &str) -> Result<i64, OrganError> {
         if c.is_ascii_digit() {
             digits.push(c);
         } else if c == '_' {
-            if digits.is_empty() || !chars.get(i + 1).map(|x| x.is_ascii_digit()).unwrap_or(false) {
+            if digits.is_empty()
+                || !chars
+                    .get(i + 1)
+                    .map(|x| x.is_ascii_digit())
+                    .unwrap_or(false)
+            {
                 return Err(bad());
             }
         } else {
@@ -242,7 +265,12 @@ fn inc(counts: &mut Vec<(String, i64)>, key: &str) {
 }
 
 fn obj_from_pairs(pairs: &[(String, i64)]) -> JsonValue {
-    JsonValue::obj_owned(pairs.iter().map(|(k, v)| (k.clone(), JsonValue::Int(*v))).collect())
+    JsonValue::obj_owned(
+        pairs
+            .iter()
+            .map(|(k, v)| (k.clone(), JsonValue::Int(*v)))
+            .collect(),
+    )
 }
 
 fn opt_str_json(o: &Option<String>) -> JsonValue {
@@ -325,7 +353,7 @@ impl PartialEq for Frac {
 impl Eq for Frac {}
 impl PartialOrd for Frac {
     fn partial_cmp(&self, o: &Frac) -> Option<Ordering> {
-        Some(self.cmp_f(o))
+        Some(self.cmp(o))
     }
 }
 impl Ord for Frac {
@@ -362,7 +390,12 @@ fn parse_digits_u(s: &str) -> Option<i128> {
 
 /// Python Fraction(str) parser (sign, decimal / exponent, num/den, underscores).
 fn parse_fraction_str(orig: &str) -> Result<Frac, OrganError> {
-    let err = || OrganError::value_error(format!("Invalid literal for Fraction: {}", py_repr_str(orig)));
+    let err = || {
+        OrganError::value_error(format!(
+            "Invalid literal for Fraction: {}",
+            py_repr_str(orig)
+        ))
+    };
     let t = py_strip(orig);
     if t.is_empty() {
         return Err(err());
@@ -389,7 +422,10 @@ fn parse_fraction_str(orig: &str) -> Result<Frac, OrganError> {
             None => return Err(err()),
         };
         if den == 0 {
-            return Err(OrganError::input("ZeroDivisionError", format!("Fraction({}, 0)", sign * num)));
+            return Err(OrganError::input(
+                "ZeroDivisionError",
+                format!("Fraction({}, 0)", sign * num),
+            ));
         }
         return Ok(Frac::new(sign * num, den));
     }
@@ -413,7 +449,9 @@ fn parse_fraction_str(orig: &str) -> Result<Frac, OrganError> {
         j += 1;
         while j < cc.len() && (cc[j].is_ascii_digit() || cc[j] == '_') {
             if cc[j] == '_' {
-                if frac_part.is_empty() || !cc.get(j + 1).map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                if frac_part.is_empty()
+                    || !cc.get(j + 1).map(|c| c.is_ascii_digit()).unwrap_or(false)
+                {
                     return Err(err());
                 }
             } else {
@@ -465,7 +503,11 @@ fn parse_fraction_str(orig: &str) -> Result<Frac, OrganError> {
     let frac_len = frac_part.len() as i64;
     digits.push_str(&frac_part);
     let trimmed = digits.trim_start_matches('0');
-    let digits = if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() };
+    let digits = if trimmed.is_empty() {
+        "0".to_string()
+    } else {
+        trimmed.to_string()
+    };
     let mut exp10 = exp - frac_len;
     let mut num: i128 = match digits.parse::<i128>() {
         Ok(v) => v,
@@ -491,7 +533,10 @@ fn parse_fraction_str(orig: &str) -> Result<Frac, OrganError> {
 
 fn as_fraction(v: &JsonValue) -> Result<Frac, OrganError> {
     if let JsonValue::Float(_) = v {
-        return Err(OrganError::input("TypeError", "阈值不得用 float 传入（浮点会让边界判定掷硬币）"));
+        return Err(OrganError::input(
+            "TypeError",
+            "阈值不得用 float 传入（浮点会让边界判定掷硬币）",
+        ));
     }
     parse_fraction_str(&py_str(v))
 }
@@ -755,7 +800,10 @@ fn decode_bytes_b64(value: &JsonValue) -> Result<Vec<u8>, OrganError> {
     }
     match a2b_base64_strict(s.as_bytes()) {
         Ok(v) => Ok(v),
-        Err(msg) => Err(OrganError::value_error(format!("bytes_b64 不是合法 base64：{}", msg))),
+        Err(msg) => Err(OrganError::value_error(format!(
+            "bytes_b64 不是合法 base64：{}",
+            msg
+        ))),
     }
 }
 
@@ -770,7 +818,10 @@ struct XNode {
 
 impl XNode {
     fn get(&self, name: &str) -> Option<&str> {
-        self.attrs.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+        self.attrs
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -888,11 +939,10 @@ struct XmlParser<'a> {
 
 impl<'a> XmlParser<'a> {
     fn new(s: &'a str) -> XmlParser<'a> {
-        let mut ns: Vec<Vec<(String, String)>> = Vec::new();
-        ns.push(vec![(
+        let ns: Vec<Vec<(String, String)>> = vec![vec![(
             "xml".to_string(),
             "http://www.w3.org/XML/1998/namespace".to_string(),
-        )]);
+        )]];
         XmlParser { s, i: 0, ns }
     }
     fn eof(&self) -> bool {
@@ -1228,13 +1278,20 @@ fn localname(tag: &str) -> &str {
 }
 
 fn is_hex40(s: &str) -> bool {
-    s.len() == 40 && s.chars().all(|c| c.is_ascii_digit() || (c >= 'a' && c <= 'f'))
+    s.len() == 40
+        && s.chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
 fn is_special_decimal(t: &str) -> bool {
     let low: String = t.to_ascii_lowercase();
     let l = low.trim_start_matches(['+', '-']);
-    l == "nan" || l == "inf" || l == "infinity" || l == "snan" || l.starts_with("nan") || l.starts_with("snan")
+    l == "nan"
+        || l == "inf"
+        || l == "infinity"
+        || l == "snan"
+        || l.starts_with("nan")
+        || l.starts_with("snan")
 }
 
 /// Parse a decimal literal into (neg, digits (no leading zeros), exp10).
@@ -1251,7 +1308,12 @@ fn parse_decimal_literal(t: &str) -> Option<(bool, String, i64)> {
     let mut saw_digit = false;
     while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '_') {
         if chars[i] == '_' {
-            if int_part.is_empty() || !chars.get(i + 1).map(|c| c.is_ascii_digit()).unwrap_or(false) {
+            if int_part.is_empty()
+                || !chars
+                    .get(i + 1)
+                    .map(|c| c.is_ascii_digit())
+                    .unwrap_or(false)
+            {
                 return None;
             }
         } else {
@@ -1264,7 +1326,12 @@ fn parse_decimal_literal(t: &str) -> Option<(bool, String, i64)> {
         i += 1;
         while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '_') {
             if chars[i] == '_' {
-                if frac_part.is_empty() || !chars.get(i + 1).map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                if frac_part.is_empty()
+                    || !chars
+                        .get(i + 1)
+                        .map(|c| c.is_ascii_digit())
+                        .unwrap_or(false)
+                {
                     return None;
                 }
             } else {
@@ -1288,7 +1355,12 @@ fn parse_decimal_literal(t: &str) -> Option<(bool, String, i64)> {
         let mut ed = String::new();
         while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '_') {
             if chars[i] == '_' {
-                if ed.is_empty() || !chars.get(i + 1).map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                if ed.is_empty()
+                    || !chars
+                        .get(i + 1)
+                        .map(|c| c.is_ascii_digit())
+                        .unwrap_or(false)
+                {
                     return None;
                 }
             } else {
@@ -1310,7 +1382,11 @@ fn parse_decimal_literal(t: &str) -> Option<(bool, String, i64)> {
     digits.push_str(&int_part);
     digits.push_str(&frac_part);
     let trimmed = digits.trim_start_matches('0');
-    let digits = if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() };
+    let digits = if trimmed.is_empty() {
+        "0".to_string()
+    } else {
+        trimmed.to_string()
+    };
     Some((neg, digits, exp - frac_len))
 }
 
@@ -1328,9 +1404,15 @@ fn seconds_to_ms(value: &JsonValue) -> Result<Option<i64>, OrganError> {
         Some(p) => p,
         None => {
             if is_special_decimal(t) {
-                return Err(OrganError::value_error(format!("not a finite number: {}", value.py_repr())));
+                return Err(OrganError::value_error(format!(
+                    "not a finite number: {}",
+                    value.py_repr()
+                )));
             }
-            return Err(OrganError::value_error(format!("not a decimal number: {}", value.py_repr())));
+            return Err(OrganError::value_error(format!(
+                "not a decimal number: {}",
+                value.py_repr()
+            )));
         }
     };
     let (neg, digits, exp10) = parsed;
@@ -1700,7 +1782,8 @@ fn sniff_encoding(head: &[u8]) -> Option<String> {
                         k += 1;
                         let start = k;
                         while k < head.len()
-                            && (head[k].is_ascii_alphanumeric() || matches!(head[k], b'.' | b'_' | b'-'))
+                            && (head[k].is_ascii_alphanumeric()
+                                || matches!(head[k], b'.' | b'_' | b'-'))
                         {
                             k += 1;
                         }
@@ -1780,11 +1863,38 @@ fn decode_utf32(data: &[u8], le: bool) -> Option<String> {
 
 fn cp1252_char(b: u8) -> Option<char> {
     let table: [Option<char>; 32] = [
-        Some('\u{20ac}'), None, Some('\u{201a}'), Some('\u{0192}'), Some('\u{201e}'), Some('\u{2026}'),
-        Some('\u{2020}'), Some('\u{2021}'), Some('\u{02c6}'), Some('\u{2030}'), Some('\u{0160}'), Some('\u{2039}'),
-        Some('\u{0152}'), None, Some('\u{017d}'), None, None, Some('\u{2018}'), Some('\u{2019}'), Some('\u{201c}'),
-        Some('\u{201d}'), Some('\u{2022}'), Some('\u{2013}'), Some('\u{2014}'), Some('\u{02dc}'), Some('\u{2122}'),
-        Some('\u{0161}'), Some('\u{203a}'), Some('\u{0153}'), None, Some('\u{017e}'), Some('\u{0178}'),
+        Some('\u{20ac}'),
+        None,
+        Some('\u{201a}'),
+        Some('\u{0192}'),
+        Some('\u{201e}'),
+        Some('\u{2026}'),
+        Some('\u{2020}'),
+        Some('\u{2021}'),
+        Some('\u{02c6}'),
+        Some('\u{2030}'),
+        Some('\u{0160}'),
+        Some('\u{2039}'),
+        Some('\u{0152}'),
+        None,
+        Some('\u{017d}'),
+        None,
+        None,
+        Some('\u{2018}'),
+        Some('\u{2019}'),
+        Some('\u{201c}'),
+        Some('\u{201d}'),
+        Some('\u{2022}'),
+        Some('\u{2013}'),
+        Some('\u{2014}'),
+        Some('\u{02dc}'),
+        Some('\u{2122}'),
+        Some('\u{0161}'),
+        Some('\u{203a}'),
+        Some('\u{0153}'),
+        None,
+        Some('\u{017e}'),
+        Some('\u{0178}'),
     ];
     if (0x80..0xa0).contains(&b) {
         table[(b - 0x80) as usize]
@@ -1800,7 +1910,9 @@ fn decode_with(payload: &[u8], enc: &str) -> Option<String> {
         .filter(|c| *c != '-' && *c != '_' && *c != ' ')
         .collect();
     match name.as_str() {
-        "utf8" | "u8" | "utf" | "cp65001" => std::str::from_utf8(payload).ok().map(|s| s.to_string()),
+        "utf8" | "u8" | "utf" | "cp65001" => {
+            std::str::from_utf8(payload).ok().map(|s| s.to_string())
+        }
         "utf8sig" => {
             let data = if payload.starts_with(&[0xef, 0xbb, 0xbf]) {
                 &payload[3..]
@@ -1881,7 +1993,8 @@ fn parse_xml_bytes(payload: &[u8], file_name: &JsonValue, display_path: &str) ->
 }
 
 fn outcome_totals(outcome: &Outcome) -> Vec<(String, i64)> {
-    let mut totals: Vec<(String, i64)> = COUNT_FIELDS.iter().map(|f| (f.to_string(), 0i64)).collect();
+    let mut totals: Vec<(String, i64)> =
+        COUNT_FIELDS.iter().map(|f| (f.to_string(), 0i64)).collect();
     for suite in outcome.suites.iter() {
         for (name, val) in totals.iter_mut() {
             *val += match name.as_str() {
@@ -2012,11 +2125,17 @@ fn is_counted(status: &str) -> bool {
 fn validate_status(status: &JsonValue) -> Result<(), OrganError> {
     match status {
         JsonValue::Str(s) if STATUSES.contains(&s.as_str()) => Ok(()),
-        _ => Err(OrganError::value_error(format!("unknown status: {}", status.py_repr()))),
+        _ => Err(OrganError::value_error(format!(
+            "unknown status: {}",
+            status.py_repr()
+        ))),
     }
 }
 
-fn classify_flaky(history: &[(JsonValue, String)], rules: &FlakyRules) -> Result<FlakyProfile, OrganError> {
+fn classify_flaky(
+    history: &[(JsonValue, String)],
+    rules: &FlakyRules,
+) -> Result<FlakyProfile, OrganError> {
     let statuses: Vec<&str> = history.iter().map(|(_, s)| s.as_str()).collect();
     let counted: Vec<&str> = statuses.iter().copied().filter(|s| is_counted(s)).collect();
     let counted_runs = counted.len() as i64;
@@ -2194,17 +2313,26 @@ fn profile_case(
         Some(JsonValue::Int(i)) => *i > 0 && *i < window.len() as i64,
         _ => false,
     };
-    let (base_timings, curr_timings, has_window): (Vec<JsonValue>, Vec<JsonValue>, bool) = if split_ok {
-        let s = match split {
-            Some(JsonValue::Int(i)) => *i as usize,
-            _ => 0,
+    let (base_timings, curr_timings, has_window): (Vec<JsonValue>, Vec<JsonValue>, bool) =
+        if split_ok {
+            let s = match split {
+                Some(JsonValue::Int(i)) => *i as usize,
+                _ => 0,
+            };
+            (window[..s].to_vec(), window[s..].to_vec(), true)
+        } else {
+            (Vec::new(), Vec::new(), false)
         };
-        (window[..s].to_vec(), window[s..].to_vec(), true)
+    let base_p50 = if has_window {
+        p50(&base_timings, rules)?
     } else {
-        (Vec::new(), Vec::new(), false)
+        None
     };
-    let base_p50 = if has_window { p50(&base_timings, rules)? } else { None };
-    let curr_p50 = if has_window { p50(&curr_timings, rules)? } else { None };
+    let curr_p50 = if has_window {
+        p50(&curr_timings, rules)?
+    } else {
+        None
+    };
     let (hit, note) = regression(base_p50, curr_p50, rules)?;
     let total = samples(&window)?.len() as i64;
     let base_count = samples(&base_timings)?.len() as i64;
@@ -2306,16 +2434,20 @@ fn fail_first_rank(fail_count: i64) -> u8 {
 
 fn order_cases(mut cases: Vec<JsonValue>) -> Vec<JsonValue> {
     cases.sort_by(|a, b| {
-        let fa = fail_first_rank(if a.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL) {
-            1
-        } else {
-            0
-        });
-        let fb = fail_first_rank(if b.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL) {
-            1
-        } else {
-            0
-        });
+        let fa = fail_first_rank(
+            if a.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL) {
+                1
+            } else {
+                0
+            },
+        );
+        let fb = fail_first_rank(
+            if b.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL) {
+                1
+            } else {
+                0
+            },
+        );
         fa.cmp(&fb).then_with(|| {
             py_key_cmp(
                 a.get("name").unwrap_or(&JsonValue::Null),
@@ -2353,7 +2485,10 @@ fn run_cases(facts: &JsonValue, run_id: i64) -> Result<Vec<JsonValue>, OrganErro
         );
         row.set(
             "time_ms",
-            occurrence.get("time_ms").cloned().unwrap_or(JsonValue::Null),
+            occurrence
+                .get("time_ms")
+                .cloned()
+                .unwrap_or(JsonValue::Null),
         );
         row.set(
             "failure_type",
@@ -2424,16 +2559,14 @@ fn tree_rows(facts: &JsonValue, run_id: i64) -> Result<Vec<JsonValue>, OrganErro
             push_group(&mut buckets, &cn, case);
         }
         buckets.sort_by(|a, b| {
-            let fa = a
-                .1
-                .iter()
-                .filter(|c| c.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL))
-                .count() as i64;
-            let fb = b
-                .1
-                .iter()
-                .filter(|c| c.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL))
-                .count() as i64;
+            let fa =
+                a.1.iter()
+                    .filter(|c| c.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL))
+                    .count() as i64;
+            let fb =
+                b.1.iter()
+                    .filter(|c| c.get("status").and_then(|s| s.as_str()) == Some(STATUS_FAIL))
+                    .count() as i64;
             fail_first_rank(fa)
                 .cmp(&fail_first_rank(fb))
                 .then_with(|| a.0.cmp(&b.0))
@@ -2478,14 +2611,12 @@ fn tree_rows(facts: &JsonValue, run_id: i64) -> Result<Vec<JsonValue>, OrganErro
     suites.sort_by(|a, b| {
         let fa = a.get("fail_count").and_then(|v| v.as_i64()).unwrap_or(0);
         let fb = b.get("fail_count").and_then(|v| v.as_i64()).unwrap_or(0);
-        fail_first_rank(fa)
-            .cmp(&fail_first_rank(fb))
-            .then_with(|| {
-                py_key_cmp(
-                    a.get("suite_id").unwrap_or(&JsonValue::Null),
-                    b.get("suite_id").unwrap_or(&JsonValue::Null),
-                )
-            })
+        fail_first_rank(fa).cmp(&fail_first_rank(fb)).then_with(|| {
+            py_key_cmp(
+                a.get("suite_id").unwrap_or(&JsonValue::Null),
+                b.get("suite_id").unwrap_or(&JsonValue::Null),
+            )
+        })
     });
     Ok(suites)
 }
@@ -2701,8 +2832,14 @@ fn slow_rows(
             continue;
         }
         let cid = int_field(&case, "case_id")?;
-        let prof = profiles.iter().find(|(id, _)| *id == cid).map(|(_, p)| p.clone());
-        rows.push(SlowRow { row: case, profile: prof });
+        let prof = profiles
+            .iter()
+            .find(|(id, _)| *id == cid)
+            .map(|(_, p)| p.clone());
+        rows.push(SlowRow {
+            row: case,
+            profile: prof,
+        });
     }
     let mut keyed: Vec<(i64, SlowRow)> = Vec::new();
     for r in rows {
@@ -2733,7 +2870,11 @@ fn slow_rows(
     Ok(keyed.into_iter().map(|(_, r)| r).collect())
 }
 
-fn diff_rows(facts: &JsonValue, run_before: i64, run_after: i64) -> Result<Vec<JsonValue>, OrganError> {
+fn diff_rows(
+    facts: &JsonValue,
+    run_before: i64,
+    run_after: i64,
+) -> Result<Vec<JsonValue>, OrganError> {
     let mut before: Vec<(i64, JsonValue)> = Vec::new();
     let mut after: Vec<(i64, JsonValue)> = Vec::new();
     for occ in arr(facts, "occurrences") {
@@ -2775,8 +2916,14 @@ fn diff_rows(facts: &JsonValue, run_before: i64, run_after: i64) -> Result<Vec<J
     let mut rows: Vec<JsonValue> = Vec::new();
     for case in cases {
         let cid = int_field(&case, "case_id")?;
-        let b = before.iter().find(|(id, _)| *id == cid).map(|(_, v)| v.clone());
-        let a = after.iter().find(|(id, _)| *id == cid).map(|(_, v)| v.clone());
+        let b = before
+            .iter()
+            .find(|(id, _)| *id == cid)
+            .map(|(_, v)| v.clone());
+        let a = after
+            .iter()
+            .find(|(id, _)| *id == cid)
+            .map(|(_, v)| v.clone());
         if b.is_none() && a.is_none() {
             continue;
         }
@@ -2811,8 +2958,16 @@ fn summary_of(
         }
     }
     let total: i64 = counts.iter().map(|(_, v)| *v).sum();
-    let fail = counts.iter().find(|(k, _)| k == STATUS_FAIL).map(|(_, v)| *v).unwrap_or(0);
-    let skip = counts.iter().find(|(k, _)| k == STATUS_SKIP).map(|(_, v)| *v).unwrap_or(0);
+    let fail = counts
+        .iter()
+        .find(|(k, _)| k == STATUS_FAIL)
+        .map(|(_, v)| *v)
+        .unwrap_or(0);
+    let skip = counts
+        .iter()
+        .find(|(k, _)| k == STATUS_SKIP)
+        .map(|(_, v)| *v)
+        .unwrap_or(0);
     let profiles = case_profiles(facts, run_id, window, &FlakyRules::new())?;
     let mut present: Vec<i64> = Vec::new();
     for occ in arr(facts, "occurrences") {
@@ -2868,7 +3023,7 @@ fn summary_of(
 
 // ------------------------------------------------------------------ store / ingest
 struct Store {
-    runs: Vec<(String, String, String)>, 
+    runs: Vec<(String, String, String)>,
     suites: Vec<(i64, String, String)>,
     cases: Vec<(String, String, String)>,
     occurrences: Vec<(i64, i64)>,
@@ -2890,7 +3045,11 @@ impl Store {
         }
     }
     fn upsert_run(&mut self, branch: &str, commit_sha: &str, ci_run_id: &str) -> i64 {
-        let key = (branch.to_string(), commit_sha.to_string(), ci_run_id.to_string());
+        let key = (
+            branch.to_string(),
+            commit_sha.to_string(),
+            ci_run_id.to_string(),
+        );
         if let Some(idx) = self.runs.iter().position(|k| k == &key) {
             return (idx as i64) + 1;
         }
@@ -2910,7 +3069,11 @@ impl Store {
         id
     }
     fn upsert_case(&mut self, suite_name: &str, classname: &str, name: &str) -> i64 {
-        let key = (suite_name.to_string(), classname.to_string(), name.to_string());
+        let key = (
+            suite_name.to_string(),
+            classname.to_string(),
+            name.to_string(),
+        );
         if let Some(idx) = self.cases.iter().position(|k| k == &key) {
             return (idx as i64) + 1;
         }
@@ -3025,7 +3188,7 @@ fn bytes_of(v: &JsonValue) -> Result<Vec<u8>, OrganError> {
             let mut out = Vec::new();
             for item in items {
                 let n = py_int(item)?;
-                if n < 0 || n > 255 {
+                if !(0..=255).contains(&n) {
                     return Err(OrganError::value_error("bytes must be in range(0, 256)"));
                 }
                 out.push(n as u8);
@@ -3087,7 +3250,12 @@ fn ingest(files: &[JsonValue], store: &mut Store) -> Result<IngestReport, OrganE
         };
         if !outcome.reason.is_empty() {
             report.skipped += 1;
-            push_map_list(&mut report.skipped_reasons, &outcome.reason, &display, false);
+            push_map_list(
+                &mut report.skipped_reasons,
+                &outcome.reason,
+                &display,
+                false,
+            );
             continue;
         }
         for (reason, count) in outcome.degraded.iter() {
@@ -3249,12 +3417,18 @@ fn store_of(subject: &JsonValue) -> Result<Store, OrganError> {
         _ => return Ok(store),
     };
     for run in arr(&existing, "runs") {
-        let branch = run.get("branch").cloned().unwrap_or_else(|| JsonValue::str(""));
+        let branch = run
+            .get("branch")
+            .cloned()
+            .unwrap_or_else(|| JsonValue::str(""));
         let commit = run
             .get("commit_sha")
             .cloned()
             .unwrap_or_else(|| JsonValue::str(""));
-        let ci = run.get("ci_run_id").cloned().unwrap_or_else(|| JsonValue::str(""));
+        let ci = run
+            .get("ci_run_id")
+            .cloned()
+            .unwrap_or_else(|| JsonValue::str(""));
         let id = run_identity(&branch, &commit, &ci)?;
         store.upsert_run(&id.0, &id.1, &id.2);
     }
@@ -3274,10 +3448,7 @@ fn store_of(subject: &JsonValue) -> Result<Store, OrganError> {
 }
 
 fn window_of(subject: &JsonValue) -> Result<JsonValue, OrganError> {
-    let w = subject
-        .get("window")
-        .cloned()
-        .unwrap_or(JsonValue::Int(20));
+    let w = subject.get("window").cloned().unwrap_or(JsonValue::Int(20));
     let ok = match &w {
         JsonValue::Int(i) => *i >= 1,
         JsonValue::Bool(b) => *b,
@@ -3309,7 +3480,11 @@ fn flaky_profiles(subject: &JsonValue) -> Result<Vec<FlakyProfile>, OrganError> 
         for entry in series.iter() {
             let pair = match entry {
                 JsonValue::Array(p) if p.len() == 2 => p,
-                _ => return Err(OrganError::value_error("series 的每一项必须是 [run, status]")),
+                _ => {
+                    return Err(OrganError::value_error(
+                        "series 的每一项必须是 [run, status]",
+                    ))
+                }
             };
             let run = &pair[0];
             let status = &pair[1];
@@ -3402,7 +3577,10 @@ fn diff_subject(subject: &JsonValue) -> Result<Vec<JsonValue>, OrganError> {
     };
     for (index, row) in rows.iter().enumerate() {
         if row.as_object().is_none() {
-            return Err(OrganError::value_error(format!("rows[{}] 必须是对象", index)));
+            return Err(OrganError::value_error(format!(
+                "rows[{}] 必须是对象",
+                index
+            )));
         }
         for side in ["status_before", "status_after"].iter() {
             if let Some(v) = row.get(side) {
@@ -3455,7 +3633,10 @@ fn gate_of(subject: &JsonValue) -> Result<Gate, OrganError> {
         (h, format!("flaky={}", h))
     } else {
         let rendered = slow_subject(subject)?;
-        let h = rendered.iter().filter(|p| p.regression == Some(true)).count() as i64;
+        let h = rendered
+            .iter()
+            .filter(|p| p.regression == Some(true))
+            .count() as i64;
         (h, format!("regressions={}", h))
     };
     Ok(Gate {
@@ -3479,7 +3660,10 @@ struct Views {
 
 fn views_of(subject: &JsonValue) -> Result<Views, OrganError> {
     let facts = subject.get("facts").cloned().unwrap_or(JsonValue::Null);
-    let runs_ok = facts.get("runs").map(|r| r.as_array().is_some()).unwrap_or(false);
+    let runs_ok = facts
+        .get("runs")
+        .map(|r| r.as_array().is_some())
+        .unwrap_or(false);
     if facts.as_object().is_none() || !runs_ok {
         return Err(OrganError::value_error(
             "views 模式需要 facts.runs 数组（输入层的行集合）",
@@ -3760,7 +3944,10 @@ fn slow_records(rendered: &[SlowProfile], basis: &Basis) -> Result<Vec<Record>, 
             &format!("回归={}（{}）", profile.regression_text, profile.note),
             &format!("case:{}", cid),
             ev(vec![
-                ("regression", JsonValue::str(profile.regression_text.clone())),
+                (
+                    "regression",
+                    JsonValue::str(profile.regression_text.clone()),
+                ),
                 ("note", JsonValue::str(profile.note.clone())),
                 ("p50", opt_str_json(&profile.p50_text)),
                 ("p95", opt_str_json(&profile.p95_text)),
@@ -3790,10 +3977,7 @@ fn slow_records(rendered: &[SlowProfile], basis: &Basis) -> Result<Vec<Record>, 
         .iter()
         .filter(|p| p.regression == Some(true))
         .count() as i64;
-    let undecidable = rendered
-        .iter()
-        .filter(|p| p.regression.is_none())
-        .count() as i64;
+    let undecidable = rendered.iter().filter(|p| p.regression.is_none()).count() as i64;
     let labels = count_labels(rendered);
     records.push(rec(
         basis,
@@ -3810,7 +3994,10 @@ fn slow_records(rendered: &[SlowProfile], basis: &Basis) -> Result<Vec<Record>, 
     Ok(records)
 }
 
-fn diff_records(classified: &[(String, JsonValue)], basis: &Basis) -> Result<Vec<Record>, OrganError> {
+fn diff_records(
+    classified: &[(String, JsonValue)],
+    basis: &Basis,
+) -> Result<Vec<Record>, OrganError> {
     let mut records: Vec<Record> = Vec::new();
     for (kind, row) in classified.iter() {
         let before = row.get("status_before").cloned().unwrap_or(JsonValue::Null);
@@ -3839,11 +4026,15 @@ fn diff_records(classified: &[(String, JsonValue)], basis: &Basis) -> Result<Vec
                 ("status_after", after),
                 (
                     "classname",
-                    row.get("classname").cloned().unwrap_or_else(|| JsonValue::str("")),
+                    row.get("classname")
+                        .cloned()
+                        .unwrap_or_else(|| JsonValue::str("")),
                 ),
                 (
                     "name",
-                    row.get("name").cloned().unwrap_or_else(|| JsonValue::str("")),
+                    row.get("name")
+                        .cloned()
+                        .unwrap_or_else(|| JsonValue::str("")),
                 ),
             ]),
         )?);
@@ -4098,10 +4289,16 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         let outcome = parse_subject(subject)?;
         records.extend(junit_records(&outcome, basis)?);
         let totals = outcome_totals(&outcome);
-        summary.push(("file".to_string(), JsonValue::str(outcome.display_path.clone())));
+        summary.push((
+            "file".to_string(),
+            JsonValue::str(outcome.display_path.clone()),
+        ));
         summary.push(("reason".to_string(), JsonValue::str(outcome.reason.clone())));
         summary.push(("detail".to_string(), JsonValue::str(outcome.detail.clone())));
-        summary.push(("framework".to_string(), JsonValue::str(outcome.framework.clone())));
+        summary.push((
+            "framework".to_string(),
+            JsonValue::str(outcome.framework.clone()),
+        ));
         summary.push((
             "totals".to_string(),
             JsonValue::obj_owned(
@@ -4139,7 +4336,7 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
             .unwrap_or(JsonValue::Null);
         let missing: Vec<String> = if missing_val.truthy() {
             match &missing_val {
-                JsonValue::Array(items) => items.iter().map(|i| py_str(i)).collect(),
+                JsonValue::Array(items) => items.iter().map(py_str).collect(),
                 _ => return Err(OrganError::value_error("missing_paths 必须是数组")),
             }
         } else {
@@ -4150,7 +4347,10 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         summary.push(("files".to_string(), JsonValue::Int(report.files)));
         summary.push(("runs".to_string(), JsonValue::Int(report.runs)));
         summary.push(("cases".to_string(), JsonValue::Int(report.cases)));
-        summary.push(("occurrences".to_string(), JsonValue::Int(report.occurrences)));
+        summary.push((
+            "occurrences".to_string(),
+            JsonValue::Int(report.occurrences),
+        ));
         summary.push(("skipped".to_string(), JsonValue::Int(report.skipped)));
         summary.push((
             "frameworks".to_string(),
@@ -4198,7 +4398,12 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         summary.push(("cases".to_string(), JsonValue::Int(rendered.len() as i64)));
         summary.push((
             "regressions".to_string(),
-            JsonValue::Int(rendered.iter().filter(|p| p.regression == Some(true)).count() as i64),
+            JsonValue::Int(
+                rendered
+                    .iter()
+                    .filter(|p| p.regression == Some(true))
+                    .count() as i64,
+            ),
         ));
         summary.push((
             "undecidable".to_string(),
@@ -4259,7 +4464,10 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
                     .collect(),
             ),
         ));
-        summary.push(("matrix_rows".to_string(), JsonValue::Int(views.matrix_rows as i64)));
+        summary.push((
+            "matrix_rows".to_string(),
+            JsonValue::Int(views.matrix_rows as i64),
+        ));
         summary.push((
             "slow_rows".to_string(),
             JsonValue::Int(views.slow_rows.len() as i64),
@@ -4283,6 +4491,13 @@ pub fn evaluate(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Organ
         mode, total, blocking
     );
     let mut records = records;
-    records.push(rec(basis, R_SUMMARY_RULE, INFO, &message, "report", summary)?);
+    records.push(rec(
+        basis,
+        R_SUMMARY_RULE,
+        INFO,
+        &message,
+        "report",
+        summary,
+    )?);
     Ok(records)
 }

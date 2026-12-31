@@ -40,7 +40,9 @@ fn cp_le(cp: &JsonValue, bound: f64) -> bool {
 
 fn bit_satisfied(bit: i64, cps: &[JsonValue], unicode_ranges: &[JsonValue]) -> bool {
     if is_behavioral_bit(bit, unicode_ranges) {
-        return cps.iter().any(|cp| num_of(cp).map(|n| n > 65535.0).unwrap_or(false));
+        return cps
+            .iter()
+            .any(|cp| num_of(cp).map(|n| n > 65535.0).unwrap_or(false));
     }
     let ranges = match range_table_entry(bit, unicode_ranges) {
         Some(r) if !r.is_empty() => r,
@@ -91,13 +93,14 @@ pub fn unicode_range_findings(
             continue;
         }
         let behavioral = is_behavioral_bit(bit, unicode_ranges);
-        let blocks: Vec<JsonValue> = match unicode_ranges.get(bit as usize).and_then(|v| v.as_array()) {
-            Some(rows) => rows
-                .iter()
-                .map(|row| JsonValue::str(row.get_idx(0).map(py_str).unwrap_or_default()))
-                .collect(),
-            None => Vec::new(),
-        };
+        let blocks: Vec<JsonValue> =
+            match unicode_ranges.get(bit as usize).and_then(|v| v.as_array()) {
+                Some(rows) => rows
+                    .iter()
+                    .map(|row| JsonValue::str(row.get_idx(0).map(py_str).unwrap_or_default()))
+                    .collect(),
+                None => Vec::new(),
+            };
         out.push(Finding {
             module: "metadata",
             code: CODE_UNICODE_OVER.to_string(),
@@ -106,7 +109,11 @@ pub fn unicode_range_findings(
             message: format!(
                 "ulUnicodeRange 第 {} 位置位，但 cmap 在该位声明的 {} 里没有任何码位",
                 bit,
-                if behavioral { "非 BMP 码位" } else { "Unicode 块" }
+                if behavioral {
+                    "非 BMP 码位"
+                } else {
+                    "Unicode 块"
+                }
             ),
             evidence: vec![
                 ("bit".to_string(), JsonValue::Int(bit)),
@@ -130,7 +137,10 @@ pub fn unicode_range_summary(
     let bits = bits_of(os2);
     let over: Vec<i64> = bits
         .iter()
-        .filter(|b| range_table_entry(**b, unicode_ranges).is_some() && !bit_satisfied(**b, cps, unicode_ranges))
+        .filter(|b| {
+            range_table_entry(**b, unicode_ranges).is_some()
+                && !bit_satisfied(**b, cps, unicode_ranges)
+        })
         .cloned()
         .collect();
     let mut covered: Vec<i64> = Vec::new();
@@ -140,7 +150,11 @@ pub fn unicode_range_summary(
         }
     }
     covered.sort_unstable();
-    let under: Vec<i64> = covered.iter().filter(|b| !bits.contains(b)).cloned().collect();
+    let under: Vec<i64> = covered
+        .iter()
+        .filter(|b| !bits.contains(b))
+        .cloned()
+        .collect();
     JsonValue::obj(vec![
         ("declared", int_array(&bits)),
         ("over_declared", int_array(&over)),
@@ -152,7 +166,9 @@ pub fn unicode_range_summary(
 /// **只判 bit0**（§六.9.2）。
 pub fn codepage_findings(os2: &JsonValue, cps: &[JsonValue]) -> Vec<Finding> {
     let has_bit0 = match os2.get("codepage_bits") {
-        Some(JsonValue::Array(items)) => items.iter().any(|b| num_of(b).map(|n| n == 0.0).unwrap_or(false)),
+        Some(JsonValue::Array(items)) => items
+            .iter()
+            .any(|b| num_of(b).map(|n| n == 0.0).unwrap_or(false)),
         _ => false,
     };
     if !has_bit0 {
@@ -178,7 +194,10 @@ pub fn codepage_findings(os2: &JsonValue, cps: &[JsonValue]) -> Vec<Finding> {
             ),
             ("claims_latin1".to_string(), JsonValue::Bool(true)),
             ("latin1_codepoints".to_string(), JsonValue::Int(0)),
-            ("codepoints_total".to_string(), JsonValue::Int(cps.len() as i64)),
+            (
+                "codepoints_total".to_string(),
+                JsonValue::Int(cps.len() as i64),
+            ),
         ],
         spec_ref: CODEPAGE_LATIN1_SPEC_REF.to_string(),
     }]
@@ -199,7 +218,10 @@ pub fn maxp_findings(
     };
     let declared_i = py_int(declared_val)?;
     let measured_i = py_int(measured_val)?;
-    if num_of(measured_val).map(|m| m == declared_i as f64).unwrap_or(false) {
+    if num_of(measured_val)
+        .map(|m| m == declared_i as f64)
+        .unwrap_or(false)
+    {
         return Ok((Vec::new(), Some(measured_val.clone())));
     }
     let finding = Finding {
@@ -295,7 +317,10 @@ pub fn char_index_findings(os2: &JsonValue, cps: &[JsonValue]) -> Result<Vec<Fin
             evidence: vec![
                 ("field".to_string(), JsonValue::str("usFirstCharIndex")),
                 ("declared".to_string(), JsonValue::str(hex4_fmt(first))),
-                ("usLastCharIndex".to_string(), JsonValue::str(hex4_fmt(last))),
+                (
+                    "usLastCharIndex".to_string(),
+                    JsonValue::str(hex4_fmt(last)),
+                ),
             ],
             spec_ref: METADATA_SPEC_REF.to_string(),
         });
@@ -428,7 +453,10 @@ pub fn metadata_mode(subject: &JsonValue) -> Result<Outcome, OrganError> {
                     ("classes", JsonValue::Object(classes)),
                 ]),
             ),
-            ("unicode_ranges", unicode_range_summary(&os2, &codepoints, &unicode_ranges)),
+            (
+                "unicode_ranges",
+                unicode_range_summary(&os2, &codepoints, &unicode_ranges),
+            ),
             (
                 "maxp",
                 JsonValue::obj(vec![
@@ -442,5 +470,9 @@ pub fn metadata_mode(subject: &JsonValue) -> Result<Outcome, OrganError> {
             ("codepoints_total", JsonValue::Int(codepoints.len() as i64)),
         ]),
     )]);
-    Ok(Outcome { findings, skips, summary })
+    Ok(Outcome {
+        findings,
+        skips,
+        summary,
+    })
 }

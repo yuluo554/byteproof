@@ -30,7 +30,14 @@ const WRITE_INSERT: &str = "insert";
 const WRITE_CTAS: &str = "ctas";
 const WRITE_MERGE: &str = "merge";
 
-const UNSUPPORTED_CLASSES: [&str; 6] = ["Update", "Delete", "TruncateTable", "Copy", "Command", "Execute"];
+const UNSUPPORTED_CLASSES: [&str; 6] = [
+    "Update",
+    "Delete",
+    "TruncateTable",
+    "Copy",
+    "Command",
+    "Execute",
+];
 
 const AGGREGATE_CLASSES: [&str; 15] = [
     "Sum",
@@ -87,7 +94,7 @@ fn is_node(obj: &JsonValue) -> bool {
     obj.get("t").and_then(|v| v.as_str()) == Some("e")
 }
 
-fn node_class<'a>(obj: &'a JsonValue) -> &'a str {
+fn node_class(obj: &JsonValue) -> &str {
     obj.get("c").and_then(|v| v.as_str()).unwrap_or("")
 }
 
@@ -311,6 +318,7 @@ struct Candidate {
     window: Option<String>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn make_edge(
     target_table: &str,
     target_column: &str,
@@ -374,10 +382,7 @@ impl<'a> RelMap<'a> {
         }
     }
     fn get(&self, key: &str) -> Option<&Rel<'a>> {
-        self.entries
-            .iter()
-            .find(|(k, _)| k == key)
-            .map(|(_, v)| v)
+        self.entries.iter().find(|(k, _)| k == key).map(|(_, v)| v)
     }
     fn contains(&self, key: &str) -> bool {
         self.entries.iter().any(|(k, _)| k == key)
@@ -617,7 +622,9 @@ fn collect_sources<'a>(
                 let index = ids.id_for(ptr_of(*node));
                 let placeholder = format!("__select__{}", index);
                 table = Some(placeholder.clone());
-                state.pending_selects.push((placeholder, column.clone(), *node));
+                state
+                    .pending_selects
+                    .push((placeholder, column.clone(), *node));
             }
             None => {
                 kind = KIND_UNKNOWN;
@@ -651,9 +658,10 @@ fn collect_sources<'a>(
     if cls == WINDOW_CLASS {
         let partition = arr(arg(expr, "partition_by"));
         let order = arr(arg(expr, "order"));
-        let order_expr: Option<&'a JsonValue> = order
-            .first()
-            .and_then(|o| if is_node(o) { arg(o, "this") } else { None });
+        let order_expr: Option<&'a JsonValue> =
+            order
+                .first()
+                .and_then(|o| if is_node(o) { arg(o, "this") } else { None });
         for part in partition {
             for mut sub in collect_sources(Some(part), rels, state, ids) {
                 sub.kind = KIND_CONTROL;
@@ -745,10 +753,7 @@ fn output_columns<'a>(select: Option<&'a JsonValue>) -> Vec<(String, Option<&'a 
     for expr in arr(arg_opt(select, "expressions")) {
         let cls = node_class(expr);
         if cls == "Alias" {
-            outputs.push((
-                node_alias_str(expr).unwrap_or_default(),
-                arg(expr, "this"),
-            ));
+            outputs.push((node_alias_str(expr).unwrap_or_default(), arg(expr, "this")));
         } else if cls == "Column" && column_of(expr) != "*" {
             outputs.push((column_of(expr), Some(expr)));
         } else if cls == "Star" {
@@ -832,15 +837,15 @@ fn resolve_write<'a>(
         outputs.iter().map(|(name, _)| name.clone()).collect()
     };
     for (position, column) in columns.iter().enumerate() {
-        let expr: Option<&'a JsonValue> = if !target_columns.is_empty() && position < expressions.len()
-        {
-            Some(expressions[position])
-        } else {
-            match lookup_output(&outputs, column) {
-                Some(e) => Some(e),
-                None => expressions.first().copied(),
-            }
-        };
+        let expr: Option<&'a JsonValue> =
+            if !target_columns.is_empty() && position < expressions.len() {
+                Some(expressions[position])
+            } else {
+                match lookup_output(&outputs, column) {
+                    Some(e) => Some(e),
+                    None => expressions.first().copied(),
+                }
+            };
         let expr = match expr {
             Some(e) => e,
             None => continue,
@@ -970,7 +975,7 @@ fn expand_pending<'a>(r: &mut Resolver, state: &mut State<'a>) {
 }
 
 // ---------------------------------------------------------------- 语句分类
-fn classify_statement<'a>(root: &'a JsonValue) -> (&'static str, Option<&'a str>) {
+fn classify_statement(root: &JsonValue) -> (&'static str, Option<&str>) {
     let cls = node_class(root);
     let raw_cls = root.get("c").and_then(|v| v.as_str());
     if cls == "Insert" {
@@ -1017,7 +1022,7 @@ fn push_map(map: &mut Vec<(String, Vec<String>)>, key: &str, value: &str) {
 }
 
 fn push_unique(list: &mut Vec<String>, item: String) {
-    if !list.iter().any(|x| *x == item) {
+    if !list.contains(&item) {
         list.push(item);
     }
 }
@@ -1036,9 +1041,7 @@ fn write_facts<'a>(
             .collect();
         let expression = arg(root, "expression");
         let select = match expression {
-            Some(expr)
-                if expr.as_object().is_some() || expr.as_array().is_some() =>
-            {
+            Some(expr) if expr.as_object().is_some() || expr.as_array().is_some() => {
                 let base = if expr.truthy() { expr } else { root };
                 find_first(Some(base), "Select")
             }
@@ -1078,10 +1081,7 @@ fn lineage(statements: &JsonValue, subject: &JsonValue) -> Lineage {
             .get("file")
             .cloned()
             .unwrap_or_else(|| JsonValue::str(""));
-        let index: JsonValue = st
-            .get("index")
-            .cloned()
-            .unwrap_or_else(|| JsonValue::Int(0));
+        let index: JsonValue = st.get("index").cloned().unwrap_or(JsonValue::Int(0));
         let sid_v: JsonValue = st
             .get("statement_id")
             .cloned()
@@ -1278,7 +1278,7 @@ fn diff(lineage: &Lineage, base_edges: &JsonValue) -> DiffResult {
             source: e.get("source").cloned().unwrap_or(JsonValue::Null),
             kind: e.get("kind").cloned().unwrap_or(JsonValue::Null),
         };
-        if !base.iter().any(|k| *k == key) {
+        if !base.contains(&key) {
             base.push(key);
         }
     }
@@ -1292,7 +1292,7 @@ fn diff(lineage: &Lineage, base_edges: &JsonValue) -> DiffResult {
             },
             kind: JsonValue::str(e.kind),
         };
-        if !current.iter().any(|k| *k == key) {
+        if !current.contains(&key) {
             current.push(key);
         }
     }
@@ -1334,7 +1334,11 @@ fn lineage_records(lineage: &Lineage, basis: &Basis) -> Result<Vec<Record>, Orga
             Some(s) => JsonValue::str(s.clone()),
             None => JsonValue::Null,
         };
-        let window_part = if edge.window.is_some() { "; window" } else { "" };
+        let window_part = if edge.window.is_some() {
+            "; window"
+        } else {
+            ""
+        };
         let reason_part = match &edge.reason_code {
             Some(rc) if !rc.is_empty() => format!("; reason={}", rc),
             _ => String::new(),
@@ -1396,7 +1400,14 @@ fn census_records(c: &Census, basis: &Basis) -> Result<Vec<Record>, OrganError> 
         let count = arr(item.get("statements")).len();
         let message = format!("{} written by {} statement(s)", table, count);
         let evidence = item.as_object().map(|p| p.to_vec()).unwrap_or_default();
-        records.push(rec(basis, "st-census-writer", INFO, &message, &table, evidence)?);
+        records.push(rec(
+            basis,
+            "st-census-writer",
+            INFO,
+            &message,
+            &table,
+            evidence,
+        )?);
     }
     for item in &c.conflicts {
         let table = py_str(item.get("table").unwrap_or(&JsonValue::Null));
@@ -1496,7 +1507,10 @@ fn summary_record(
             ),
         ),
     ];
-    let message = format!("mode={}：error={} warn={} info={}", mode, errors, warns, infos);
+    let message = format!(
+        "mode={}：error={} warn={} info={}",
+        mode, errors, warns, infos
+    );
     rec(basis, "st-summary", INFO, &message, "summary", evidence)
 }
 

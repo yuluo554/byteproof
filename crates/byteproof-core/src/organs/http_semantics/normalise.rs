@@ -378,8 +378,7 @@ fn digits_at(bytes: &[u8], start: usize, len: usize) -> Option<i64> {
         return None;
     }
     let mut value: i64 = 0;
-    for i in start..start + len {
-        let b = bytes[i];
+    for &b in &bytes[start..start + len] {
         if !b.is_ascii_digit() {
             return None;
         }
@@ -427,8 +426,14 @@ fn parse_http_date(text: &str) -> Option<(String, i64, String, i64, i64, i64, i6
     if b.len() != 29 {
         return None;
     }
-    if b[3] != b',' || b[4] != b' ' || b[7] != b' ' || b[11] != b' ' || b[16] != b' '
-        || b[19] != b':' || b[22] != b':' || &text[25..29] != " GMT"
+    if b[3] != b','
+        || b[4] != b' '
+        || b[7] != b' '
+        || b[11] != b' '
+        || b[16] != b' '
+        || b[19] != b':'
+        || b[22] != b':'
+        || &text[25..29] != " GMT"
     {
         return None;
     }

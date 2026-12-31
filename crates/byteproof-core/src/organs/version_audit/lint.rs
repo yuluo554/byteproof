@@ -12,16 +12,13 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-static RE_GE_GT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(^|\s)(>=|>)").unwrap());
+static RE_GE_GT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|\s)(>=|>)").unwrap());
 static RE_LT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(<)").unwrap());
 static RE_X_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[xX*]$").unwrap());
 static RE_CARET_HEAD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^([\^~])\s*v?(\d+)").unwrap());
-static RE_BUILD_STRIP: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\+[0-9A-Za-z.-]+").unwrap());
-static RE_BARE_VERSION: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\d+\.\d+\.\d+$").unwrap());
+static RE_BUILD_STRIP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\+[0-9A-Za-z.-]+").unwrap());
+static RE_BARE_VERSION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+\.\d+\.\d+$").unwrap());
 
 #[derive(Clone)]
 pub struct LintHit {
@@ -234,8 +231,7 @@ pub fn check_r6(raw_range: &str) -> Option<LintHit> {
             if i == j {
                 continue;
             }
-            let covered =
-                semver_core::subset(&branches[i].1, &branches[j].1).unwrap_or(false);
+            let covered = semver_core::subset(&branches[i].1, &branches[j].1).unwrap_or(false);
             if covered {
                 redundant.push((branches[i].0.clone(), branches[j].0.clone()));
             }

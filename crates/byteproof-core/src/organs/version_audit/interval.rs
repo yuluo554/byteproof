@@ -2,7 +2,7 @@
 //! (Backtick-safe comment.)
 
 use super::semver_core::{self, SemVer};
-use super::util::{ord_to_i, py_strip, py_split_ws, Nat};
+use super::util::{ord_to_i, py_split_ws, py_strip, Nat};
 use organ_core::exit::OrganError;
 use regex::Regex;
 use std::cmp::Ordering;
@@ -26,10 +26,16 @@ pub struct Bound {
 
 impl Bound {
     pub fn neg_inf() -> Bound {
-        Bound { v: BoundV::NegInf, pre: None }
+        Bound {
+            v: BoundV::NegInf,
+            pre: None,
+        }
     }
     pub fn inf() -> Bound {
-        Bound { v: BoundV::Inf, pre: None }
+        Bound {
+            v: BoundV::Inf,
+            pre: None,
+        }
     }
 }
 
@@ -39,8 +45,7 @@ pub fn is_inf(v: &BoundV) -> bool {
 
 fn bound_from(version_string: Option<&str>) -> Bound {
     let s = match version_string {
-        None => return Bound::inf(),
-        Some(s) if s.is_empty() => return Bound::inf(),
+        None | Some("") => return Bound::inf(),
         Some(s) => s,
     };
     match SemVer::new(s) {
@@ -159,7 +164,11 @@ fn next_minor(parsed: &SemVer) -> Bound {
 
 fn next_patch(parsed: &SemVer) -> Bound {
     Bound {
-        v: BoundV::Ver(parsed.major.clone(), parsed.minor.clone(), parsed.patch.inc(1)),
+        v: BoundV::Ver(
+            parsed.major.clone(),
+            parsed.minor.clone(),
+            parsed.patch.inc(1),
+        ),
         pre: Some("0".to_string()),
     }
 }
@@ -173,7 +182,7 @@ pub struct CBounds {
 }
 
 pub fn comparator_to_bounds(comp: &str) -> Result<CBounds, OrganError> {
-    if comp == "*" || comp == "" {
+    if comp == "*" || comp.is_empty() {
         return Ok(CBounds {
             lo: Bound::neg_inf(),
             hi: Bound::inf(),
@@ -406,7 +415,11 @@ fn cmp_version_str(a: &str, b: &str) -> Ordering {
     if va && vb {
         let c = semver_core::compare(a, b);
         if c != 0 {
-            return if c < 0 { Ordering::Less } else { Ordering::Greater };
+            return if c < 0 {
+                Ordering::Less
+            } else {
+                Ordering::Greater
+            };
         }
     } else if va {
         return Ordering::Less;

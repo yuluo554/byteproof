@@ -158,7 +158,11 @@ pub fn parse_int_str(s: &str, base: u32) -> Result<i64, OrganError> {
         neg = bytes[i] == '-';
         i += 1;
     }
-    if base == 16 && i + 1 < bytes.len() && bytes[i] == '0' && (bytes[i + 1] == 'x' || bytes[i + 1] == 'X') {
+    if base == 16
+        && i + 1 < bytes.len()
+        && bytes[i] == '0'
+        && (bytes[i + 1] == 'x' || bytes[i + 1] == 'X')
+    {
         i += 2;
     }
     let mut acc: i64 = 0;
@@ -238,7 +242,10 @@ pub fn set_items(value: Option<&JsonValue>) -> Vec<JsonValue> {
         Some(v) if !v.truthy() => Vec::new(),
         Some(JsonValue::Array(items)) => items.clone(),
         Some(JsonValue::Str(s)) => s.chars().map(|c| JsonValue::Str(c.to_string())).collect(),
-        Some(JsonValue::Object(pairs)) => pairs.iter().map(|(k, _)| JsonValue::Str(k.clone())).collect(),
+        Some(JsonValue::Object(pairs)) => pairs
+            .iter()
+            .map(|(k, _)| JsonValue::Str(k.clone()))
+            .collect(),
         Some(other) => vec![other.clone()],
     }
 }
@@ -255,13 +262,13 @@ pub fn py_set(value: Option<&JsonValue>) -> Vec<JsonValue> {
 }
 
 pub fn block_of(cp: i64) -> &'static str {
-    if EXTA_LO <= cp && cp <= EXTA_HI {
+    if (EXTA_LO..=EXTA_HI).contains(&cp) {
         return "ExtA";
     }
-    if EXTB_LO <= cp && cp <= EXTB_HI {
+    if (EXTB_LO..=EXTB_HI).contains(&cp) {
         return "ExtB+";
     }
-    if 0 <= cp && cp <= BMP_MAX {
+    if (0..=BMP_MAX).contains(&cp) {
         return "BMP";
     }
     "other"
@@ -341,6 +348,10 @@ pub fn closure(cps: &[i64]) -> Result<(Vec<i64>, Vec<i64>), OrganError> {
     }
     let mut closed_sorted = closed.clone();
     closed_sorted.sort_unstable();
-    let added: Vec<i64> = closed_sorted.iter().cloned().filter(|cp| !base.contains(cp)).collect();
+    let added: Vec<i64> = closed_sorted
+        .iter()
+        .cloned()
+        .filter(|cp| !base.contains(cp))
+        .collect();
     Ok((closed_sorted, added))
 }

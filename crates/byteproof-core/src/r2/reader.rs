@@ -6,8 +6,8 @@
 use super::contract::{breach, input};
 use super::zip::ZipArchive;
 use organ_core::exit::OrganError;
-use organ_core::json::JsonValue;
 use organ_core::io::py_os_error;
+use organ_core::json::JsonValue;
 use sha2::{Digest, Sha256};
 
 pub const SUPPORTED_FORMATS: [&str; 2] = ["wheel", "zip"];
@@ -15,8 +15,7 @@ pub const READER_ID: &str = "python-zipfile";
 /// `"%d.%d.%d" % sys.version_info[:3]` of the legacy oracle on this machine.
 pub const READER_VERSION: &str = "3.14.5";
 pub const READER_IMPLEMENTATION: &str = "CPython";
-pub const EMPTY_SHA256: &str =
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+pub const EMPTY_SHA256: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 fn compression_name(compress_type: u16) -> String {
     match compress_type {
@@ -87,7 +86,10 @@ impl Limits {
         Limits {
             pairs: vec![
                 ("max_entries".to_string(), JsonValue::Int(10000)),
-                ("max_entry_bytes".to_string(), JsonValue::Int(64 * 1024 * 1024)),
+                (
+                    "max_entry_bytes".to_string(),
+                    JsonValue::Int(64 * 1024 * 1024),
+                ),
                 (
                     "max_total_bytes".to_string(),
                     JsonValue::Int(256 * 1024 * 1024),
@@ -159,7 +161,7 @@ fn unsafe_path(path: &str) -> bool {
     }
     candidate
         .split('/')
-        .any(|segment| segment == "" || segment == "." || segment == "..")
+        .any(|segment| segment.is_empty() || segment == "." || segment == "..")
 }
 
 fn kind_of(name: &str, external_attr: u32) -> &'static str {
@@ -222,7 +224,12 @@ pub fn read_entries(path: &str, limits: Option<&Limits>) -> Result<Reading, Orga
 
     let archive = match ZipArchive::open(path) {
         Ok(a) => a,
-        Err(err) => return Err(input(format!("工件不是可读 zip/wheel 容器：{}", err.message))),
+        Err(err) => {
+            return Err(input(format!(
+                "工件不是可读 zip/wheel 容器：{}",
+                err.message
+            )))
+        }
     };
 
     let max_entries = limits.get_i64("max_entries");
@@ -273,7 +280,10 @@ pub fn read_entries(path: &str, limits: Option<&Limits>) -> Result<Reading, Orga
         seen_paths.push(entry_path.clone());
         let kind = kind_of(&raw_name, info.external_attr);
         let compression = compression_name(info.compress_type);
-        match compression_counts.iter_mut().find(|(name, _)| name == &compression) {
+        match compression_counts
+            .iter_mut()
+            .find(|(name, _)| name == &compression)
+        {
             Some(slot) => slot.1 += 1,
             None => compression_counts.push((compression.clone(), 1)),
         }
@@ -342,7 +352,10 @@ pub fn read_entries(path: &str, limits: Option<&Limits>) -> Result<Reading, Orga
                     unread.push(JsonValue::obj(vec![
                         ("kind", JsonValue::str("read_error")),
                         ("path", JsonValue::str(entry_path.clone())),
-                        ("detail", JsonValue::str(format!("{}: {}", err.name, err.message))),
+                        (
+                            "detail",
+                            JsonValue::str(format!("{}: {}", err.name, err.message)),
+                        ),
                     ]));
                     continue;
                 }
@@ -384,9 +397,15 @@ pub fn read_entries(path: &str, limits: Option<&Limits>) -> Result<Reading, Orga
         };
         let facts = entry_facts(&[
             ("zip.compress_type", JsonValue::str(compression.clone())),
-            ("zip.compress_size", JsonValue::Int(info.compress_size as i64)),
+            (
+                "zip.compress_size",
+                JsonValue::Int(info.compress_size as i64),
+            ),
             ("zip.crc32", JsonValue::str(format!("{:08x}", info.crc32))),
-            ("zip.create_system", JsonValue::Int(info.create_system as i64)),
+            (
+                "zip.create_system",
+                JsonValue::Int(info.create_system as i64),
+            ),
             (
                 "zip.external_attr",
                 JsonValue::str(format!("{:08x}", info.external_attr)),
@@ -410,7 +429,10 @@ pub fn read_entries(path: &str, limits: Option<&Limits>) -> Result<Reading, Orga
     let mut record: Option<JsonValue> = None;
     if fmt == "wheel" {
         let rec = verify_record(&entries);
-        if let Some(mismatches) = rec.get("wheel.record_mismatches").and_then(|v| v.as_array()) {
+        if let Some(mismatches) = rec
+            .get("wheel.record_mismatches")
+            .and_then(|v| v.as_array())
+        {
             for mismatch in mismatches {
                 let path_text = match mismatch.get("path").and_then(|v| v.as_str()) {
                     Some(p) if !p.is_empty() => p.to_string(),
@@ -540,7 +562,6 @@ fn csv_rows(text: &str) -> Vec<Vec<String>> {
         rows.push(row);
     }
     rows
-
 }
 
 fn b64url_sha(hex_sha: &str) -> String {
@@ -557,7 +578,8 @@ fn b64url_sha(hex_sha: &str) -> String {
     let mut out = String::new();
     let mut pos = 0usize;
     while pos + 3 <= bytes.len() {
-        let n = ((bytes[pos] as u32) << 16) | ((bytes[pos + 1] as u32) << 8) | (bytes[pos + 2] as u32);
+        let n =
+            ((bytes[pos] as u32) << 16) | ((bytes[pos + 1] as u32) << 8) | (bytes[pos + 2] as u32);
         out.push(ALPHABET[((n >> 18) & 63) as usize] as char);
         out.push(ALPHABET[((n >> 12) & 63) as usize] as char);
         out.push(ALPHABET[((n >> 6) & 63) as usize] as char);
@@ -579,7 +601,9 @@ fn b64url_sha(hex_sha: &str) -> String {
 }
 
 fn py_int_parse(text: &str) -> Option<i128> {
-    let trimmed = text.trim_matches(|c: char| c == ' ' || c == '\t' || c == '\n' || c == '\r' || ('\u{1c}'..='\u{1f}').contains(&c));
+    let trimmed = text.trim_matches(|c: char| {
+        c == ' ' || c == '\t' || c == '\n' || c == '\r' || ('\u{1c}'..='\u{1f}').contains(&c)
+    });
     if trimmed.is_empty() {
         return None;
     }
@@ -598,10 +622,8 @@ fn push_mismatch(mismatches: &mut Vec<JsonValue>, path: &str, reason: &str) {
 }
 
 pub fn verify_record(entries: &[ReadingEntry]) -> JsonValue {
-    let record_paths: Vec<&ReadingEntry> = entries
-        .iter()
-        .filter(|e| record_path_ok(&e.path))
-        .collect();
+    let record_paths: Vec<&ReadingEntry> =
+        entries.iter().filter(|e| record_path_ok(&e.path)).collect();
     let mut mismatches: Vec<JsonValue> = Vec::new();
     let mut rows: u64 = 0;
     if record_paths.len() != 1 {
@@ -638,7 +660,10 @@ pub fn verify_record(entries: &[ReadingEntry]) -> JsonValue {
     for raw_row in csv_rows(&text) {
         let row: Vec<String> = raw_row
             .iter()
-            .map(|c| c.trim_matches(|ch: char| ch.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&ch)).to_string())
+            .map(|c| {
+                c.trim_matches(|ch: char| ch.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&ch))
+                    .to_string()
+            })
             .collect();
         if row.is_empty() || row.iter().all(|c| c.is_empty()) {
             continue;
@@ -709,7 +734,10 @@ pub fn verify_record(entries: &[ReadingEntry]) -> JsonValue {
         ("wheel.dist_info", JsonValue::str(dist_info)),
         ("wheel.record_path", JsonValue::str(record_path)),
         ("wheel.record_rows", JsonValue::Int(rows as i64)),
-        ("wheel.record_verified", JsonValue::Bool(mismatches.is_empty())),
+        (
+            "wheel.record_verified",
+            JsonValue::Bool(mismatches.is_empty()),
+        ),
         ("wheel.record_mismatches", JsonValue::Array(mismatches)),
     ])
 }
@@ -738,7 +766,10 @@ pub fn build_manifest(
     let mut counts: Vec<(String, u64)> = reading.compression_counts.clone();
     counts.sort_by(|a, b| a.0.cmp(&b.0));
     let mut format_facts: Vec<(String, JsonValue)> = vec![
-        ("zip.entry_count".to_string(), JsonValue::Int(reading.entries_total as i64)),
+        (
+            "zip.entry_count".to_string(),
+            JsonValue::Int(reading.entries_total as i64),
+        ),
         (
             "zip.compression_counts".to_string(),
             JsonValue::Object(

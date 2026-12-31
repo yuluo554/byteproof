@@ -108,12 +108,7 @@ fn pairwise_proof_json(ranges: &[String]) -> JsonValue {
         return JsonValue::obj(vec![
             (
                 "ranges",
-                JsonValue::arr(
-                    ranges
-                        .iter()
-                        .map(|s| JsonValue::str(s.clone()))
-                        .collect(),
-                ),
+                JsonValue::arr(ranges.iter().map(|s| JsonValue::str(s.clone())).collect()),
             ),
             ("intersects", JsonValue::Bool(false)),
             ("computed_by", JsonValue::str("interval")),
@@ -243,8 +238,7 @@ pub fn run_conflict_explain(
                         path: provider_chain,
                     };
                     let minimal_set = dedupe_minimal_by_id(vec![first, second]);
-                    let ranges: Vec<String> =
-                        minimal_set.iter().map(|m| m.range.clone()).collect();
+                    let ranges: Vec<String> = minimal_set.iter().map(|m| m.range.clone()).collect();
                     let proof = pairwise_proof_json(&ranges);
                     let severity = if ignore_peer {
                         "info".to_string()
@@ -316,10 +310,11 @@ pub fn run_conflict_explain(
         if unique.len() < 2 {
             continue;
         }
-        if candidates
-            .iter()
-            .any(|v| unique.iter().all(|r| semver_core::satisfies(Some(v), &r.range)))
-        {
+        if candidates.iter().any(|v| {
+            unique
+                .iter()
+                .all(|r| semver_core::satisfies(Some(v), &r.range))
+        }) {
             continue;
         }
         let mus_requesters: Vec<MUSRequester> = unique
@@ -357,12 +352,7 @@ pub fn run_conflict_explain(
         let proof = JsonValue::obj(vec![
             (
                 "ranges",
-                JsonValue::arr(
-                    ranges
-                        .iter()
-                        .map(|s| JsonValue::str(s.clone()))
-                        .collect(),
-                ),
+                JsonValue::arr(ranges.iter().map(|s| JsonValue::str(s.clone())).collect()),
             ),
             ("intersects", JsonValue::Bool(pairwise)),
             ("computed_by", JsonValue::str("interval")),

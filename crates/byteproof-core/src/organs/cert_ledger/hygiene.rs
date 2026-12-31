@@ -51,7 +51,8 @@ fn parse_int_base(s: &str, base: u32) -> Result<i64, OrganError> {
     }
     if i + 1 < chars.len() && chars[i] == '0' {
         let c2 = chars[i + 1].to_ascii_lowercase();
-        let prefix_ok = (base == 16 && c2 == 'x') || (base == 8 && c2 == 'o') || (base == 2 && c2 == 'b');
+        let prefix_ok =
+            (base == 16 && c2 == 'x') || (base == 8 && c2 == 'o') || (base == 2 && c2 == 'b');
         if prefix_ok {
             i += 2;
         }
@@ -93,7 +94,10 @@ pub fn get_dotted<'a>(policy: &'a JsonValue, dotted: &str) -> Option<&'a JsonVal
     Some(node)
 }
 
-pub fn require_dotted<'a>(policy: &'a JsonValue, dotted: &str) -> Result<&'a JsonValue, OrganError> {
+pub fn require_dotted<'a>(
+    policy: &'a JsonValue,
+    dotted: &str,
+) -> Result<&'a JsonValue, OrganError> {
     get_dotted(policy, dotted)
         .ok_or_else(|| OrganError::value_error(format!("策略缺字段：{}", dotted)))
 }
@@ -106,7 +110,9 @@ fn merge_policy(base: &JsonValue, overrides: &JsonValue) -> JsonValue {
     if let Some(pairs) = overrides.as_object() {
         for (key, value) in pairs {
             let merged = match result.iter().find(|(k, _)| k == key) {
-                Some((_, existing)) if value.as_object().is_some() && existing.as_object().is_some() => {
+                Some((_, existing))
+                    if value.as_object().is_some() && existing.as_object().is_some() =>
+                {
                     Some(merge_policy(existing, value))
                 }
                 _ => None,
@@ -237,7 +243,11 @@ pub struct RuleSet {
 
 impl RuleSet {
     pub fn new(policy: JsonValue) -> RuleSet {
-        RuleSet { policy, findings: Vec::new(), suppressed: BTreeMap::new() }
+        RuleSet {
+            policy,
+            findings: Vec::new(),
+            suppressed: BTreeMap::new(),
+        }
     }
 
     fn level(&self, block: &str) -> Result<String, OrganError> {
@@ -411,10 +421,7 @@ fn cliff_rule(rules: &mut RuleSet, certs: &[JsonValue], as_of: &AsOf) -> Result<
     if (expiring.len() as i64) < min_count {
         return Ok(());
     }
-    let fingerprints: Vec<JsonValue> = expiring
-        .keys()
-        .map(|k| JsonValue::str(k.clone()))
-        .collect();
+    let fingerprints: Vec<JsonValue> = expiring.keys().map(|k| JsonValue::str(k.clone())).collect();
     rules.emit(
         "hygiene.cliff",
         "EXPIRY_CLIFF",
@@ -437,14 +444,19 @@ fn strength_rules(rules: &mut RuleSet, certs: &[JsonValue]) -> Result<(), OrganE
     let rsa_min = require_dotted(&rules.policy, "hygiene.weak_key.rsa.min_bits")?
         .as_i64()
         .unwrap_or(0);
-    let allowed: Vec<String> = match require_dotted(&rules.policy, "hygiene.weak_key.ec.allowed_curves")? {
-        JsonValue::Array(items) => items.iter().map(py_str).collect(),
-        _ => Vec::new(),
-    };
-    let forbidden: Vec<String> = match require_dotted(&rules.policy, "hygiene.weak_sig.forbidden_digests")? {
-        JsonValue::Array(items) => items.iter().map(|item| py_str(item).to_lowercase()).collect(),
-        _ => Vec::new(),
-    };
+    let allowed: Vec<String> =
+        match require_dotted(&rules.policy, "hygiene.weak_key.ec.allowed_curves")? {
+            JsonValue::Array(items) => items.iter().map(py_str).collect(),
+            _ => Vec::new(),
+        };
+    let forbidden: Vec<String> =
+        match require_dotted(&rules.policy, "hygiene.weak_sig.forbidden_digests")? {
+            JsonValue::Array(items) => items
+                .iter()
+                .map(|item| py_str(item).to_lowercase())
+                .collect(),
+            _ => Vec::new(),
+        };
     let nist_enabled = require_dotted(&rules.policy, "hygiene.nist_2031.enabled")
         .map(|v| v.truthy())
         .unwrap_or(false);
@@ -455,7 +467,10 @@ fn strength_rules(rules: &mut RuleSet, certs: &[JsonValue]) -> Result<(), OrganE
         .map(py_str)
         .unwrap_or_default();
     let allowed_json: Vec<JsonValue> = allowed.iter().map(|c| JsonValue::str(c.clone())).collect();
-    let forbidden_json: Vec<JsonValue> = forbidden.iter().map(|c| JsonValue::str(c.clone())).collect();
+    let forbidden_json: Vec<JsonValue> = forbidden
+        .iter()
+        .map(|c| JsonValue::str(c.clone()))
+        .collect();
 
     for cert in certs {
         let display = display_of(cert.get("subject"));
@@ -479,9 +494,9 @@ fn strength_rules(rules: &mut RuleSet, certs: &[JsonValue]) -> Result<(), OrganE
                 Some(spec::RULE_WEAK_KEY_RSA),
             )?;
         } else if algo == "ec" && !curve.is_null() {
-            let in_allowed = allowed.iter().any(|c| {
-                curve.as_str().map(|s| s == c.as_str()).unwrap_or(false)
-            });
+            let in_allowed = allowed
+                .iter()
+                .any(|c| curve.as_str().map(|s| s == c.as_str()).unwrap_or(false));
             if !in_allowed {
                 rules.emit(
                     "hygiene.weak_key.ec",
@@ -512,7 +527,10 @@ fn strength_rules(rules: &mut RuleSet, certs: &[JsonValue]) -> Result<(), OrganE
                 JsonValue::obj(vec![
                     ("sig_algo", sig_algo_raw),
                     ("sig_algo_name", JsonValue::str(digest)),
-                    ("forbidden_digests", JsonValue::Array(forbidden_json.clone())),
+                    (
+                        "forbidden_digests",
+                        JsonValue::Array(forbidden_json.clone()),
+                    ),
                 ]),
                 None,
             )?;
@@ -537,17 +555,15 @@ fn strength_rules(rules: &mut RuleSet, certs: &[JsonValue]) -> Result<(), OrganE
 }
 
 fn key_hygiene_rules(rules: &mut RuleSet, keys: &[JsonValue]) -> Result<(), OrganError> {
-    let max_mode_value = require_dotted(&rules.policy, "hygiene.permissions.max_posix_mode")?.clone();
+    let max_mode_value =
+        require_dotted(&rules.policy, "hygiene.permissions.max_posix_mode")?.clone();
     let permitted = parse_int_base(&py_str(&max_mode_value), 8)?;
     for key in keys {
         let spki = match key.get("spki_sha256") {
             Some(v) if v.truthy() => py_str(v),
             _ => String::new(),
         };
-        let encrypted = key
-            .get("encrypted")
-            .map(|v| v.truthy())
-            .unwrap_or(false);
+        let encrypted = key.get("encrypted").map(|v| v.truthy()).unwrap_or(false);
         if !encrypted {
             let source_count = match key.get("sources") {
                 Some(JsonValue::Array(items)) => items.len() as i64,
@@ -588,7 +604,9 @@ fn key_hygiene_rules(rules: &mut RuleSet, keys: &[JsonValue]) -> Result<(), Orga
                     JsonValue::obj(vec![
                         (
                             "path",
-                            item.get("path").cloned().unwrap_or_else(|| JsonValue::str("")),
+                            item.get("path")
+                                .cloned()
+                                .unwrap_or_else(|| JsonValue::str("")),
                         ),
                         ("posix_mode", JsonValue::str(py_str(&mode))),
                         ("max_posix_mode", JsonValue::str(py_str(&max_mode_value))),
@@ -601,7 +619,11 @@ fn key_hygiene_rules(rules: &mut RuleSet, keys: &[JsonValue]) -> Result<(), Orga
     Ok(())
 }
 
-fn pairing_rules(rules: &mut RuleSet, certs: &[JsonValue], keys: &[JsonValue]) -> Result<(), OrganError> {
+fn pairing_rules(
+    rules: &mut RuleSet,
+    certs: &[JsonValue],
+    keys: &[JsonValue],
+) -> Result<(), OrganError> {
     let mut key_spkis: Vec<String> = Vec::new();
     for key in keys {
         if let Some(v) = key.get("spki_sha256") {
@@ -675,12 +697,20 @@ fn source_paths(sources: &[JsonValue]) -> JsonValue {
     let paths: Vec<JsonValue> = sources
         .iter()
         .filter(|item| item.as_object().is_some())
-        .map(|item| item.get("path").cloned().unwrap_or_else(|| JsonValue::str("")))
+        .map(|item| {
+            item.get("path")
+                .cloned()
+                .unwrap_or_else(|| JsonValue::str(""))
+        })
         .collect();
     JsonValue::Array(paths)
 }
 
-fn duplicate_rules(rules: &mut RuleSet, certs: &[JsonValue], keys: &[JsonValue]) -> Result<(), OrganError> {
+fn duplicate_rules(
+    rules: &mut RuleSet,
+    certs: &[JsonValue],
+    keys: &[JsonValue],
+) -> Result<(), OrganError> {
     for cert in certs {
         let sources: Vec<JsonValue> = match cert.get("sources") {
             Some(JsonValue::Array(items)) => items.clone(),
@@ -737,7 +767,10 @@ fn container_rules(rules: &mut RuleSet, containers: &[JsonValue]) -> Result<(), 
                 .collect(),
             _ => Vec::new(),
         };
-        let unreadable = container.get("unreadable").cloned().unwrap_or(JsonValue::Null);
+        let unreadable = container
+            .get("unreadable")
+            .cloned()
+            .unwrap_or(JsonValue::Null);
         if unreadable.truthy() {
             rules.emit_failure(
                 "CONTAINER_UNREADABLE",
@@ -752,12 +785,12 @@ fn container_rules(rules: &mut RuleSet, containers: &[JsonValue]) -> Result<(), 
             .get("has_private_key")
             .map(|v| v.truthy())
             .unwrap_or(false);
-        let has_private = entries.iter().any(|item| {
-            item.get("entry_type").and_then(|v| v.as_str()) == Some("privateKey")
-        });
-        let has_other = entries.iter().any(|item| {
-            item.get("entry_type").and_then(|v| v.as_str()) != Some("privateKey")
-        });
+        let has_private = entries
+            .iter()
+            .any(|item| item.get("entry_type").and_then(|v| v.as_str()) == Some("privateKey"));
+        let has_other = entries
+            .iter()
+            .any(|item| item.get("entry_type").and_then(|v| v.as_str()) != Some("privateKey"));
         if (has_key_flag || has_private) && has_other {
             rules.emit(
                 "hygiene.container_truststore",
@@ -801,15 +834,21 @@ fn diagnostic_rules(rules: &mut RuleSet, diagnostics: &[JsonValue]) -> Result<()
             JsonValue::obj(vec![
                 (
                     "path",
-                    item.get("path").cloned().unwrap_or_else(|| JsonValue::str("")),
+                    item.get("path")
+                        .cloned()
+                        .unwrap_or_else(|| JsonValue::str("")),
                 ),
                 (
                     "stage",
-                    item.get("stage").cloned().unwrap_or_else(|| JsonValue::str("")),
+                    item.get("stage")
+                        .cloned()
+                        .unwrap_or_else(|| JsonValue::str("")),
                 ),
                 (
                     "detail",
-                    item.get("detail").cloned().unwrap_or_else(|| JsonValue::str("")),
+                    item.get("detail")
+                        .cloned()
+                        .unwrap_or_else(|| JsonValue::str("")),
                 ),
             ]),
         )?;
@@ -860,9 +899,7 @@ pub fn evaluate_findings(
         ("INFO".to_string(), JsonValue::Int(0)),
     ];
     for finding in &findings {
-        let entry = by_severity
-            .iter_mut()
-            .find(|(k, _)| *k == finding.severity);
+        let entry = by_severity.iter_mut().find(|(k, _)| *k == finding.severity);
         match entry {
             Some((_, JsonValue::Int(n))) => *n += 1,
             _ => by_severity.push((finding.severity.clone(), JsonValue::Int(1))),
@@ -890,7 +927,11 @@ pub fn evaluate_findings(
         ("suppressed", JsonValue::Int(suppressed_total)),
         ("suppressed_by_code", suppressed_json),
     ]);
-    Ok(HygieneResult { findings, suppressed: suppressed_map, summary })
+    Ok(HygieneResult {
+        findings,
+        suppressed: suppressed_map,
+        summary,
+    })
 }
 
 /// 旧仓 `render._exit_code`：任一 finding 的等级 <= 阈值即阻断（`none` 永不）。
@@ -918,14 +959,17 @@ pub fn expiry_rows(findings: &[Finding]) -> Vec<JsonValue> {
             &empty
         };
         let days = if finding.code == "EXPIRED" {
-            evidence.get("days_over").cloned().unwrap_or(JsonValue::Null)
+            evidence
+                .get("days_over")
+                .cloned()
+                .unwrap_or(JsonValue::Null)
         } else {
-            evidence.get("days_left").cloned().unwrap_or(JsonValue::Null)
+            evidence
+                .get("days_left")
+                .cloned()
+                .unwrap_or(JsonValue::Null)
         };
-        let not_after = evidence
-            .get("not_after")
-            .map(py_str)
-            .unwrap_or_default();
+        let not_after = evidence.get("not_after").map(py_str).unwrap_or_default();
         rows.push(JsonValue::obj(vec![
             ("not_after", JsonValue::str(not_after)),
             ("state", JsonValue::str(finding.code.clone())),

@@ -94,7 +94,11 @@ fn parse_hunk_header(line: &str) -> Option<(i64, i64, i64, i64)> {
             None => (raw.clone(), String::new()),
         };
         let start = parse_int(&start_s)?;
-        let count = if count_s.is_empty() { 1 } else { parse_int(&count_s)? };
+        let count = if count_s.is_empty() {
+            1
+        } else {
+            parse_int(&count_s)?
+        };
         let normalized = if count > 0 { start - 1 } else { start };
         Some((normalized, count))
     }
@@ -295,16 +299,8 @@ pub fn hunk_patch_text(path: &str, lines: &[String], reverse: bool) -> String {
         let rest: String = chars.collect();
         let mut out_prefix = prefix;
         match prefix {
-            Some('+') => {
-                if reverse {
-                    out_prefix = Some('-');
-                }
-            }
-            Some('-') => {
-                if reverse {
-                    out_prefix = Some('+');
-                }
-            }
+            Some('+') if reverse => out_prefix = Some('-'),
+            Some('-') if reverse => out_prefix = Some('+'),
             _ => {}
         }
         let mut text = String::new();

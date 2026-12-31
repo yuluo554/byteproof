@@ -31,6 +31,7 @@ ORGANS = [
     "mojibake-forensics", "sqltrace", "subset-audit", "testdeck", "version-audit",
 ]
 MAX_CORPUS = 40
+BIN = "byteproof.exe" if os.name == "nt" else "byteproof"
 
 
 def corpus_files(slug):
@@ -90,10 +91,10 @@ def main(argv=None):
     # R2 workflow on the frozen r2-contract bundle
     r2 = os.path.join(WORKSPACE, "corpus", "r2")
     if os.path.isdir(r2):
-        art = "{workspace}/corpus/r2/demo-0.1.0-py3-none-any.whl"
-        man = "{out}/demo.manifest.json"
-        prof = "{workspace}/corpus/r2/profile.json"
-        rec = "{out}/demo.receipt.json"
+        art = "{workspace}/corpus/r2/artifacts/demo-0.1.0-py3-none-any.whl"
+        man = "{workspace}/corpus/r2/manifests/BP-R2-SIMPLE-001.manifest.json"
+        prof = "{workspace}/corpus/r2/profiles/profile-simple.json"
+        rec = "{out}/BP-R2-SIMPLE-001.receipt.json"
         cases += [
             {"id": "r2-pack-inspect-json", "args": ["pack", "inspect", "--artifact", art, "--delivery-id", "demo",
                                                     "--out", "{out}", "--source-label", "corpus/r2", "--json"]},
@@ -126,7 +127,7 @@ def main(argv=None):
             },
             "rust": {
                 "cwd": "{workspace}",
-                "cmd": ["{workspace}/target/release/byteproof.exe"],
+                "cmd": ["{workspace}/target/release/" + BIN],
                 "env": {},
                 "tokens": {"samples": "samples", "out": "{workspace}/target/r2-rs"},
             },

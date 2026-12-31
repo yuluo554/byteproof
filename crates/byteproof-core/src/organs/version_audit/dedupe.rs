@@ -189,7 +189,9 @@ pub fn run_dedupe_feasibility(
                 ("nature", JsonValue::str("suggestion")),
                 (
                     "note",
-                    JsonValue::str("放宽 minimalConflictSet 中的声明即可收敛；本工具不替用户决定改哪一条"),
+                    JsonValue::str(
+                        "放宽 minimalConflictSet 中的声明即可收敛；本工具不替用户决定改哪一条",
+                    ),
                 ),
             ]))
         } else {

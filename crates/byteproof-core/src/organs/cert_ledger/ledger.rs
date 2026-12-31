@@ -21,15 +21,19 @@ fn text_of(value: Option<&JsonValue>) -> String {
 fn str_tuple(value: Option<&JsonValue>) -> Result<Vec<JsonValue>, OrganError> {
     match value {
         None | Some(JsonValue::Null) => Ok(Vec::new()),
-        Some(JsonValue::Array(items)) => {
-            Ok(items.iter().map(|item| JsonValue::str(py_str(item))).collect())
-        }
+        Some(JsonValue::Array(items)) => Ok(items
+            .iter()
+            .map(|item| JsonValue::str(py_str(item)))
+            .collect()),
         _ => Err(OrganError::value_error("证书字段必须是字符串数组")),
     }
 }
 
 fn source_sort_key(source: &JsonValue) -> (i64, String, String) {
-    let kind = source.get("kind").and_then(|v| v.as_str()).unwrap_or("file");
+    let kind = source
+        .get("kind")
+        .and_then(|v| v.as_str())
+        .unwrap_or("file");
     let order = match kind {
         "file" => 0,
         "container" => 1,
@@ -54,7 +58,7 @@ fn merge_sources(existing: Option<&JsonValue>, source: &JsonValue) -> JsonValue 
         _ => Vec::new(),
     };
     all.push(source.clone());
-    all.sort_by(|a, b| source_sort_key(a).cmp(&source_sort_key(b)));
+    all.sort_by_key(source_sort_key);
     JsonValue::Array(all)
 }
 
@@ -91,7 +95,10 @@ fn source_record(raw: Option<&JsonValue>, index: usize) -> Result<JsonValue, Org
     Ok(JsonValue::obj(vec![
         ("kind", kind_val),
         ("path", path_val),
-        ("container_format", get_or(raw, "container_format", JsonValue::Null)),
+        (
+            "container_format",
+            get_or(raw, "container_format", JsonValue::Null),
+        ),
         ("alias", get_or(raw, "alias", JsonValue::Null)),
         ("entry_type", get_or(raw, "entry_type", JsonValue::Null)),
         ("store_name", get_or(raw, "store_name", JsonValue::Null)),
@@ -111,22 +118,26 @@ fn cert_record(entry: &JsonValue, source: JsonValue) -> Result<JsonValue, OrganE
     let (display, der) = match entry.get("subject") {
         Some(JsonValue::Object(pairs)) => (
             text_of(pairs.iter().find(|(k, _)| k == "display").map(|(_, v)| v)),
-            text_of(pairs.iter().find(|(k, _)| k == "der_sha256").map(|(_, v)| v)),
+            text_of(
+                pairs
+                    .iter()
+                    .find(|(k, _)| k == "der_sha256")
+                    .map(|(_, v)| v),
+            ),
         ),
-        other => (
-            text_of(other),
-            text_of(entry.get("subject_der_sha256")),
-        ),
+        other => (text_of(other), text_of(entry.get("subject_der_sha256"))),
     };
     let (issuer_display, issuer_der) = match entry.get("issuer") {
         Some(JsonValue::Object(pairs)) => (
             text_of(pairs.iter().find(|(k, _)| k == "display").map(|(_, v)| v)),
-            text_of(pairs.iter().find(|(k, _)| k == "der_sha256").map(|(_, v)| v)),
+            text_of(
+                pairs
+                    .iter()
+                    .find(|(k, _)| k == "der_sha256")
+                    .map(|(_, v)| v),
+            ),
         ),
-        other => (
-            text_of(other),
-            text_of(entry.get("issuer_der_sha256")),
-        ),
+        other => (text_of(other), text_of(entry.get("issuer_der_sha256"))),
     };
     let empty_san = JsonValue::Object(Vec::new());
     let san: &JsonValue = match entry.get("san") {
@@ -141,7 +152,10 @@ fn cert_record(entry: &JsonValue, source: JsonValue) -> Result<JsonValue, OrganE
     let is_ca = entry.get("is_ca").map(|v| v.truthy()).unwrap_or(false);
     Ok(JsonValue::obj(vec![
         ("fingerprint_sha256", JsonValue::str(fingerprint)),
-        ("spki_sha256", JsonValue::str(text_of(entry.get("spki_sha256")))),
+        (
+            "spki_sha256",
+            JsonValue::str(text_of(entry.get("spki_sha256"))),
+        ),
         (
             "subject",
             JsonValue::obj(vec![
@@ -165,19 +179,28 @@ fn cert_record(entry: &JsonValue, source: JsonValue) -> Result<JsonValue, OrganE
                 ("uri", JsonValue::Array(str_tuple(san.get("uri"))?)),
             ]),
         ),
-        ("not_before", JsonValue::str(text_of(entry.get("not_before")))),
+        (
+            "not_before",
+            JsonValue::str(text_of(entry.get("not_before"))),
+        ),
         ("not_after", JsonValue::str(text_of(entry.get("not_after")))),
         ("key_algo", JsonValue::str(text_of(entry.get("key_algo")))),
         ("key_bits", bits),
         ("curve", get_or(entry, "curve", JsonValue::Null)),
         ("sig_algo", JsonValue::str(text_of(entry.get("sig_algo")))),
-        ("key_usage", JsonValue::Array(str_tuple(entry.get("key_usage"))?)),
+        (
+            "key_usage",
+            JsonValue::Array(str_tuple(entry.get("key_usage"))?),
+        ),
         (
             "extended_key_usage",
             JsonValue::Array(str_tuple(entry.get("extended_key_usage"))?),
         ),
         ("is_ca", JsonValue::Bool(is_ca)),
-        ("subject_key_id", get_or(entry, "subject_key_id", JsonValue::Null)),
+        (
+            "subject_key_id",
+            get_or(entry, "subject_key_id", JsonValue::Null),
+        ),
         ("sources", JsonValue::Array(vec![source])),
     ]))
 }
@@ -223,8 +246,14 @@ fn container_record(entry: &JsonValue, index: usize) -> Result<JsonValue, OrganE
         }
         items.push(JsonValue::obj(vec![
             ("alias", get_or(item, "alias", JsonValue::Null)),
-            ("entry_type", JsonValue::str(text_of(item.get("entry_type")))),
-            ("fingerprint_sha256", get_or(item, "fingerprint_sha256", JsonValue::Null)),
+            (
+                "entry_type",
+                JsonValue::str(text_of(item.get("entry_type"))),
+            ),
+            (
+                "fingerprint_sha256",
+                get_or(item, "fingerprint_sha256", JsonValue::Null),
+            ),
             ("spki_sha256", get_or(item, "spki_sha256", JsonValue::Null)),
         ]));
     }
@@ -310,26 +339,14 @@ pub fn build_ledger(entries: &JsonValue) -> Result<JsonValue, OrganError> {
                 let source = source_record(entry.get("source"), index)?;
                 let spki = match entry.get("spki_sha256") {
                     Some(JsonValue::Str(s)) if !s.is_empty() => s.clone(),
-                    _ => {
-                        return Err(OrganError::value_error(
-                            "kind=key 的条目必须有 spki_sha256",
-                        ))
-                    }
+                    _ => return Err(OrganError::value_error("kind=key 的条目必须有 spki_sha256")),
                 };
                 if let Some(existing) = keys.get_mut(&spki) {
                     let merged = merge_sources(existing.get("sources"), &source);
                     existing.set("sources", merged);
                 } else {
-                    let encrypted = entry
-                        .get("encrypted")
-                        .map(|v| v.truthy())
-                        .unwrap_or(false);
-                    let record = key_record(
-                        entry,
-                        source,
-                        encrypted,
-                        JsonValue::str(spki.clone()),
-                    );
+                    let encrypted = entry.get("encrypted").map(|v| v.truthy()).unwrap_or(false);
+                    let record = key_record(entry, source, encrypted, JsonValue::str(spki.clone()));
                     keys.insert(spki, record);
                 }
             }
@@ -340,8 +357,7 @@ pub fn build_ledger(entries: &JsonValue) -> Result<JsonValue, OrganError> {
                     text_of(source.get("kind")),
                     text_of(source.get("path"))
                 );
-                if let Some((_, existing)) = locked.iter_mut().find(|(key, _)| *key == identity)
-                {
+                if let Some((_, existing)) = locked.iter_mut().find(|(key, _)| *key == identity) {
                     let merged = merge_sources(existing.get("sources"), &source);
                     existing.set("sources", merged);
                 } else {
@@ -419,10 +435,7 @@ pub fn build_ledger(entries: &JsonValue) -> Result<JsonValue, OrganError> {
                     ("stage", JsonValue::str("container")),
                     (
                         "detail",
-                        JsonValue::str(format!(
-                            "{} 未展开（当前版本不读该容器）",
-                            py_str(other)
-                        )),
+                        JsonValue::str(format!("{} 未展开（当前版本不读该容器）", py_str(other))),
                     ),
                 ]));
             }
@@ -467,7 +480,7 @@ pub fn build_ledger(entries: &JsonValue) -> Result<JsonValue, OrganError> {
         key(a).cmp(&key(b))
     });
     let mut ordered_containers = containers.clone();
-    ordered_containers.sort_by(|a, b| text_of(a.get("path")).cmp(&text_of(b.get("path"))));
+    ordered_containers.sort_by_key(|a| text_of(a.get("path")));
 
     Ok(JsonValue::obj(vec![
         ("schema_version", JsonValue::Int(1)),
@@ -481,7 +494,10 @@ pub fn build_ledger(entries: &JsonValue) -> Result<JsonValue, OrganError> {
             JsonValue::obj(vec![
                 ("certs", JsonValue::Int(ordered_certs.len() as i64)),
                 ("keys", JsonValue::Int(ordered_keys.len() as i64)),
-                ("containers", JsonValue::Int(ordered_containers.len() as i64)),
+                (
+                    "containers",
+                    JsonValue::Int(ordered_containers.len() as i64),
+                ),
                 (
                     "diagnostics",
                     JsonValue::Int(ordered_diagnostics.len() as i64),
@@ -498,7 +514,10 @@ pub fn validate_ledger(ledger: &JsonValue) -> Result<JsonValue, OrganError> {
         return Err(OrganError::value_error("subject.ledger 必须是对象"));
     }
     for field in ["certs", "keys", "containers", "diagnostics"] {
-        let value = ledger.get(field).cloned().unwrap_or(JsonValue::Array(Vec::new()));
+        let value = ledger
+            .get(field)
+            .cloned()
+            .unwrap_or(JsonValue::Array(Vec::new()));
         let ok = match &value {
             JsonValue::Array(items) => items.iter().all(|item| item.as_object().is_some()),
             _ => false,

@@ -53,7 +53,10 @@ fn emit(
 }
 
 fn object_pairs(value: &JsonValue) -> Vec<(String, JsonValue)> {
-    value.as_object().map(|pairs| pairs.to_vec()).unwrap_or_default()
+    value
+        .as_object()
+        .map(|pairs| pairs.to_vec())
+        .unwrap_or_default()
 }
 
 fn finding_verdict(severity: &str) -> &'static str {
@@ -141,12 +144,7 @@ fn summary_record(
     containers: i64,
 ) -> Result<(), OrganError> {
     let records_obj = summary.get("records").cloned().unwrap_or(JsonValue::Null);
-    let n = |key: &str| -> i64 {
-        records_obj
-            .get(key)
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0)
-    };
+    let n = |key: &str| -> i64 { records_obj.get(key).and_then(|v| v.as_i64()).unwrap_or(0) };
     let message = format!(
         "台账摘要：{} 证书 / {} 私钥 / {} 容器 / {} 诊断",
         n("certs"),
@@ -218,12 +216,7 @@ fn inventory(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganErr
     };
     let built = ledger::build_ledger(entries)?;
     let summary = built.get("summary").cloned().unwrap_or(JsonValue::Null);
-    let n = |key: &str| -> i64 {
-        summary
-            .get(key)
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0)
-    };
+    let n = |key: &str| -> i64 { summary.get(key).and_then(|v| v.as_i64()).unwrap_or(0) };
     let message = format!(
         "台账：{} 证书 / {} 私钥 / {} 容器 / {} 诊断",
         n("certs"),
@@ -391,7 +384,10 @@ fn report_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganE
 }
 
 fn containers_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, OrganError> {
-    let containers = subject.get("containers").cloned().unwrap_or(JsonValue::Null);
+    let containers = subject
+        .get("containers")
+        .cloned()
+        .unwrap_or(JsonValue::Null);
     let containers_ok = match &containers {
         JsonValue::Array(items) => items.iter().all(|item| item.as_object().is_some()),
         _ => false,
@@ -410,14 +406,19 @@ fn containers_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Or
         _ => false,
     };
     if !diagnostics_ok {
-        return Err(OrganError::value_error("subject.diagnostics 必须是对象数组"));
+        return Err(OrganError::value_error(
+            "subject.diagnostics 必须是对象数组",
+        ));
     }
     let policy = policy_of(subject)?;
     let synthetic = JsonValue::obj(vec![
         ("containers", containers.clone()),
         ("diagnostics", diagnostics.clone()),
     ]);
-    let as_of = AsOf { raw: String::new(), seconds: 0 };
+    let as_of = AsOf {
+        raw: String::new(),
+        seconds: 0,
+    };
     let result = hygiene::evaluate_findings(&synthetic, &policy, &as_of)?;
     let mut records: Vec<Record> = Vec::new();
     let diag_count = match &diagnostics {
@@ -435,7 +436,11 @@ fn containers_mode(subject: &JsonValue, basis: &Basis) -> Result<Vec<Record>, Or
         ),
         (
             "findings",
-            result.summary.get("findings").cloned().unwrap_or(JsonValue::Null),
+            result
+                .summary
+                .get("findings")
+                .cloned()
+                .unwrap_or(JsonValue::Null),
         ),
         (
             "by_severity",

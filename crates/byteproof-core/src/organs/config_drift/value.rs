@@ -21,10 +21,16 @@ pub struct BigInt {
 
 impl BigInt {
     pub fn zero() -> BigInt {
-        BigInt { sign: 0, mag: Vec::new() }
+        BigInt {
+            sign: 0,
+            mag: Vec::new(),
+        }
     }
     pub fn one() -> BigInt {
-        BigInt { sign: 1, mag: vec![1] }
+        BigInt {
+            sign: 1,
+            mag: vec![1],
+        }
     }
     pub fn from_i64(value: i64) -> BigInt {
         if value == 0 {
@@ -53,7 +59,10 @@ impl BigInt {
         }
     }
     fn neg(&self) -> BigInt {
-        BigInt { sign: -self.sign, mag: self.mag.clone() }
+        BigInt {
+            sign: -self.sign,
+            mag: self.mag.clone(),
+        }
     }
     fn cmp_abs(&self, other: &BigInt) -> Ordering {
         cmp_mag(&self.mag, &other.mag)
@@ -135,11 +144,11 @@ fn add_mag(a: &[u32], b: &[u32]) -> Vec<u32> {
     let len = a.len().max(b.len());
     let mut out = vec![0u32; len + 1];
     let mut carry: u64 = 0;
-    for i in 0..len {
+    for (i, slot) in out.iter_mut().enumerate().take(len) {
         let x = *a.get(i).unwrap_or(&0) as u64;
         let y = *b.get(i).unwrap_or(&0) as u64;
         let cur = x + y + carry;
-        out[i] = cur as u32;
+        *slot = cur as u32;
         carry = cur >> 32;
     }
     out[len] = carry as u32;
@@ -318,7 +327,10 @@ impl Frac {
             return None;
         }
         if num.is_zero() {
-            return Some(Frac { num: BigInt::zero(), den: BigInt::one() });
+            return Some(Frac {
+                num: BigInt::zero(),
+                den: BigInt::one(),
+            });
         }
         let (mut n, mut d) = (num, den);
         if d.sign < 0 {
@@ -334,13 +346,22 @@ impl Frac {
         })
     }
     fn from_i64(v: i64) -> Frac {
-        Frac { num: BigInt::from_i64(v), den: BigInt::one() }
+        Frac {
+            num: BigInt::from_i64(v),
+            den: BigInt::one(),
+        }
     }
     fn positive(num: BigInt) -> Frac {
-        Frac { num, den: BigInt::one() }
+        Frac {
+            num,
+            den: BigInt::one(),
+        }
     }
     fn neg(&self) -> Frac {
-        Frac { num: self.num.neg(), den: self.den.clone() }
+        Frac {
+            num: self.num.neg(),
+            den: self.den.clone(),
+        }
     }
     fn add(&self, other: &Frac) -> Frac {
         let n1 = self.num.mul(&other.den);
@@ -397,8 +418,14 @@ pub const FAMILY_UNKNOWN: &str = "unknown";
 pub const REASON_AMBIGUOUS_UNIT: &str = "ambiguous_unit_family";
 pub const REASON_UNKNOWN_FAMILY: &str = "unknown_family";
 
-const BINARY_SUFFIX: [(&str, u32); 6] =
-    [("Ki", 1), ("Mi", 2), ("Gi", 3), ("Ti", 4), ("Pi", 5), ("Ei", 6)];
+const BINARY_SUFFIX: [(&str, u32); 6] = [
+    ("Ki", 1),
+    ("Mi", 2),
+    ("Gi", 3),
+    ("Ti", 4),
+    ("Pi", 5),
+    ("Ei", 6),
+];
 const DECIMAL_SUFFIX: [(&str, i64); 9] = [
     ("n", -9),
     ("u", -6),
@@ -493,8 +520,8 @@ fn py_fraction(s: &str) -> Result<Frac, ()> {
         return Err(());
     }
     // lookahead: digit or ".<digit>"
-    let starts_number = cs[i].is_ascii_digit()
-        || (cs[i] == '.' && i + 1 < cs.len() && cs[i + 1].is_ascii_digit());
+    let starts_number =
+        cs[i].is_ascii_digit() || (cs[i] == '.' && i + 1 < cs.len() && cs[i + 1].is_ascii_digit());
     if !starts_number {
         return Err(());
     }
@@ -549,7 +576,11 @@ fn py_fraction(s: &str) -> Result<Frac, ()> {
     if i != cs.len() {
         return Err(());
     }
-    let combined = format!("{}{}", if int_part.is_empty() { "0" } else { &int_part }, frac_part);
+    let combined = format!(
+        "{}{}",
+        if int_part.is_empty() { "0" } else { &int_part },
+        frac_part
+    );
     let mut value = Frac::positive(dec_string_to_bigint(&combined));
     let scale = frac_part.chars().count() as i64;
     value = value.mul_pow10(exponent - scale);
@@ -663,17 +694,13 @@ pub fn parse_quantity(text: &JsonValue) -> Result<Frac, EvalErr> {
     } else {
         match py_fraction(&number) {
             Ok(v) => v,
-            Err(_) => {
-                return Err(val_err(format!("bad quantity number: {}", original)))
-            }
+            Err(_) => return Err(val_err(format!("bad quantity number: {}", original))),
         }
     };
     if !exponent.is_empty() {
         let exp_value = match py_int(&exponent) {
             Some(v) => v,
-            None => {
-                return Err(val_err(format!("bad exponent: {}", py_str(text))))
-            }
+            None => return Err(val_err(format!("bad exponent: {}", py_str(text)))),
         };
         value = value.mul_pow10(exp_value);
     } else if let Some((_, e)) = BINARY_SUFFIX.iter().find(|(k, _)| *k == suffix) {
@@ -861,7 +888,9 @@ pub fn canonicalize(node: &JsonValue) -> Result<Canonical, EvalErr> {
         let state = match state_val.as_str() {
             Some(s) if s == "absent" || s == "null" || s == "empty" => s.to_string(),
             _ => {
-                return Err(val_err("null 的 state 必须是 absent/null/empty".to_string()))
+                return Err(val_err(
+                    "null 的 state 必须是 absent/null/empty".to_string(),
+                ))
             }
         };
         return Ok(Canonical {
