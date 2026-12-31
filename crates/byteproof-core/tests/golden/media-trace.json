@@ -1,0 +1,37 @@
+{
+  "product": "byteproof",
+  "organ": "media-trace",
+  "organ_version": "1",
+  "subject": "media-trace.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "mt-summary@summary",
+      "rule_id": "mt-summary",
+      "verdict": "info",
+      "message": "fail=0 gray=0 → pass（旧仓退出码 0）",
+      "basis_ref": {
+        "rule_id": "mt-summary",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 report（summary）；出处：data/README.md §5.6",
+        "quote": "fail / gray / total 三态计数与 verdict（pass/fail/inconclusive）；退出码优先级 fail > gray > pass。"
+      },
+      "path": "summary",
+      "evidence": {
+        "fail": 0,
+        "gray": 0,
+        "total": 0,
+        "verdict": "pass",
+        "source_exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/resources/limits/memory",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e18"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Pi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/requests/cpu",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "999999999999999999999999"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1000000000000000000000000"
+      }
+    },
+    {
+      "path": "/metadata/big",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1e30"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1000000000000000000000000000000"
+      }
+    },
+    {
+      "path": "/metadata/frac",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1e-30"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "0"
+      }
+    }
+  ]
+}

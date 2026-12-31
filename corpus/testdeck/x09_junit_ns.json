@@ -1,0 +1,5 @@
+{
+ "mode": "junit",
+ "xml": "<ts:testsuites xmlns:ts=\"urn:x\" name=\"pytest\"><ts:testsuite name=\"s\"><ts:testcase name=\"a\"><ts:failure type=\"E\" message=\"m\">line1</ts:failure></ts:testcase></ts:testsuite></ts:testsuites>",
+ "file_name": "weird.xml"
+}

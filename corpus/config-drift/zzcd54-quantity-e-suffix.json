@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/b",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1E"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1E"
+      }
+    },
+    {
+      "path": "/c",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e+"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/d",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "e3"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1"
+      }
+    }
+  ]
+}

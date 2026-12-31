@@ -1,0 +1,82 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/resources/limits/cpu",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "2"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/spec/minReadySeconds",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "1s"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "2s"
+      }
+    },
+    {
+      "path": "/spec/containers/0/image",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "a:1.0.0"
+      },
+      "right": {
+        "family": "string",
+        "raw": "a:1.1.0"
+      }
+    },
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "A"
+      },
+      "right": {
+        "family": "string",
+        "raw": "B"
+      }
+    },
+    {
+      "path": "/data/x",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "v"
+      }
+    },
+    {
+      "path": "/metadata/m",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1.0"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": [
+      "纯书写",
+      "配置·新增·移除",
+      "接口·暴露",
+      "镜像·变更",
+      "部署·收缩",
+      "资源·收缩"
+    ]
+  }
+}

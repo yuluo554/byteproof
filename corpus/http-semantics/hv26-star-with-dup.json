@@ -1,0 +1,16 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "*, *, accept",
+      "request_headers_at_store": {
+        "accept": "a"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "accept": "b"
+      }
+    }
+  }
+}

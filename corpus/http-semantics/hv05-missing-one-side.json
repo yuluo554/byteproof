@@ -1,0 +1,14 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "accept-language",
+      "request_headers_at_store": {
+        "accept-language": "en"
+      }
+    },
+    "incoming": {
+      "request_headers": {}
+    }
+  }
+}

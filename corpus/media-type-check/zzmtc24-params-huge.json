@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "body": ""
+    }
+  ],
+  "params": {
+    "max_depth": 9,
+    "max_body_line_octets": 998
+  }
+}

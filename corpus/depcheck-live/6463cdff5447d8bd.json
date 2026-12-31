@@ -1,0 +1,60 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "chalk": "^6.0.1",
+      "commander": "^15.0.0"
+    },
+    "deps": {
+      "chalk": {
+        "name": "chalk",
+        "installed_version": "6.0.1",
+        "type": "module",
+        "exports": {
+          "types": "./source/index.d.ts",
+          "default": "./source/index.js"
+        },
+        "files": {
+          "source/index.js": {
+            "text": "const chalk = { red: 1, bold: 2 };\nexport default chalk;\n",
+            "type": "module"
+          }
+        },
+        "declared_range": "^6.0.1"
+      },
+      "commander": {
+        "name": "commander",
+        "installed_version": "15.0.0",
+        "type": "module",
+        "exports": {
+          ".": {
+            "types": "./typings/index.d.ts",
+            "default": "./index.js"
+          }
+        },
+        "files": {
+          "index.js": {
+            "text": "import { Command } from './lib/command.js';\nexport const program = new Command();\nexport { Command, Argument, CommanderError, InvalidArgumentError, Help, Option };\n",
+            "type": "module"
+          }
+        },
+        "declared_range": "^15.0.0"
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.cjs",
+      "text": "const sub = require(\"chalk/package.json\");\n"
+    },
+    {
+      "file": "src/b.cjs",
+      "text": "const sub = require(\"commander/package.json\");\n"
+    },
+    {
+      "file": "src/c.cjs",
+      "text": "const sub = require(\"chalk/source/index.js\");\n"
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "entries": [
+    {
+      "path": "/spec/containers/0/resources/limits/m0",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m1",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1024Mi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m2",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "500m"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m3",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1.5Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m4",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "-2Mi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m5",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "+1Ki"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m6",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e3"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m7",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1E-2"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m8",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1n"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m9",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1u"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m10",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1k"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m11",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1T"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m12",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1P"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m13",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1E"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m14",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1.5e+2"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m15",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1e-3"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m16",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": ".5k"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m17",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "0.5Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m18",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m19",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1.000Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m20",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1_0k"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m21",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1/2"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m22",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Ki"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/m23",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1M"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g0",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g1",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1024Mi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g2",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "500m"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g3",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1.5Gi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g4",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "-2Mi"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g5",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "+1Ki"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g6",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1e3"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g7",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1E-2"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g8",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1n"
+      }
+    },
+    {
+      "path": "/spec/containers/0/resources/limits/g9",
+      "kind": "changed",
+      "left": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "right": {
+        "family": "quantity",
+        "raw": "1u"
+      }
+    }
+  ]
+}

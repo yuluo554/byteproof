@@ -1,0 +1,47 @@
+{
+  "entries": [
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "ClusterIP"
+      },
+      "right": {
+        "family": "string",
+        "raw": "NodePort"
+      }
+    },
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/metadata/a",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": [
+      "接口·暴露",
+      "资源·收缩",
+      "接口·暴露"
+    ]
+  }
+}

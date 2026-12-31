@@ -1,0 +1,45 @@
+{
+  "product": "byteproof",
+  "organ": "image-oracle",
+  "organ_version": "1",
+  "subject": "image-oracle.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "io-summary@summary",
+      "rule_id": "io-summary",
+      "verdict": "info",
+      "message": "合计 0 条 finding（warning=0 error=0 unknown=0）",
+      "basis_ref": {
+        "rule_id": "io-summary",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 report/model.py（summary）",
+        "quote": "按 severity 计数并给出 worst_severity；info/suspicion 与 warning/error/unknown 分开计数，便于读者区分「预言」与「缺陷」。"
+      },
+      "path": "summary",
+      "evidence": {
+        "findings": 0,
+        "by_severity": {},
+        "worst_severity": "info",
+        "primary": 1,
+        "effective_width": 4000,
+        "effective_height": 3000,
+        "transform": {
+          "flip_h": false,
+          "flip_v": false,
+          "rotate_cw_deg": 0,
+          "swap_wh": false,
+          "label": "Horizontal (normal)"
+        }
+      }
+    }
+  ]
+}

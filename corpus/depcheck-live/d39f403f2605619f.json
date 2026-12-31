@@ -1,0 +1,33 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "chalk": "^6.0.1"
+    },
+    "deps": {
+      "chalk": {
+        "name": "chalk",
+        "installed_version": "6.0.1",
+        "type": "module",
+        "exports": {
+          "types": "./source/index.d.ts",
+          "default": "./source/index.js"
+        },
+        "files": {
+          "source/index.js": {
+            "text": "const chalk = { red: 1, bold: 2 };\nexport default chalk;\n",
+            "type": "module"
+          }
+        },
+        "declared_range": "^6.0.1"
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.cjs",
+      "text": "jest.mock(\"chalk\");\n"
+    }
+  ]
+}

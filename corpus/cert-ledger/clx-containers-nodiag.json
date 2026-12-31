@@ -1,0 +1,10 @@
+{
+ "mode": "containers",
+ "containers": [
+  {
+   "path": "a",
+   "entries": []
+  }
+ ],
+ "diagnostics": {}
+}

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "added",
+      "right": {
+        "family": "quantity",
+        "raw": "1Gi"
+      },
+      "left": {
+        "family": "quantity",
+        "raw": "1e3Mi"
+      }
+    }
+  ]
+}

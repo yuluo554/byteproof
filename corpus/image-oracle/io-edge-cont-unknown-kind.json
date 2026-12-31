@@ -1,0 +1,12 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "bmp",
+    "frames": [
+      {
+        "index": 0,
+        "raw_unit": "ms"
+      }
+    ]
+  }
+}

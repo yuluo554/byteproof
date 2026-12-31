@@ -1,0 +1,20 @@
+{
+  "mode": "orientation",
+  "facts": {
+    "kind": "png",
+    "width": 100,
+    "height": 200,
+    "exif": [
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 2
+      },
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 8
+      }
+    ]
+  }
+}

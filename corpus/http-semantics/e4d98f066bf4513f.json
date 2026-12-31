@@ -1,0 +1,16 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "request_headers_at_store": {
+        "Accept-Encoding": "gzip"
+      },
+      "vary": "Accept-Encoding"
+    },
+    "incoming": {
+      "request_headers": {
+        "Accept-Encoding": "gzip"
+      }
+    }
+  }
+}

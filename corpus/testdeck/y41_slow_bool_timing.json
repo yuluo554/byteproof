@@ -1,0 +1,12 @@
+{
+ "mode": "slow",
+ "cases": [
+  {
+   "timings": [
+    true,
+    5
+   ],
+   "split": 1
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "mode": "check",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1.0.0"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "1.0.0",
+    "type": "module",
+    "exports": {
+     ".": "index.mjs",
+     "./ok": "./index.mjs"
+    },
+    "files": {
+     "index.mjs": {
+      "text": "export function red() {}\nexport const blue = 1;\nexport class Green {}\nexport default { red, blue };\n",
+      "type": "module"
+     },
+     "sub.mjs": {
+      "text": "export const s1 = 1;\nexport { a as b, c };\nexport default 7;\n",
+      "type": "module"
+     },
+     "idx.cjs": {
+      "text": "exports.a = 1;\nexports['b'] = 2;\nObject.defineProperty(exports, \"c\", { value: 3 });\nObject.defineProperty(module.exports, \"d\", { value: 4 });\n",
+      "type": "commonjs"
+     },
+     "obj.cjs": {
+      "text": "module.exports = { foo, bar: baz, async qux, function zed };\n",
+      "type": "commonjs"
+     },
+     "star.cjs": {
+      "text": "__exportStar(require(\"./idx.cjs\"), exports);\n",
+      "type": "commonjs"
+     },
+     "keys.cjs": {
+      "text": "var _d = require(\"./idx.cjs\");\nObject.keys(_d).forEach(function (k) { exports[k] = _d[k]; });\nvar other = require(\"./obj.cjs\");\n",
+      "type": "commonjs"
+     },
+     "bad.cjs": {
+      "text": "module.exports = makeThing();\n",
+      "type": "commonjs"
+     },
+     "ext.mjs": {
+      "text": "export * from \"other-pkg\";\n",
+      "type": "module"
+     },
+     "reexp.mjs": {
+      "text": "export * from \"./sub.mjs\";\nexport const top = 1;\n",
+      "type": "module"
+     },
+     "cyc1.mjs": {
+      "text": "export * from \"./cyc2.mjs\";\nexport const one = 1;\n",
+      "type": "module"
+     },
+     "cyc2.mjs": {
+      "text": "export * from \"./cyc1.mjs\";\nexport const two = 2;\n",
+      "type": "module"
+     },
+     "missingtarget.mjs": {
+      "text": "export * from \"./nope.mjs\";\nexport const x = 1;\n",
+      "type": "module"
+     },
+     "onlymissing.mjs": {
+      "text": "export * from \"./nope.mjs\";\n",
+      "type": "module"
+     },
+     "sub/a.mjs": {
+      "text": "export const deep = 1;\n",
+      "type": "module"
+     },
+     "nested.cjs": {
+      "text": "exports.n1 = 1;\n",
+      "type": "commonjs"
+     },
+     "nested.mjs": {
+      "text": "export const n2 = 1;\n",
+      "type": "module"
+     },
+     "dirpkg/index.js": {
+      "text": "module.exports = { q: 1 };\n",
+      "type": "commonjs"
+     },
+     "noext": {
+      "text": "exports.raw = 1;\n",
+      "type": "commonjs"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import x from \"p\";\nimport { red } from \"p/ok\";\n"
+  }
+ ]
+}

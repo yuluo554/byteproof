@@ -1,0 +1,18 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "汉字",
+ "required": [
+  27721,
+  27721,
+  13312
+ ],
+ "source_cmap": {
+  "23383": "uni5B57"
+ },
+ "subset_cmap": {
+  "23383": "uni5B57"
+ },
+ "options": {
+  "strict_source": true
+ }
+}

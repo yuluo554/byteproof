@@ -1,0 +1,122 @@
+{
+ "mode": "views",
+ "facts": {
+  "runs": [
+   {
+    "run_id": 1
+   },
+   {
+    "run_id": 2
+   }
+  ],
+  "suites": [
+   {
+    "suite_id": 1,
+    "run_id": 2,
+    "name": "dup",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   {
+    "suite_id": 2,
+    "run_id": 2,
+    "name": "dup",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   {
+    "suite_id": 3,
+    "run_id": 2,
+    "name": "empty",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  ],
+  "cases": [
+   {
+    "case_id": 1,
+    "suite_name": "dup",
+    "classname": "c",
+    "name": "a"
+   },
+   {
+    "case_id": 2,
+    "suite_name": "dup",
+    "classname": "c",
+    "name": "b"
+   },
+   {
+    "case_id": 3,
+    "suite_name": "orphan",
+    "classname": "z",
+    "name": "x"
+   },
+   {
+    "case_id": 4,
+    "suite_name": "dup",
+    "classname": "b",
+    "name": "a"
+   }
+  ],
+  "occurrences": [
+   {
+    "run_id": 2,
+    "case_id": 1,
+    "status": "fail",
+    "time_ms": "handled",
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 2,
+    "status": "pass",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 3,
+    "status": "skip",
+    "time_ms": 1,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 4,
+    "status": "weird",
+    "time_ms": 2,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 1,
+    "case_id": 2,
+    "status": "pass",
+    "time_ms": 1,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   }
+  ]
+ },
+ "run_id": 2
+}

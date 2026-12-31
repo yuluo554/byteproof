@@ -1,0 +1,11 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "boundary": null,
+      "headers": [],
+      "body": "abc"
+    }
+  ]
+}

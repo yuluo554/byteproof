@@ -75,6 +75,9 @@ dist-release/
 update/
 # 打包产物的通用形态（`python -m build` 等）
 *.whl
+# R2 差分/验收语料中的真实 wheel 夹具必须入库（不是构建产物）
+!corpus/r2/artifacts/*.whl
+!corpus/r2/*.whl
 
 # ---------- 编辑器 / 系统 ----------
 .vscode/
@@ -94,3 +97,11 @@ Thumbs.db
 !fixtures/**/expected.json
 !docs/**/*.md
 !docs/demo/*.gif
+# ---------- Rust ----------
+target/
+**/*.rs.bk
+
+# harness scratch
+harness/_r2_tmp/
+# generated diff/bench configs (contain local absolute paths; CI regenerates them)
+harness/cases/

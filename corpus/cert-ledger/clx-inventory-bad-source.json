@@ -1,0 +1,13 @@
+{
+ "mode": "inventory",
+ "entries": [
+  {
+   "kind": "cert",
+   "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "source": {
+    "kind": "weird",
+    "path": "x"
+   }
+  }
+ ]
+}

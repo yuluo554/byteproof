@@ -1,0 +1,75 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "old/a.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "same-a",
+        "facts": {}
+      },
+      {
+        "path": "old/b.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "same-b",
+        "facts": {}
+      },
+      {
+        "path": "old/dup.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "twice",
+        "facts": {}
+      },
+      {
+        "path": "old/dup2.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "twice",
+        "facts": {}
+      },
+      {
+        "path": "old/gone.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "gone",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "new/a.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "same-a",
+        "facts": {}
+      },
+      {
+        "path": "new/b.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "same-b",
+        "facts": {}
+      },
+      {
+        "path": "new/dup.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "twice",
+        "facts": {}
+      },
+      {
+        "path": "new/gone.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "gone2",
+        "facts": {}
+      }
+    ]
+  }
+}

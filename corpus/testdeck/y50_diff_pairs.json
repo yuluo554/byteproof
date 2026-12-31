@@ -1,0 +1,45 @@
+{
+ "mode": "diff",
+ "rows": [
+  {
+   "case_id": 1,
+   "status_before": "pass",
+   "status_after": "fail"
+  },
+  {
+   "case_id": 2,
+   "status_before": "fail",
+   "status_after": "pass"
+  },
+  {
+   "case_id": 3,
+   "status_before": "fail",
+   "status_after": "fail"
+  },
+  {
+   "case_id": 4,
+   "status_before": "fail",
+   "status_after": null
+  },
+  {
+   "case_id": 5,
+   "status_after": "fail"
+  },
+  {
+   "case_id": 6,
+   "status_before": "skip",
+   "status_after": "missing"
+  },
+  {
+   "status_before": "pass",
+   "status_after": "pass"
+  },
+  {
+   "case_id": "9",
+   "status_before": "fail",
+   "status_after": "pass",
+   "classname": "c",
+   "name": "n"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "a.xml",
+   "xml": "<testsuites name=\"\" branch=\"feat\" commit=\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" ci_run_id=\"2\"><testsuite name=\"s\"><testcase name=\"a\"/></testsuite></testsuites>"
+  }
+ ],
+ "existing_facts": {
+  "runs": [
+   {
+    "branch": null
+   }
+  ]
+ }
+}

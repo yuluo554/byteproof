@@ -1,0 +1,83 @@
+{
+  "product": "byteproof",
+  "organ": "config-drift",
+  "organ_version": "1",
+  "subject": "config-drift.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 2,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 2
+    }
+  },
+  "records": [
+    {
+      "id": "cfg-cosmetic@/metadata/annotations/revision",
+      "rule_id": "cfg-cosmetic",
+      "verdict": "info",
+      "message": "归一后语义相同（纯书写，只计数）",
+      "basis_ref": {
+        "rule_id": "cfg-cosmetic",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 classify.classifyEntry（归一后语义相同）",
+        "quote": "kind=cosmetic，或 changed 两侧同族归一后相等（1Gi ≡ 1024Mi、1h ≡ 60m）→ 纯书写，只计数，不入行为类。记 info。"
+      },
+      "path": "/metadata/annotations/revision",
+      "evidence": {
+        "path": "/metadata/annotations/revision",
+        "class": "纯书写",
+        "subclass": "",
+        "class_guess": false,
+        "kind": "changed",
+        "left": {
+          "family": "decimal",
+          "text": "1.0",
+          "rat": "1",
+          "ns": null,
+          "bool": null,
+          "state": ""
+        },
+        "right": {
+          "family": "decimal",
+          "text": "1",
+          "rat": "1",
+          "ns": null,
+          "bool": null,
+          "state": ""
+        }
+      }
+    },
+    {
+      "id": "cfg-summary@<summary>",
+      "rule_id": "cfg-summary",
+      "verdict": "info",
+      "message": "total 1 · behavioral 0 · cosmetic 1 · indeterminate 0",
+      "basis_ref": {
+        "rule_id": "cfg-summary",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 classify.summarize（计数从明细算得）",
+        "quote": "total / 逐类计数 / behavioral / cosmetic / indeterminate 的汇总，只作 info 留痕；不单独阻断。"
+      },
+      "path": "<summary>",
+      "evidence": {
+        "summary": {
+          "total": 1,
+          "by_class": {
+            "资源·收缩": 0,
+            "部署·收缩": 0,
+            "镜像·变更": 0,
+            "接口·暴露": 0,
+            "配置·新增·移除": 0,
+            "纯书写": 1
+          },
+          "behavioral": 0,
+          "cosmetic": 1,
+          "indeterminate": 0
+        },
+        "blocked": false
+      }
+    }
+  ]
+}

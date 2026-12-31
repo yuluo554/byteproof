@@ -1,0 +1,9 @@
+{
+  "mode": "diff",
+  "rows": [
+    {
+      "status_before": "weird",
+      "status_after": "pass"
+    }
+  ]
+}

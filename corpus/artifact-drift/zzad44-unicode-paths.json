@@ -1,0 +1,40 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "目录/文件.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "甲",
+        "facts": {}
+      },
+      {
+        "path": "z/ß",
+        "kind": "file",
+        "index": 0,
+        "data": "b",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "目录/文件.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "乙",
+        "facts": {}
+      },
+      {
+        "path": "z/ß",
+        "kind": "file",
+        "index": 0,
+        "data": "b",
+        "facts": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "pkg/a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "tar.mtime": "1",
+          "elf.producer": "gcc"
+        }
+      },
+      {
+        "path": "pkg/only-left",
+        "kind": "dir",
+        "index": 2,
+        "facts": {}
+      },
+      {
+        "path": "pkg/same",
+        "kind": "file",
+        "index": 0,
+        "data": "same",
+        "facts": {}
+      },
+      {
+        "path": "pkg/x",
+        "kind": "file",
+        "index": 0,
+        "data": "left-x",
+        "facts": {
+          "custom": "1"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "pkg/a",
+        "kind": "file",
+        "index": 0,
+        "data": "differs",
+        "facts": {
+          "tar.mtime": "2",
+          "elf.producer": "clang"
+        }
+      },
+      {
+        "path": "pkg/only-right",
+        "kind": "file",
+        "index": 0,
+        "data": "right-only",
+        "facts": {}
+      },
+      {
+        "path": "pkg/same",
+        "kind": "file",
+        "index": 7,
+        "data": "same",
+        "facts": {}
+      },
+      {
+        "path": "pkg/x",
+        "kind": "file",
+        "index": 0,
+        "data": "right-x",
+        "facts": {
+          "custom": "2"
+        }
+      }
+    ]
+  },
+  "params": {
+    "budget": [
+      "T1",
+      "T8"
+    ]
+  }
+}

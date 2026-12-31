@@ -1,0 +1,16 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "x-custom",
+      "request_headers_at_store": {
+        "x-custom": "A"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "x-custom": "a"
+      }
+    }
+  }
+}

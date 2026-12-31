@@ -1,0 +1,10 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "resource": {
+      "etag": null,
+      "last_modified": null
+    }
+  }
+}

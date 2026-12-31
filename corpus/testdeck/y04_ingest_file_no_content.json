@@ -1,0 +1,8 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "a.xml"
+  }
+ ]
+}

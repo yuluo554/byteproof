@@ -1,0 +1,24 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {},
+      "devDependencies": {},
+      "optionalDependencies": {
+        "opt-dep": "^1.0.0"
+      },
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [],
+    "root_manifest_deps": {},
+    "root_optional_deps": {
+      "opt-dep": "^1.0.0"
+    }
+  }
+}

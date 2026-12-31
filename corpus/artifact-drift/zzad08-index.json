@@ -1,0 +1,78 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 5,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": -3,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "d",
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "e",
+        "kind": "file",
+        "index": 9,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 1,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "b",
+        "kind": "file",
+        "index": 5,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "c",
+        "kind": "file",
+        "index": -3,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "d",
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "e",
+        "kind": "file",
+        "index": 100,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  }
+}

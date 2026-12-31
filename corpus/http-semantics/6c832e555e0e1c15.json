@@ -1,0 +1,13 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "If-None-Match": "W/\"abc123\""
+    },
+    "resource": {
+      "etag": "\"abc123\"",
+      "last_modified": null
+    }
+  }
+}

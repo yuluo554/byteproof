@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "cosmetic"
+    }
+  ],
+  "params": {
+    "zeta": 1,
+    "alpha": 2
+  }
+}

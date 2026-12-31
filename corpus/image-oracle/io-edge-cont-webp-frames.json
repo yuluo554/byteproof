@@ -1,0 +1,16 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "webp",
+    "frames": [
+      {
+        "index": 0,
+        "raw_unit": "ms",
+        "duration_ms": 10
+      }
+    ],
+    "chunks": [
+      "VP8X"
+    ]
+  }
+}

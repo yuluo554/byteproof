@@ -1,0 +1,50 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "bin/a",
+        "kind": "file",
+        "index": 0,
+        "data": "left-bytes",
+        "facts": {
+          "tar.size": "10",
+          "elf.comment": "gcc"
+        }
+      },
+      {
+        "path": "bin/b",
+        "kind": "file",
+        "index": 0,
+        "data": "left-only",
+        "facts": {
+          "tar.size": "9"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "bin/a",
+        "kind": "file",
+        "index": 0,
+        "data": "right-bytes-longer",
+        "facts": {
+          "tar.size": "7",
+          "elf.comment": "clang"
+        }
+      },
+      {
+        "path": "bin/b",
+        "kind": "file",
+        "index": 0,
+        "data": "right-onl",
+        "facts": {
+          "tar.size": "9"
+        }
+      }
+    ]
+  }
+}

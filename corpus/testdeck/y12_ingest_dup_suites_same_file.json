@@ -1,0 +1,9 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "a.xml",
+   "xml": "<testsuites name=\"\"><testsuite name=\"dup\" time=\"2\"><testcase name=\"a\" time=\"1\"/></testsuite><testsuite name=\"dup\" time=\"4\"><testcase name=\"b\" time=\"3\"/></testsuite></testsuites>"
+  }
+ ]
+}

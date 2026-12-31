@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": [
+          "quantity"
+        ],
+        "raw": "x"
+      },
+      "right": {
+        "family": "string",
+        "raw": "y"
+      }
+    }
+  ]
+}

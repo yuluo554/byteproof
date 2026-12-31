@@ -1,0 +1,15 @@
+{
+ "mode": "gate",
+ "fail_on": "regressions",
+ "cases": [
+  {
+   "timings": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "split": 2
+  }
+ ]
+}

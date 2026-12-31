@@ -1,0 +1,15 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "headers": [
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "Quoted-Printable"
+        }
+      ],
+      "body": "a=3D=\r\nb=ZZ\r\nc=\td=\r\ne=\r\n=\r\n"
+    }
+  ]
+}

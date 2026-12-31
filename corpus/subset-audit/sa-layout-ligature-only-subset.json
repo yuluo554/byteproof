@@ -1,0 +1,23 @@
+{
+ "mode": "layout-survival",
+ "source_layout": {
+  "GSUB": null,
+  "GPOS": null
+ },
+ "subset_layout": {
+  "GSUB": {
+   "triples": [],
+   "lookups": 1,
+   "subtables_raw": 1,
+   "subtables_naive": 1,
+   "extension_lookups": 0,
+   "subtable_types": {},
+   "ligature_rules_raw": 0,
+   "ligature_rules_naive": 0,
+   "feature_variations": 0,
+   "ligature_features": [],
+   "ligature_index": []
+  },
+  "GPOS": null
+ }
+}

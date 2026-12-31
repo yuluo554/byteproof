@@ -1,0 +1,15 @@
+{
+  "mode": "diff",
+  "rows": [
+    {
+      "case_id": 1,
+      "status_before": "pass",
+      "status_after": "fail"
+    },
+    {
+      "case_id": 2,
+      "status_before": "fail",
+      "status_after": "pass"
+    }
+  ]
+}

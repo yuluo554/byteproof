@@ -1,0 +1,12 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "PUT",
+    "request_headers": {
+      "if-match": "\"zzz\""
+    },
+    "resource": {
+      "etag": "\"abc\""
+    }
+  }
+}

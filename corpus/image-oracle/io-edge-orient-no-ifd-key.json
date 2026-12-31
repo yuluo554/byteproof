@@ -1,0 +1,14 @@
+{
+  "mode": "orientation",
+  "facts": {
+    "kind": "png",
+    "width": 10,
+    "height": 20,
+    "exif": [
+      {
+        "type": 3,
+        "value": 6
+      }
+    ]
+  }
+}

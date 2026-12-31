@@ -1,0 +1,14 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "if-match": "\"abc\"",
+      "if-unmodified-since": "soon",
+      "if-none-match": "\"abc\""
+    },
+    "resource": {
+      "etag": "\"abc\""
+    }
+  }
+}

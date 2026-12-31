@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "unknown",
+        "raw": "x",
+        "reason": "unevaluated_expression"
+      },
+      "right": {
+        "family": "string",
+        "raw": "y"
+      }
+    }
+  ]
+}

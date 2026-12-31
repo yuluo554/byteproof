@@ -1,0 +1,70 @@
+{
+ "mode": "views",
+ "facts": {
+  "runs": [
+   {
+    "run_id": 1
+   },
+   {
+    "run_id": 2
+   },
+   {
+    "run_id": 3
+   }
+  ],
+  "suites": [],
+  "cases": [
+   {
+    "case_id": 1,
+    "suite_name": "s",
+    "classname": "c",
+    "name": "a"
+   },
+   {
+    "case_id": 2,
+    "suite_name": "s",
+    "classname": "c",
+    "name": "b"
+   }
+  ],
+  "occurrences": [
+   {
+    "run_id": 2,
+    "case_id": 1,
+    "status": "pass",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 2,
+    "status": "fail",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 3,
+    "case_id": 1,
+    "status": "fail",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 3,
+    "case_id": 2,
+    "status": "fail",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   }
+  ]
+ },
+ "run_id": 3
+}

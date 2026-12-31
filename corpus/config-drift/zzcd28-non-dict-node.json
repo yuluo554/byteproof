@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": "1Gi",
+      "right": {
+        "family": "string",
+        "raw": "x"
+      }
+    }
+  ]
+}

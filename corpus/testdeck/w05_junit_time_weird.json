@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<testsuites name=\"pytest\"><testsuite name=\"s\"><testcase name=\"a\" time=\"1.5x\"/><testcase name=\"b\" time=\"NaN\"/><testcase name=\"c\" time=\"-inf\"/></testsuite></testsuites>"
+}

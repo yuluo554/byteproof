@@ -1,0 +1,56 @@
+{
+  "product": "byteproof",
+  "organ": "artifact-drift",
+  "organ_version": "1",
+  "subject": "artifact-drift.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "drift-cause@<tree>",
+      "rule_id": "drift-cause",
+      "verdict": "info",
+      "message": "最小原因集：空集（完全一致）；残留字节：0",
+      "basis_ref": {
+        "rule_id": "drift-cause",
+        "rule_version": "1",
+        "source": "迁自 target-map ② 行 · 旧仓 minimize.Search / report.minimal_cause_set",
+        "quote": "使两侧归一化后树摘要相等的最小 T1–T11 集合；空集 = 完全一致，null = 无解（此时残留字节 > 0）。只作 info 留痕，不单独阻断。"
+      },
+      "path": "<tree>",
+      "evidence": {
+        "minimal_cause_set": [],
+        "residue_bytes": 0,
+        "counts": {
+          "T1": 0,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "T7": 0,
+          "T8": 0,
+          "T9": 0,
+          "T10": 0,
+          "T11": 0,
+          "T12": 0,
+          "total": 0
+        },
+        "alignment": {
+          "SAME": 1,
+          "ADDED": 0,
+          "REMOVED": 0,
+          "RENAMED": 0
+        },
+        "notes": []
+      }
+    }
+  ]
+}

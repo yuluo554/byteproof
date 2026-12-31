@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "cosmetic"
+    }
+  ],
+  "params": {
+    "fail_on": null
+  }
+}

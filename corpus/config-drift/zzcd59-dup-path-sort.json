@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "path": "/same",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    },
+    {
+      "path": "/same",
+      "kind": "cosmetic"
+    },
+    {
+      "path": "/same",
+      "kind": "added",
+      "right": {
+        "family": "string",
+        "raw": "x"
+      }
+    },
+    {
+      "path": "/same",
+      "kind": "indeterminate"
+    },
+    {
+      "path": "/spec/replicas",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "9"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    }
+  ]
+}

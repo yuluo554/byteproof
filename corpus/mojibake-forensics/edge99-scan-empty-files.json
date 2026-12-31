@@ -1,0 +1,14 @@
+{
+  "mode": "scan",
+  "files": [],
+  "baseline": {
+    "files": [
+      {
+        "path": "x.txt"
+      }
+    ]
+  },
+  "existing_paths": [
+    "x.txt"
+  ]
+}

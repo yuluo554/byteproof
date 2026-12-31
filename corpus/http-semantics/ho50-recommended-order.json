@@ -1,0 +1,18 @@
+{
+  "mode": "cors_evaluate",
+  "arguments": {
+    "method": "PUT",
+    "url": "https://api.example.com/x",
+    "response": {
+      "status": 200,
+      "headers": {}
+    },
+    "is_preflight": true,
+    "origin": "https://other.example.com",
+    "credentials": "include",
+    "request_headers": {
+      "x-b": "1",
+      "x-a": "2"
+    }
+  }
+}

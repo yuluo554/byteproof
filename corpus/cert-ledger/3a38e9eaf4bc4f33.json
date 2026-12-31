@@ -1,0 +1,17 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [],
+    "diagnostics": [
+      {
+        "code": "PARSE_UNSUPPORTED",
+        "path": "a.p7b"
+      }
+    ]
+  },
+  "as_of": 1900000000
+}

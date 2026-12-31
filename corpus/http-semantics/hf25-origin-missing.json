@@ -1,0 +1,13 @@
+{
+  "mode": "cors_simulate_fetch",
+  "arguments": {
+    "method": "GET",
+    "url": "https://a.example.com/",
+    "redirects": [],
+    "response": {
+      "status": 200,
+      "headers": {}
+    },
+    "is_preflight": false
+  }
+}

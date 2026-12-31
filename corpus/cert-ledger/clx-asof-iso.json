@@ -1,0 +1,301 @@
+{
+ "mode": "hygiene",
+ "as_of": "2030-03-17T17:46:40Z",
+ "ledger": {
+  "certs": [
+   {
+    "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "subject": {
+     "display": "CN=sample",
+     "der_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "issuer": {
+     "display": "CN=ca",
+     "der_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "san": {
+     "dns": [
+      "sample.example"
+     ],
+     "ip": [],
+     "email": [],
+     "uri": []
+    },
+    "not_before": "2029-03-17T17:46:40Z",
+    "not_after": "2030-03-27T17:46:40Z",
+    "key_algo": "rsa",
+    "key_bits": 2048,
+    "curve": null,
+    "sig_algo": "1.2.840.113549.1.1.11",
+    "key_usage": [
+     "digitalSignature"
+    ],
+    "extended_key_usage": [
+     "serverAuth"
+    ],
+    "is_ca": false,
+    "subject_key_id": "AA:BB",
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/sample.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "640"
+     }
+    ]
+   },
+   {
+    "fingerprint_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "spki_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "subject": {
+     "display": "CN=expired",
+     "der_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "issuer": {
+     "display": "CN=ca",
+     "der_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "san": {
+     "dns": [
+      "sample.example"
+     ],
+     "ip": [],
+     "email": [],
+     "uri": []
+    },
+    "not_before": "2029-03-17T17:46:40Z",
+    "not_after": "2020-01-01T00:00:00Z",
+    "key_algo": "ec",
+    "key_bits": null,
+    "curve": "secp256r1",
+    "sig_algo": "1.2.840.113549.1.1.5",
+    "key_usage": [
+     "digitalSignature"
+    ],
+    "extended_key_usage": [
+     "serverAuth"
+    ],
+    "is_ca": false,
+    "subject_key_id": "AA:BB",
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/sample.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "640"
+     }
+    ]
+   },
+   {
+    "fingerprint_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "spki_sha256": "",
+    "subject": {
+     "display": "CN=orphan",
+     "der_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "issuer": {
+     "display": "CN=ca",
+     "der_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "san": {
+     "dns": [
+      "sample.example"
+     ],
+     "ip": [],
+     "email": [],
+     "uri": []
+    },
+    "not_before": "2029-03-17T17:46:40Z",
+    "not_after": "2030-04-01T00:00:00Z",
+    "key_algo": "ec",
+    "key_bits": 256,
+    "curve": "ftp256r1",
+    "sig_algo": "1.2.840.10045.4.1",
+    "key_usage": [
+     "digitalSignature"
+    ],
+    "extended_key_usage": [
+     "serverAuth"
+    ],
+    "is_ca": false,
+    "subject_key_id": "AA:BB",
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/dup.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "644"
+     },
+     {
+      "kind": "store",
+      "path": "store/dup",
+      "container_format": null,
+      "alias": "dup",
+      "entry_type": null,
+      "store_name": "sys",
+      "posix_mode": null
+     }
+    ]
+   },
+   {
+    "fingerprint_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "spki_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+    "subject": {
+     "display": "CN=soon",
+     "der_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "issuer": {
+     "display": "CN=ca",
+     "der_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "san": {
+     "dns": [
+      "sample.example"
+     ],
+     "ip": [],
+     "email": [],
+     "uri": []
+    },
+    "not_before": "2029-03-17T17:46:40Z",
+    "not_after": "2030-03-20T17:46:40Z",
+    "key_algo": "rsa",
+    "key_bits": 1024,
+    "curve": null,
+    "sig_algo": "1.2.840.113549.1.1.11",
+    "key_usage": [
+     "digitalSignature"
+    ],
+    "extended_key_usage": [
+     "serverAuth"
+    ],
+    "is_ca": false,
+    "subject_key_id": "AA:BB",
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/sample.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "640"
+     }
+    ]
+   }
+  ],
+  "keys": [
+   {
+    "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "key_algo": "rsa",
+    "key_bits": 2048,
+    "curve": null,
+    "encrypted": false,
+    "paired_cert_fingerprint": null,
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/key.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "600"
+     }
+    ]
+   },
+   {
+    "spki_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "key_algo": "ec",
+    "key_bits": null,
+    "curve": "secp256r1",
+    "encrypted": true,
+    "paired_cert_fingerprint": null,
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/k2.pem",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": "660"
+     }
+    ]
+   },
+   {
+    "spki_sha256": null,
+    "key_algo": "rsa",
+    "key_bits": 2048,
+    "curve": null,
+    "encrypted": true,
+    "paired_cert_fingerprint": null,
+    "sources": [
+     {
+      "kind": "file",
+      "path": "pki/locked.key",
+      "container_format": null,
+      "alias": null,
+      "entry_type": null,
+      "store_name": null,
+      "posix_mode": null
+     }
+    ]
+   }
+  ],
+  "containers": [
+   {
+    "path": "pki/store.p12",
+    "format": "pkcs12",
+    "has_private_key": true,
+    "password": "empty",
+    "unreadable": null,
+    "entries": [
+     {
+      "alias": "a1",
+      "entry_type": "privateKey",
+      "fingerprint_sha256": null,
+      "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+     },
+     {
+      "alias": "a2",
+      "entry_type": "cert",
+      "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+     }
+    ]
+   },
+   {
+    "path": "pki/broken.jks",
+    "format": "jks",
+    "has_private_key": false,
+    "password": null,
+    "unreadable": "bad magic",
+    "entries": []
+   }
+  ],
+  "diagnostics": [
+   {
+    "code": "PARSE_FAILED",
+    "path": "pki/x.der",
+    "stage": "parse",
+    "detail": "boom"
+   },
+   {
+    "code": "CUSTOM_CODE",
+    "path": "pki/y.der",
+    "stage": "scan",
+    "detail": "?"
+   }
+  ]
+ }
+}

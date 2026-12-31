@@ -1,0 +1,15 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": []
+  },
+  "right": {
+    "kind": "tar",
+    "entries": []
+  },
+  "params": {
+    "budget": [
+      "T99"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [],
+    "diagnostics": []
+  }
+}

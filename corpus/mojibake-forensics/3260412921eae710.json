@@ -1,0 +1,15 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "clean/en-01.md",
+      "text": "hello\nworld\n"
+    }
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": [
+    "clean/en-01.md"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "differences": [
+    {
+      "kind": "field_removed",
+      "format": "proto",
+      "direction": "NONE_OK",
+      "stable_path": "message.User.field.name"
+    }
+  ],
+  "params": {
+    "policy": "none"
+  }
+}

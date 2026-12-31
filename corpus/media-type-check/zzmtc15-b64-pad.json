@@ -1,0 +1,37 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "application/octet-stream",
+      "headers": [
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "base64"
+        }
+      ],
+      "body": "QUJD=RA=\n"
+    },
+    {
+      "path": "1",
+      "content_type": "application/octet-stream",
+      "headers": [
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "base64"
+        }
+      ],
+      "body": "QUJD\u000bREVG"
+    },
+    {
+      "path": "2",
+      "content_type": "application/octet-stream",
+      "headers": [
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "base64"
+        }
+      ],
+      "body": "QUJD====中"
+    }
+  ]
+}

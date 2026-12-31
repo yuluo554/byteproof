@@ -1,0 +1,18 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "body": "",
+      "headers": [
+        {
+          "name": "X-Long",
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    }
+  ],
+  "params": {
+    "max_header_line_octets": "40"
+  }
+}

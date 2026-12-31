@@ -1,0 +1,13 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "a\r\nb\t字",
+ "required": [
+  27721
+ ],
+ "source_cmap": {
+  "97": "a",
+  "98": "b",
+  "23383": "x",
+  "27721": "y"
+ }
+}

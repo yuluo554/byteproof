@@ -1,0 +1,51 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": "^4.4.0"
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "date-fns",
+        "installed_version": "4.4.0",
+        "type": "module",
+        "exports": {
+          ".": {
+            "import": "./index.js",
+            "require": "./index.cjs"
+          }
+        },
+        "files": {
+          "index.js": {
+            "text": "export * from \"./dates.js\";\nexport * from \"./locale.js\";\n",
+            "type": "module"
+          },
+          "dates.js": {
+            "text": "export const addDays = 1;\nexport const subDays = 2;\n",
+            "type": "module"
+          },
+          "locale.js": {
+            "text": "export const enUS = 1;\n",
+            "type": "module"
+          },
+          "index.cjs": {
+            "text": "var _d = require(\"./dates.cjs\");\nObject.keys(_d).forEach(function (k) { exports[k] = _d[k]; });\n",
+            "type": "commonjs"
+          },
+          "dates.cjs": {
+            "text": "exports.addDays = 1;\nexports.subDays = 2;\n",
+            "type": "commonjs"
+          }
+        },
+        "declared_range": "^4.4.0"
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import { addDays } from \"demo-pkg\";\n"
+    }
+  ]
+}

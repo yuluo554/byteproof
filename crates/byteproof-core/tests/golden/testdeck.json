@@ -1,0 +1,179 @@
+{
+  "product": "byteproof",
+  "organ": "testdeck",
+  "organ_version": "1",
+  "subject": "testdeck.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 8,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 8
+    }
+  },
+  "records": [
+    {
+      "id": "td-diff-class@diff:1",
+      "rule_id": "td-diff-class",
+      "verdict": "info",
+      "message": "分类 unchanged（pass→pass）",
+      "basis_ref": {
+        "rule_id": "td-diff-class",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/diff.py",
+        "quote": "after==fail 且 before!=fail → new-failures；before==fail 且 after==pass → fixed；两侧都 fail → still-failing；其余 → unchanged。缺行（None）不等于任何状态：fail→缺 落 unchanged（没有 pass 就没有修好了的证据）。info 级。"
+      },
+      "path": "diff:1",
+      "evidence": {
+        "kind": "unchanged"
+      }
+    },
+    {
+      "id": "td-diff-class@diff:2",
+      "rule_id": "td-diff-class",
+      "verdict": "info",
+      "message": "分类 new-failures（pass→fail）",
+      "basis_ref": {
+        "rule_id": "td-diff-class",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/diff.py",
+        "quote": "after==fail 且 before!=fail → new-failures；before==fail 且 after==pass → fixed；两侧都 fail → still-failing；其余 → unchanged。缺行（None）不等于任何状态：fail→缺 落 unchanged（没有 pass 就没有修好了的证据）。info 级。"
+      },
+      "path": "diff:2",
+      "evidence": {
+        "kind": "new-failures"
+      }
+    },
+    {
+      "id": "td-diff-summary@report",
+      "rule_id": "td-diff-summary",
+      "verdict": "info",
+      "message": "diff 计数：new-failures=1, fixed=0, still-failing=0, unchanged=1",
+      "basis_ref": {
+        "rule_id": "td-diff-summary",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/diff.py",
+        "quote": "固定顺序 new-failures → fixed → still-failing → unchanged；--fail-on new-failures 读的就是 new-failures 计数 > 0。info 级。"
+      },
+      "path": "report",
+      "evidence": {
+        "new-failures": 1,
+        "fixed": 0,
+        "still-failing": 0,
+        "unchanged": 1
+      }
+    },
+    {
+      "id": "td-slow-regression@slow:1",
+      "rule_id": "td-slow-regression",
+      "verdict": "info",
+      "message": "回归命中：test_slow（ratio=14/9(>=) delta=500ms(>=)）",
+      "basis_ref": {
+        "rule_id": "td-slow-regression",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/slow.py",
+        "quote": "curr/base >= regression_ratio 且 curr-base >= regression_delta_ms（两处边界都计入）→ True；任一侧无样本 → missing_window；base==0 → undefined_base；None 是判不了，不是无回归（不得静默放行）。info 级。"
+      },
+      "path": "slow:1",
+      "evidence": {
+        "p50": "1150",
+        "p95": "1375",
+        "note": "ratio=14/9(>=) delta=500ms(>=)"
+      }
+    },
+    {
+      "id": "td-summary@report",
+      "rule_id": "td-summary",
+      "verdict": "info",
+      "message": "testdeck 汇总（views 模式）：7 条记录，阻断 0 条",
+      "basis_ref": {
+        "rule_id": "td-summary",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/queries.py",
+        "quote": "账本汇总：记录条数、阻断条数与各模式关键计数（文件/run/用例/occurrence/分型/回归/diff）。info 级。"
+      },
+      "path": "report",
+      "evidence": {
+        "mode": "views",
+        "run_id": 2,
+        "tree_suites": 1,
+        "summary": {
+          "total": 2,
+          "fail": 1,
+          "skip": 0,
+          "flaky": 0,
+          "broken": 0,
+          "slow": 1
+        },
+        "matrix_rows": 2,
+        "slow_rows": 2,
+        "diff_counts": {
+          "new-failures": 1,
+          "fixed": 0,
+          "still-failing": 0,
+          "unchanged": 1
+        },
+        "blocking": 0,
+        "total": 7
+      }
+    },
+    {
+      "id": "td-tree-order@tree:2",
+      "rule_id": "td-tree-order",
+      "verdict": "info",
+      "message": "suite pytest：失败 1 / 用例 2",
+      "basis_ref": {
+        "rule_id": "td-tree-order",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/queries.py",
+        "quote": "suite → class → case 三层各自失败优先；suite 组内按 suite_id（XML 出现序）升序——不按名字；同层其余按字典序。排序单点，TUI 与导出共用。info 级。"
+      },
+      "path": "tree:2",
+      "evidence": {
+        "suite_id": 2,
+        "name": "pytest",
+        "fail_count": 1,
+        "cases": 2
+      }
+    },
+    {
+      "id": "td-view-degrade@view",
+      "rule_id": "td-view-degrade",
+      "verdict": "info",
+      "message": "呈现降级：单栏阈值 80 列 / 无颜色按 NO_COLOR 与 tty",
+      "basis_ref": {
+        "rule_id": "td-view-degrade",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/tui/view.py",
+        "quote": "终端宽度 < view.min_width_single_column → 单栏；NO_COLOR（按键存在与否，不看取值）/ 非 tty / TERM=dumb / 无真彩 → mono（结构保留、只是没有颜色）。info 级。"
+      },
+      "path": "view",
+      "evidence": {
+        "min_width_single_column": 80,
+        "sparkline_runs": 20
+      }
+    },
+    {
+      "id": "td-view-summary@summary",
+      "rule_id": "td-view-summary",
+      "verdict": "info",
+      "message": "summary：total=2, fail=1, skip=0, flaky=0, broken=0, slow=1",
+      "basis_ref": {
+        "rule_id": "td-view-summary",
+        "rule_version": "1",
+        "source": "迁自 10-19-testdeck · src/testdeck/queries.py",
+        "quote": "total/fail/skip 由行集合直出；flaky/broken 由分型填（与矩阵同一窗口）；slow 由 slow_ms 判定填。None 不是 0：没得数时不猜，字段序来自规则包。info 级。"
+      },
+      "path": "summary",
+      "evidence": {
+        "total": 2,
+        "fail": 1,
+        "skip": 0,
+        "flaky": 0,
+        "broken": 0,
+        "slow": 1
+      }
+    }
+  ]
+}

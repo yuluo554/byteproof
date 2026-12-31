@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "indeterminate",
+      "reason": "ambiguous_unit_family"
+    }
+  ],
+  "params": {
+    "allow_indeterminate": true
+  }
+}

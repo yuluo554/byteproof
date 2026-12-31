@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "A"
+      },
+      "right": {
+        "family": "string",
+        "raw": "B"
+      }
+    }
+  ],
+  "params": {
+    "fail_on": []
+  }
+}

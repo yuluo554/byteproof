@@ -1,0 +1,172 @@
+{
+  "entries": [
+    {
+      "path": "/metadata/x0",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1.0"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/metadata/x1",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "2"
+      }
+    },
+    {
+      "path": "/metadata/x2",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1e3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1000"
+      }
+    },
+    {
+      "path": "/metadata/x3",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "-0.5"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "0.5"
+      }
+    },
+    {
+      "path": "/metadata/x4",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1.50"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "3/2"
+      }
+    },
+    {
+      "path": "/metadata/x5",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": " 2 "
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "4"
+      }
+    },
+    {
+      "path": "/metadata/x6",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": 1.5
+      },
+      "right": {
+        "family": "decimal",
+        "raw": 1
+      }
+    },
+    {
+      "path": "/metadata/x7",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": 100
+      },
+      "right": {
+        "family": "decimal",
+        "raw": 100
+      }
+    },
+    {
+      "path": "/metadata/x8",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": true
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "true"
+      }
+    },
+    {
+      "path": "/metadata/x9",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": 1.2345678901234568e+29
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/metadata/x10",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1/3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1"
+      }
+    },
+    {
+      "path": "/metadata/x11",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "-0"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "0"
+      }
+    },
+    {
+      "path": "/metadata/x12",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1e-3"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1e-3"
+      }
+    },
+    {
+      "path": "/metadata/x13",
+      "kind": "changed",
+      "left": {
+        "family": "decimal",
+        "raw": "1_000"
+      },
+      "right": {
+        "family": "decimal",
+        "raw": "1000"
+      }
+    }
+  ]
+}

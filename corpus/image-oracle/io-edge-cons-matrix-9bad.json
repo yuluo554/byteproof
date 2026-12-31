@@ -1,0 +1,88 @@
+{
+  "mode": "consumers",
+  "facts": {
+    "matrix": [
+      {
+        "consumer": "chrome",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "safari",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "firefox",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "macos_preview",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "windows_photos",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "imagemagick",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "libvips",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "sharp",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      },
+      {
+        "consumer": "other",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "unknown",
+        "confidence": "certain"
+      }
+    ]
+  }
+}

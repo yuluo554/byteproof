@@ -1,0 +1,47 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "dup",
+        "kind": "file",
+        "index": 0,
+        "data": "first",
+        "facts": {}
+      },
+      {
+        "path": "dup",
+        "kind": "file",
+        "index": 0,
+        "data": "second",
+        "facts": {}
+      },
+      {
+        "path": "other",
+        "kind": "file",
+        "index": 0,
+        "data": "o",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "dup",
+        "kind": "file",
+        "index": 0,
+        "data": "second",
+        "facts": {}
+      },
+      {
+        "path": "other",
+        "kind": "file",
+        "index": 0,
+        "data": "o",
+        "facts": {}
+      }
+    ]
+  }
+}

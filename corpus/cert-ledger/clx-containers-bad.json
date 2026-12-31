@@ -1,0 +1,9 @@
+{
+ "mode": "containers",
+ "containers": [
+  {
+   "path": "a"
+  },
+  "oops"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/spec/type",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "ClusterIP"
+      },
+      "right": {
+        "family": "string",
+        "raw": "NodePort"
+      }
+    }
+  ]
+}

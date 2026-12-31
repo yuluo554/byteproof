@@ -1,0 +1,41 @@
+{
+ "mode": "containers",
+ "containers": [
+  {
+   "path": "pki/a.p12",
+   "entries": [
+    {
+     "entry_type": "privateKey"
+    },
+    {
+     "entry_type": "cert"
+    }
+   ],
+   "has_private_key": true,
+   "password": "empty"
+  },
+  {
+   "path": "pki/b.jks",
+   "unreadable": "bad magic",
+   "entries": []
+  },
+  {
+   "path": "pki/c.jks",
+   "has_private_key": false,
+   "password": "empty",
+   "entries": []
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "SOURCE_UNAVAILABLE",
+   "path": "store://x",
+   "stage": "scan",
+   "detail": "none"
+  },
+  {
+   "code": "",
+   "path": "ignored"
+  }
+ ]
+}

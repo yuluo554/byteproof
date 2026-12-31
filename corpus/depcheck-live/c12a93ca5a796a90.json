@@ -1,0 +1,14 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {},
+    "deps": {}
+  },
+  "sources": [
+    {
+      "file": "src/a.cjs",
+      "text": "const m = require(name);\n"
+    }
+  ]
+}

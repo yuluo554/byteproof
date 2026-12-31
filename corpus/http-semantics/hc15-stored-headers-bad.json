@@ -1,0 +1,11 @@
+{
+  "mode": "cache_evaluate",
+  "arguments": {
+    "response_headers": {},
+    "stored": {
+      "stored_at": "2024-01-01T00:00:00Z",
+      "headers": 5
+    },
+    "now": "2024-01-01T00:00:10Z"
+  }
+}

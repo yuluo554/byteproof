@@ -1,0 +1,12 @@
+{
+  "mode": "ingest",
+  "files": [
+    {
+      "display_path": "f/junit.xml",
+      "xml": "<testsuites name=\"pytest tests\"><testsuite name=\"s\"></testsuite></testsuites>"
+    }
+  ],
+  "missing_paths": [
+    "/nope"
+  ]
+}

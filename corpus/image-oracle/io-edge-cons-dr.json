@@ -1,0 +1,24 @@
+{
+  "mode": "consumers",
+  "facts": {
+    "kind": "jpeg",
+    "width": 400,
+    "height": 300,
+    "exif": [
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 6
+      },
+      {
+        "ifd": "ifd1",
+        "type": 3,
+        "value": 2
+      }
+    ],
+    "chunks": [
+      "APP1",
+      "eXIf"
+    ]
+  }
+}

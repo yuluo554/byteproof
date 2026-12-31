@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "multipart/mixed",
+      "boundary": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "headers": [],
+      "body": ""
+    }
+  ],
+  "params": {
+    "max_boundary_chars": 60
+  }
+}

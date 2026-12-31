@@ -1,0 +1,10 @@
+{
+ "mode": "check",
+ "project": {
+  "declared_deps": {},
+  "deps": {}
+ },
+ "sources": [
+  1
+ ]
+}

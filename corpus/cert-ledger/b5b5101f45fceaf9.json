@@ -1,0 +1,48 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [
+      {
+        "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "spki_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "subject": {
+          "display": "CN=显示名",
+          "der_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "issuer": {
+          "display": "CN=ca",
+          "der_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "san": {
+          "dns": [],
+          "ip": [],
+          "email": [],
+          "uri": []
+        },
+        "not_before": "2029-01-01T00:00:00Z",
+        "not_after": "2030-03-01T00:00:00Z",
+        "key_algo": "rsa",
+        "key_bits": 2048,
+        "curve": null,
+        "sig_algo": "1.2.840.113549.1.1.11",
+        "key_usage": [],
+        "extended_key_usage": [],
+        "is_ca": false,
+        "subject_key_id": null,
+        "sources": [
+          {
+            "kind": "file",
+            "path": "pki/a.pem",
+            "posix_mode": "640"
+          }
+        ]
+      }
+    ],
+    "keys": [],
+    "containers": [],
+    "diagnostics": []
+  },
+  "as_of": 1900000000
+}

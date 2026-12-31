@@ -1,0 +1,9 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "b.xml",
+   "bytes_b64": "PHRlc3RzdWl0ZXMgbmFtZT0iIiBicmFuY2g9ImZlYXQiIGNvbW1pdD0iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiIgY2lfcnVuX2lkPSIyIj48dGVzdHN1aXRlIG5hbWU9InMiPjx0ZXN0Y2FzZSBuYW1lPSJhIi8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg=="
+  }
+ ]
+}

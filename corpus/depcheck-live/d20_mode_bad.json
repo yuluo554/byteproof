@@ -1,0 +1,8 @@
+{
+ "mode": "scan",
+ "project": {
+  "declared_deps": {},
+  "deps": {}
+ },
+ "sources": []
+}

@@ -1,0 +1,24 @@
+{
+ "mode": "gate",
+ "fail_on": "flaky",
+ "rows": [
+  {
+   "status_before": "pass",
+   "status_after": "fail"
+  }
+ ],
+ "histories": [
+  {
+   "series": [
+    [
+     1,
+     "pass"
+    ],
+    [
+     2,
+     "pass"
+    ]
+   ]
+  }
+ ]
+}

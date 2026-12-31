@@ -1,0 +1,10 @@
+{
+  "differences": [
+    {
+      "kind": "default_changed",
+      "format": "proto",
+      "direction": "FORWARD_OK",
+      "stable_path": "message.User.field.name"
+    }
+  ]
+}

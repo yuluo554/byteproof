@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "duration",
+        "raw": "-"
+      },
+      "right": {
+        "family": "duration",
+        "raw": "0s"
+      }
+    }
+  ]
+}

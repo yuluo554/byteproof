@@ -1,0 +1,326 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Insert",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "stage_a"
+                        },
+                        "quoted": {
+                          "t": "lit",
+                          "v": false
+                        }
+                      },
+                      "name": "stage_a"
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "stage_a"
+                },
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "c1"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "c1"
+                  },
+                  {
+                    "t": "e",
+                    "c": "Identifier",
+                    "args": {
+                      "this": {
+                        "t": "s",
+                        "v": "c2"
+                      },
+                      "quoted": {
+                        "t": "lit",
+                        "v": false
+                      }
+                    },
+                    "name": "c2"
+                  }
+                ]
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "xc"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "xc"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "agg"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "agg"
+                      }
+                    },
+                    "name": "xc"
+                  },
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "y"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "y"
+                      }
+                    },
+                    "name": "y"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "agg"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "agg"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "agg"
+                    }
+                  }
+                },
+                "with_": {
+                  "t": "e",
+                  "c": "With",
+                  "args": {
+                    "expressions": [
+                      {
+                        "t": "e",
+                        "c": "CTE",
+                        "args": {
+                          "this": {
+                            "t": "e",
+                            "c": "Select",
+                            "args": {
+                              "expressions": [
+                                {
+                                  "t": "e",
+                                  "c": "Alias",
+                                  "args": {
+                                    "this": {
+                                      "t": "e",
+                                      "c": "Column",
+                                      "args": {
+                                        "this": {
+                                          "t": "e",
+                                          "c": "Identifier",
+                                          "args": {
+                                            "this": {
+                                              "t": "s",
+                                              "v": "x"
+                                            },
+                                            "quoted": {
+                                              "t": "lit",
+                                              "v": false
+                                            }
+                                          },
+                                          "name": "x"
+                                        },
+                                        "table": {
+                                          "t": "e",
+                                          "c": "Identifier",
+                                          "args": {
+                                            "this": {
+                                              "t": "s",
+                                              "v": "src"
+                                            },
+                                            "quoted": {
+                                              "t": "lit",
+                                              "v": false
+                                            }
+                                          },
+                                          "name": "src"
+                                        }
+                                      },
+                                      "name": "x"
+                                    }
+                                  },
+                                  "alias": "xc"
+                                },
+                                {
+                                  "t": "e",
+                                  "c": "Column",
+                                  "args": {
+                                    "this": {
+                                      "t": "e",
+                                      "c": "Identifier",
+                                      "args": {
+                                        "this": {
+                                          "t": "s",
+                                          "v": "y"
+                                        },
+                                        "quoted": {
+                                          "t": "lit",
+                                          "v": false
+                                        }
+                                      },
+                                      "name": "y"
+                                    },
+                                    "table": {
+                                      "t": "e",
+                                      "c": "Identifier",
+                                      "args": {
+                                        "this": {
+                                          "t": "s",
+                                          "v": "src"
+                                        },
+                                        "quoted": {
+                                          "t": "lit",
+                                          "v": false
+                                        }
+                                      },
+                                      "name": "src"
+                                    }
+                                  },
+                                  "name": "y"
+                                }
+                              ],
+                              "from_": {
+                                "t": "e",
+                                "c": "From",
+                                "args": {
+                                  "this": {
+                                    "t": "e",
+                                    "c": "Table",
+                                    "args": {
+                                      "this": {
+                                        "t": "e",
+                                        "c": "Identifier",
+                                        "args": {
+                                          "this": {
+                                            "t": "s",
+                                            "v": "src"
+                                          },
+                                          "quoted": {
+                                            "t": "lit",
+                                            "v": false
+                                          }
+                                        },
+                                        "name": "src"
+                                      },
+                                      "db": null,
+                                      "catalog": null
+                                    },
+                                    "name": "src"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "alias": {
+                            "t": "e",
+                            "c": "Identifier",
+                            "args": {
+                              "this": {
+                                "t": "s",
+                                "v": "agg"
+                              },
+                              "quoted": {
+                                "t": "lit",
+                                "v": false
+                              }
+                            },
+                            "name": "agg"
+                          }
+                        },
+                        "alias": "agg"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

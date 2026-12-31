@@ -1,0 +1,118 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "src.sql",
+      "index": 0,
+      "statement_id": "src.sql#0",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Create",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Table",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Identifier",
+                  "args": {
+                    "this": {
+                      "t": "s",
+                      "v": "t_ctas"
+                    },
+                    "quoted": {
+                      "t": "lit",
+                      "v": false
+                    }
+                  },
+                  "name": "t_ctas"
+                },
+                "db": null,
+                "catalog": null
+              },
+              "name": "t_ctas"
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "a"
+                      },
+                      "table": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "src"
+                          },
+                          "quoted": {
+                            "t": "lit",
+                            "v": false
+                          }
+                        },
+                        "name": "src"
+                      }
+                    },
+                    "name": "a"
+                  }
+                ],
+                "from_": {
+                  "t": "e",
+                  "c": "From",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Table",
+                      "args": {
+                        "this": {
+                          "t": "e",
+                          "c": "Identifier",
+                          "args": {
+                            "this": {
+                              "t": "s",
+                              "v": "src"
+                            },
+                            "quoted": {
+                              "t": "lit",
+                              "v": false
+                            }
+                          },
+                          "name": "src"
+                        },
+                        "db": null,
+                        "catalog": null
+                      },
+                      "name": "src"
+                    }
+                  }
+                }
+              }
+            },
+            "kind": "TABLE"
+          }
+        }
+      ]
+    }
+  ]
+}

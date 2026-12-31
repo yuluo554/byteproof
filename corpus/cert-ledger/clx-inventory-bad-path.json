@@ -1,0 +1,13 @@
+{
+ "mode": "inventory",
+ "entries": [
+  {
+   "kind": "key",
+   "spki_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "source": {
+    "kind": "file",
+    "path": ""
+   }
+  }
+ ]
+}

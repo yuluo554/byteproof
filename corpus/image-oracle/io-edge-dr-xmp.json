@@ -1,0 +1,16 @@
+{
+  "mode": "double-rotate",
+  "facts": {
+    "kind": "jpeg",
+    "width": 300,
+    "height": 400,
+    "exif": [
+      {
+        "ifd": "ifd0",
+        "type": 3,
+        "value": 3
+      }
+    ],
+    "xmp": "tiff:Orientation=\"6\""
+  }
+}

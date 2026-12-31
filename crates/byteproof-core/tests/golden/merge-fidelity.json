@@ -1,0 +1,45 @@
+{
+  "product": "byteproof",
+  "organ": "merge-fidelity",
+  "organ_version": "1",
+  "subject": "merge-fidelity.minimal.json",
+  "summary": {
+    "blocking": 0,
+    "total": 1,
+    "verdicts": {
+      "error": 0,
+      "warn": 0,
+      "info": 1
+    }
+  },
+  "records": [
+    {
+      "id": "mf-summary@summary",
+      "rule_id": "mf-summary",
+      "verdict": "info",
+      "message": "mode=fidelity：error=0 warn=0 info=0",
+      "basis_ref": {
+        "rule_id": "mf-summary",
+        "rule_version": "1",
+        "source": "迁自 10-19-merge-fidelity · fidelity.scan 汇总结构；账本化新增（同 va-summary 先例）",
+        "quote": "每次运行输出一条 info 级汇总：mode、error/warn/info 计数与该模块的报告摘要（fidelity 的 merges/counts/skipped、parity 的三态计数与 patch_parity、ledger 的 reverts 条数）与报告 digest（sha256 规范 JSON，口径与旧仓 canonical.with_digest 逐字节同构）。"
+      },
+      "path": "summary",
+      "evidence": {
+        "mode": "fidelity",
+        "error": 0,
+        "warn": 0,
+        "info": 0,
+        "summary": {
+          "merges_total": 1,
+          "merges_scanned": 1,
+          "smuggled": 0,
+          "dropped": 0,
+          "resolution": 0,
+          "skipped": 0
+        },
+        "report_digest": "3d37f1a61f80813bd86a8d5f3f8b0c8833a0db7d5337c1e7544b3e7c0fed5862"
+      }
+    }
+  ]
+}

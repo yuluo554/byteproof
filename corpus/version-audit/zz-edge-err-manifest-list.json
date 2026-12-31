@@ -1,0 +1,10 @@
+{
+  "mode": "audit",
+  "manifest": [],
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [],
+    "root_manifest_deps": {},
+    "root_optional_deps": {}
+  }
+}

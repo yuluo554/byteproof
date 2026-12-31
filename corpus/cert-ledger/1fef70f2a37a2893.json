@@ -1,0 +1,12 @@
+{
+  "mode": "report",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [],
+    "diagnostics": []
+  },
+  "as_of": 1900000000
+}

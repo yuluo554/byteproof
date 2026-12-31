@@ -1,0 +1,12 @@
+{
+ "mode": "inventory",
+ "entries": [
+  {
+   "kind": "cert",
+   "source": {
+    "kind": "file",
+    "path": "a"
+   }
+  }
+ ]
+}

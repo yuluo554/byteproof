@@ -1,0 +1,23 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "headers": [
+        {
+          "name": "Subject",
+          "value": "=?utf-8?B?QUJD?=中😀"
+        },
+        {
+          "name": "X-Empty",
+          "value": ""
+        },
+        {
+          "name": "X-Punct",
+          "value": "=?AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?Q?ab?cd?="
+        }
+      ],
+      "body": ""
+    }
+  ]
+}

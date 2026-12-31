@@ -1,0 +1,19 @@
+{
+  "mode": "cors_simulate_fetch",
+  "arguments": {
+    "method": "PUT",
+    "url": "https://a.example.com/start",
+    "origin": "https://site.example.com",
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://site.example.com"
+      }
+    },
+    "redirects": [],
+    "is_preflight": false,
+    "request_headers": {
+      "x-a": "1"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "ok.sql",
+      "index": 0,
+      "statement_id": "ok.sql#0",
+      "dialect": "postgres",
+      "sql_text": "CREATE TABLE t AS SELECT a FROM b",
+      "ast": [
+        {
+          "t": "e",
+          "c": "Create",
+          "args": {
+            "this": {
+              "t": "e",
+              "c": "Schema",
+              "args": {
+                "this": {
+                  "t": "e",
+                  "c": "Table",
+                  "args": {
+                    "this": {
+                      "t": "e",
+                      "c": "Identifier",
+                      "args": {
+                        "this": {
+                          "t": "s",
+                          "v": "t"
+                        }
+                      }
+                    },
+                    "db": null,
+                    "catalog": null
+                  },
+                  "name": "t"
+                }
+              }
+            },
+            "expression": {
+              "t": "e",
+              "c": "Select",
+              "args": {
+                "expressions": [
+                  {
+                    "t": "e",
+                    "c": "Column",
+                    "args": {
+                      "this": {
+                        "t": "e",
+                        "c": "Identifier",
+                        "args": {
+                          "this": {
+                            "t": "s",
+                            "v": "a"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "name": "t"
+        }
+      ]
+    }
+  ],
+  "loader_diagnostics": []
+}

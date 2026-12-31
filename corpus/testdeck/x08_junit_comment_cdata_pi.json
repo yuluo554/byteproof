@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<?xml version=\"1.0\"?><!-- lead --><testsuites name=\"playwright\"><!-- c --><testsuite name=\"s\"><testcase name=\"a\"><failure message=\"m&lt;1&gt;&amp;2\">x<![CDATA[y<z&w]]>z</failure></testcase></testsuite></testsuites><!-- tail -->"
+}

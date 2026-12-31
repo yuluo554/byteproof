@@ -1,0 +1,10 @@
+{
+  "mode": "ingest",
+  "files": [
+    {
+      "display_path": "f/junit.xml",
+      "file_name": "junit.xml",
+      "xml": "<testsuites name=\"pytest tests\"><testsuite name=\"s\"><testcase name=\"a\"></testcase></testsuite></testsuites>"
+    }
+  ]
+}

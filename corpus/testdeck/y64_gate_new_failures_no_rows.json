@@ -1,0 +1,4 @@
+{
+ "mode": "gate",
+ "fail_on": "new-failures"
+}

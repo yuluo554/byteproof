@@ -1,0 +1,15 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "polluted/cn-01.md",
+      "text": "hello\né›…é›…\n"
+    }
+  ],
+  "baseline": {
+    "files": []
+  },
+  "existing_paths": [
+    "polluted/cn-01.md"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "rust_list": {
+    "n": 30,
+    "min_s": 0.009512999997241423,
+    "median_s": 0.01311264999822015,
+    "mean_s": 0.014576079999581755,
+    "max_s": 0.02926889999071136,
+    "peak_ws_max_mb": 4.86,
+    "returncode": 0,
+    "stdout_head": "probe 0.1.0 list\n",
+    "stderr_head": ""
+  },
+  "rust_check": {
+    "n": 30,
+    "min_s": 0.009684599994216114,
+    "median_s": 0.012181750003946945,
+    "mean_s": 0.013654076665989123,
+    "max_s": 0.02769329999864567,
+    "peak_ws_max_mb": 4.95,
+    "returncode": 0,
+    "stdout_head": "{\"bytes\":50,\"depth\":1,\"other\":48}",
+    "stderr_head": ""
+  }
+}

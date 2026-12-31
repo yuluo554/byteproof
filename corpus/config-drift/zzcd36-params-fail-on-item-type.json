@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": "/x",
+      "kind": "cosmetic"
+    }
+  ],
+  "params": {
+    "fail_on": [
+      1,
+      "接口·暴露"
+    ]
+  }
+}

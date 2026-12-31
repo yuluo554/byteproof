@@ -1,0 +1,34 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "elf.section..sig.extra": "s",
+          "elf.section..debug_info.len": "1",
+          "elf.section..comment.comment": "c",
+          "elf.section..note.gnu.build-id.x": "n"
+        }
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "a",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {
+          "elf.section..other.value": "o",
+          "elf.section..comment.comment2": "c2"
+        }
+      }
+    ]
+  }
+}

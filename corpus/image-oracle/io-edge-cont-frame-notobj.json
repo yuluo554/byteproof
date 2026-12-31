@@ -1,0 +1,9 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "gif",
+    "frames": [
+      1
+    ]
+  }
+}

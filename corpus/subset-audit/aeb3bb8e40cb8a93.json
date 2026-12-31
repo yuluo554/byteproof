@@ -1,0 +1,10 @@
+{
+  "mode": "coverage-diff",
+  "required_text": "字",
+  "source_cmap": {
+    "23383": "a"
+  },
+  "subset_cmap": {
+    "23383": "a"
+  }
+}

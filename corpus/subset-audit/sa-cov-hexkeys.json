@@ -1,0 +1,13 @@
+{
+ "mode": "coverage-diff",
+ "required_text": "AB",
+ "source_cmap": {
+  "0x41": "A",
+  "0X42": "B",
+  "0x43": ".notdef"
+ },
+ "subset_cmap": {
+  "0x41": "A",
+  "66": "B"
+ }
+}

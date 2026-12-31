@@ -1,0 +1,12 @@
+{
+  "mode": "slow",
+  "cases": [
+    {
+      "case_id": 3,
+      "timings": [
+        100
+      ],
+      "split": null
+    }
+  ]
+}

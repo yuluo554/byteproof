@@ -1,0 +1,35 @@
+{
+ "mode": "drift",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1.0.0"
+  },
+  "deps": {}
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import { gone } from \"p\";\n"
+  }
+ ],
+ "baselines": {
+  "p": {
+   "baselineVersion": "1.0.0",
+   "surfaces": {
+    ".": {
+     "import": [
+      "z",
+      "gone",
+      "keep"
+     ],
+     "require": [
+      "z",
+      "gone",
+      "keep"
+     ]
+    }
+   }
+  }
+ }
+}

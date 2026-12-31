@@ -1,0 +1,22 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {},
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "packages": [
+      {
+        "name": "a",
+        "version": "1.0.0"
+      }
+    ]
+  }
+}

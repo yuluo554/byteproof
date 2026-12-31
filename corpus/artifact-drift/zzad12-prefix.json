@@ -1,0 +1,40 @@
+{
+  "left": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "pkg-1.0/a.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      },
+      {
+        "path": "pkg-1.0/sub/b.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  },
+  "right": {
+    "kind": "tar",
+    "entries": [
+      {
+        "path": "pkg-1.0/a.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "payload2",
+        "facts": {}
+      },
+      {
+        "path": "pkg-2.0/sub/b.txt",
+        "kind": "file",
+        "index": 0,
+        "data": "payload",
+        "facts": {}
+      }
+    ]
+  }
+}

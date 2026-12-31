@@ -1,0 +1,22 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "a.txt",
+      "text": "é›…é›…"
+    }
+  ],
+  "baseline": {
+    "files": [
+      {
+        "path": "a.txt",
+        "allowed_hits": {
+          "k": 1
+        }
+      }
+    ]
+  },
+  "existing_paths": [
+    "a.txt"
+  ]
+}

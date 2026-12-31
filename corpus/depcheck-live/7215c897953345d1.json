@@ -1,0 +1,16 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "gone-pkg": "^1.0.0"
+    },
+    "deps": {}
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import { x } from \"gone-pkg\";\n"
+    }
+  ]
+}

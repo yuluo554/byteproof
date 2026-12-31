@@ -1,0 +1,16 @@
+{
+  "mode": "cache_evaluate",
+  "arguments": {
+    "now": "tomorrow",
+    "request_headers": {},
+    "response_headers": {
+      "Cache-Control": "max-age=60",
+      "Date": "Thu, 01 Jan 2026 00:00:00 GMT"
+    },
+    "stored": {
+      "age": "10",
+      "headers": {},
+      "stored_at": "2026-01-01T00:00:10Z"
+    }
+  }
+}

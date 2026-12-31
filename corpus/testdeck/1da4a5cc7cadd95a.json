@@ -1,0 +1,9 @@
+{
+  "mode": "ingest",
+  "files": [
+    {
+      "display_path": "f/bad.xml",
+      "xml": "<testsuites>"
+    }
+  ]
+}

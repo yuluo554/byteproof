@@ -1,0 +1,35 @@
+{
+ "mode": "check",
+ "project": {
+  "name": "t",
+  "declared_deps": {
+   "p": "^1"
+  },
+  "deps": {
+   "p": {
+    "installed_version": "1.0.0",
+    "type": "module",
+    "exports": {
+     "./a/*.js": "./*.mjs",
+     "./a/*": "./*.mjs"
+    },
+    "files": {
+     "x.mjs": {
+      "text": "export const q = 1;\n",
+      "type": "module"
+     },
+     "a/x.js.mjs": {
+      "text": "export const q2 = 1;\n",
+      "type": "module"
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "file": "a.mjs",
+   "text": "import { q } from \"p/a/x.js\";\nimport { q2 } from \"p/a/x.js\";\nimport { q } from \"p/a/x\";\n"
+  }
+ ]
+}

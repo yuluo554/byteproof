@@ -1,0 +1,11 @@
+{
+  "differences": [
+    {
+      "kind": "field_number_reused",
+      "format": "proto",
+      "direction": "FORWARD_OK",
+      "stable_path": "message.User.field.name",
+      "number": 3
+    }
+  ]
+}

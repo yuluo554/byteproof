@@ -1,0 +1,12 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "if-match": "\"a\\b\""
+    },
+    "resource": {
+      "etag": "\"a\\b\""
+    }
+  }
+}

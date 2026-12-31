@@ -1,0 +1,76 @@
+{
+  "entries": [
+    {
+      "path": "/metadata/b0",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "yes"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "true"
+      }
+    },
+    {
+      "path": "/metadata/b1",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "NO"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "off"
+      }
+    },
+    {
+      "path": "/metadata/b2",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "Y"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "n"
+      }
+    },
+    {
+      "path": "/metadata/b3",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "On"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "FALSE"
+      }
+    },
+    {
+      "path": "/metadata/b4",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "maybe"
+      },
+      "right": {
+        "family": "bool",
+        "raw": "true"
+      }
+    },
+    {
+      "path": "/metadata/b5",
+      "kind": "changed",
+      "left": {
+        "family": "bool",
+        "raw": "  yes  "
+      },
+      "right": {
+        "family": "bool",
+        "raw": "True"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "mode": "scan",
+  "files": [
+    {
+      "path": "a.txt",
+      "text": "hello"
+    }
+  ],
+  "baseline": {
+    "files": [
+      {
+        "path": "gone.txt",
+        "allowed_hits": []
+      },
+      {
+        "path": "a.txt"
+      }
+    ]
+  },
+  "existing_paths": [
+    "a.txt"
+  ]
+}

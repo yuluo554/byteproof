@@ -1,0 +1,31 @@
+{
+  "mode": "lock-manifest",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "send": "^0.19.2"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/send",
+        "name": "send",
+        "version": "0.18.0",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "send": "^0.19.2"
+    },
+    "root_optional_deps": {}
+  }
+}

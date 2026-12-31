@@ -1,0 +1,17 @@
+{
+  "mode": "hygiene",
+  "ledger": {
+    "schema_version": 1,
+    "kind": "inventory",
+    "certs": [],
+    "keys": [],
+    "containers": [],
+    "diagnostics": [
+      {
+        "code": "SKIP_FIFO",
+        "path": "fifo"
+      }
+    ]
+  },
+  "as_of": 1900000000
+}

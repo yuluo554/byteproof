@@ -1,0 +1,15 @@
+{
+ "mode": "check",
+ "project": {
+  "declared_deps": {
+   "p": 1,
+   "q": {
+    "x": 1
+   },
+   "r": null,
+   "s": "^1"
+  },
+  "deps": {}
+ },
+ "sources": []
+}

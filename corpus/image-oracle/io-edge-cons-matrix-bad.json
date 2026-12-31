@@ -1,0 +1,25 @@
+{
+  "mode": "consumers",
+  "facts": {
+    "matrix": [
+      {
+        "consumer": "chrome",
+        "applies_orientation": "sometimes",
+        "applies_icc": "yes",
+        "dropped_chunks": "nope",
+        "double_rotate_risk": "medium",
+        "frame_duration": "unknown",
+        "confidence": "maybe"
+      },
+      {
+        "consumer": "chrome",
+        "applies_orientation": "yes",
+        "applies_icc": "yes",
+        "dropped_chunks": [],
+        "double_rotate_risk": "low",
+        "frame_duration": "n/a",
+        "confidence": "certain"
+      }
+    ]
+  }
+}

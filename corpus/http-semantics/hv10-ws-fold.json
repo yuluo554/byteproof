@@ -1,0 +1,16 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": "user-agent",
+      "request_headers_at_store": {
+        "user-agent": "a   b\tc"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "user-agent": "a b c"
+      }
+    }
+  }
+}

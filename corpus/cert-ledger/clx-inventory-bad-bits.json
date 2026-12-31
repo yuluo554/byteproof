@@ -1,0 +1,14 @@
+{
+ "mode": "inventory",
+ "entries": [
+  {
+   "kind": "cert",
+   "fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "key_bits": true,
+   "source": {
+    "kind": "file",
+    "path": "a"
+   }
+  }
+ ]
+}

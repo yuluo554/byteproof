@@ -1,0 +1,26 @@
+{
+  "mode": "flaky",
+  "histories": [
+    {
+      "case_id": 7,
+      "series": [
+        [
+          1,
+          "pass"
+        ],
+        [
+          2,
+          "fail"
+        ],
+        [
+          3,
+          "pass"
+        ],
+        [
+          4,
+          "fail"
+        ]
+      ]
+    }
+  ]
+}

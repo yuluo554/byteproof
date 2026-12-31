@@ -1,0 +1,20 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "x.sql",
+      "index": 0,
+      "statement_id": "x.sql#0",
+      "dialect": "postgres",
+      "sql_text": "TruncateTable",
+      "ast": [
+        {
+          "t": "e",
+          "c": "TruncateTable",
+          "args": {}
+        }
+      ]
+    }
+  ],
+  "loader_diagnostics": []
+}

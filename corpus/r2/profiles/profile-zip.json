@@ -1,0 +1,70 @@
+{
+  "schema": "byteproof.r2.profile/1",
+  "delivery_id": "BP-R2-ZIP-001",
+  "policy": {
+    "id": "byteproof.acceptance",
+    "version": "1"
+  },
+  "scope": {
+    "artifact_format": "zip",
+    "required_entries": [
+      {
+        "path": "config/old.json",
+        "sha256": "6e65c7d8580dfdace2e47068eeb8fff650911c46b8cf404a4df675cf5406fe7b",
+        "reason": "旧配置"
+      },
+      {
+        "path": "config/new.json",
+        "sha256": "6e65c7d8580dfdace2e47068eeb8fff650911c46b8cf404a4df675cf5406fe7b",
+        "reason": "新配置"
+      }
+    ],
+    "required_auditors": [
+      {
+        "organ": "config-drift",
+        "version": "1",
+        "required": true,
+        "input_adapter": "config-drift.json-pair/1",
+        "required_checks": [
+          "cfg-gate",
+          "cfg-summary",
+          "cfg-resource-shrink"
+        ]
+      }
+    ]
+  },
+  "allowances": {
+    "metadata_facts": [
+      {
+        "fact": "zip.mtime",
+        "class": "T1"
+      },
+      {
+        "fact": "zip.external_attr",
+        "class": "T2"
+      },
+      {
+        "fact": "zip.create_system",
+        "class": "T3"
+      }
+    ],
+    "budget": [
+      "T1",
+      "T2",
+      "T3"
+    ],
+    "content_hash_change": "never",
+    "unknown_entries": "block",
+    "unknown_facts": "block"
+  },
+  "coverage_policy": {
+    "required_manifest_coverage": "complete",
+    "missing_reader": "incomplete",
+    "missing_required_entry": "rejected"
+  },
+  "budget": {
+    "max_entries": 10000,
+    "max_entry_bytes": 67108864,
+    "max_total_bytes": 268435456
+  }
+}

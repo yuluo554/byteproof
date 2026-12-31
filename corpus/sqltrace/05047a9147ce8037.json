@@ -1,0 +1,21 @@
+{
+  "mode": "lineage",
+  "statements": [
+    {
+      "file": "bad.sql",
+      "index": 0,
+      "statement_id": "bad.sql#0",
+      "dialect": "postgres",
+      "sql_text": "SELEC ???",
+      "ast": [
+        {
+          "t": "e",
+          "c": "ParseErrorStub",
+          "args": {},
+          "name": "bad syntax"
+        }
+      ]
+    }
+  ],
+  "loader_diagnostics": []
+}

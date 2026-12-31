@@ -1,0 +1,9 @@
+{
+ "mode": "ingest",
+ "files": [
+  {
+   "display_path": "b.xml",
+   "bytes_b64": "@@@"
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+  "mode": "range-lint",
+  "manifest": {
+    "name": "pre",
+    "deps": {
+      "dependencies": {
+        "p": "^1.0.0",
+        "r": "1.0.0",
+        "q": ">=1.0.0 <1.5.0",
+        "ok": "^2.0.0-alpha.1"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/p",
+        "name": "p",
+        "version": "1.2.3-alpha.1"
+      },
+      {
+        "path": "node_modules/p2",
+        "name": "p",
+        "version": "1.2.3-beta.2"
+      },
+      {
+        "path": "node_modules/r",
+        "name": "r",
+        "version": "2.0.0-beta.1"
+      },
+      {
+        "path": "node_modules/q",
+        "name": "q",
+        "version": "1.2.0-rc.1"
+      },
+      {
+        "path": "node_modules/ok",
+        "name": "ok",
+        "version": "2.0.0-alpha.1"
+      },
+      {
+        "path": "node_modules/weird",
+        "name": "weird",
+        "version": "3.0.0+build-1"
+      },
+      {
+        "path": "node_modules/bad",
+        "name": "bad",
+        "version": "1.2-x"
+      },
+      {
+        "path": "node_modules/bad2",
+        "name": "bad2",
+        "version": "x-1"
+      }
+    ],
+    "root_manifest_deps": {},
+    "root_optional_deps": {}
+  }
+}

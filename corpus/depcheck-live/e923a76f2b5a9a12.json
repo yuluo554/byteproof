@@ -1,0 +1,38 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": true
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "demo-pkg",
+        "installed_version": "1.0.3",
+        "type": "module",
+        "exports": {
+          ".": {
+            "import": "./index.mjs",
+            "require": "./index.cjs"
+          }
+        },
+        "files": {
+          "index.mjs": {
+            "text": "export function red() {}\nexport function blue() {}\nexport default {};\n",
+            "type": "module"
+          },
+          "index.cjs": {
+            "text": "exports.red = null;\nexports.blue = null;\n",
+            "type": "commonjs"
+          }
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import x from \"demo-pkg\";\n"
+    }
+  ]
+}

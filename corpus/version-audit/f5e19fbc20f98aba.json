@@ -1,0 +1,55 @@
+{
+  "mode": "dedupe",
+  "manifest": {
+    "name": "f",
+    "deps": {
+      "dependencies": {
+        "a": "^1.0.0",
+        "b": "^1.0.0"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {},
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/a",
+        "name": "a",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^2.0.0"
+        }
+      },
+      {
+        "path": "node_modules/a/node_modules/shared",
+        "name": "shared",
+        "version": "2.0.0",
+        "deps": {}
+      },
+      {
+        "path": "node_modules/b",
+        "name": "b",
+        "version": "1.0.0",
+        "deps": {
+          "shared": "^2.0.0"
+        }
+      },
+      {
+        "path": "node_modules/b/node_modules/shared",
+        "name": "shared",
+        "version": "2.1.3",
+        "deps": {}
+      }
+    ],
+    "root_manifest_deps": {
+      "a": "^1.0.0",
+      "b": "^1.0.0"
+    },
+    "root_optional_deps": {}
+  }
+}

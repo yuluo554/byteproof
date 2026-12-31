@@ -1,0 +1,43 @@
+{
+  "mode": "audit",
+  "manifest": {
+    "name": "mix",
+    "deps": {
+      "dependencies": {
+        "a": "^1.0.0",
+        "b": "~0.2.3"
+      },
+      "devDependencies": {},
+      "optionalDependencies": {},
+      "peerDependencies": {}
+    },
+    "overrides": {
+      "ov": ">=1.0.0"
+    },
+    "resolutions": {}
+  },
+  "lock": {
+    "lockfile_version": 3,
+    "packages": [
+      {
+        "path": "node_modules/a",
+        "name": "a"
+      },
+      {
+        "path": "node_modules/b",
+        "name": "b",
+        "version": "0.2.9"
+      },
+      {
+        "path": "node_modules/ghost",
+        "name": "ghost",
+        "version": "1.0.0"
+      }
+    ],
+    "root_manifest_deps": {
+      "a": "^1.0.0",
+      "b": "~0.2.3"
+    },
+    "root_optional_deps": {}
+  }
+}

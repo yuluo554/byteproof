@@ -1,0 +1,10 @@
+{
+  "mode": "containers",
+  "containers": [],
+  "diagnostics": [
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "path": "macos"
+    }
+  ]
+}

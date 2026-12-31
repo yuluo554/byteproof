@@ -1,0 +1,4 @@
+{
+ "mode": "junit",
+ "xml": "<!DOCTYPE foo [<!ENTITY x \"y\">]><testsuites/>"
+}

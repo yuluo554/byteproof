@@ -1,0 +1,9 @@
+{
+  "mode": "drift",
+  "project": {
+    "name": "t",
+    "declared_deps": {},
+    "deps": {}
+  },
+  "sources": []
+}

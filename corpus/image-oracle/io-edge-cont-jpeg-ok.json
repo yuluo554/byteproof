@@ -1,0 +1,10 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "jpeg",
+    "jpeg_markers": [
+      "APP1",
+      "APP2"
+    ]
+  }
+}

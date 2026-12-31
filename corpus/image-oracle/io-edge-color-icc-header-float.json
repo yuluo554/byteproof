@@ -1,0 +1,18 @@
+{
+  "mode": "color",
+  "facts": {
+    "kind": "png",
+    "icc": {
+      "carrier": "APP2",
+      "header": {
+        "signature": "acsp",
+        "size": 128.0,
+        "declared_size": 128,
+        "class": "scnr",
+        "space": "GRAY",
+        "pcs": "XYZ ",
+        "intent": 2.0
+      }
+    }
+  }
+}

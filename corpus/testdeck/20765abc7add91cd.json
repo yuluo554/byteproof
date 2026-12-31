@@ -1,0 +1,33 @@
+{
+  "mode": "views",
+  "facts": {
+    "runs": [
+      {
+        "run_id": 1,
+        "branch": "",
+        "commit_sha": "",
+        "ci_run_id": "",
+        "started_at": "",
+        "framework": "pytest",
+        "source_path": ""
+      }
+    ],
+    "cases": [
+      {
+        "case_id": 1,
+        "suite_name": "s",
+        "classname": "c",
+        "name": "n"
+      }
+    ],
+    "occurrences": [
+      {
+        "run_id": 1,
+        "case_id": 1,
+        "status": "fail",
+        "time_ms": null
+      }
+    ],
+    "suites": []
+  }
+}

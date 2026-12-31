@@ -1,0 +1,15 @@
+{
+ "mode": "slow",
+ "cases": [
+  {
+   "timings": [
+    1,
+    2
+   ],
+   "split": 1,
+   "rules": {
+    "regression_ratio": "x1"
+   }
+  }
+ ]
+}

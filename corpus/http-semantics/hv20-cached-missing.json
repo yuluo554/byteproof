@@ -1,0 +1,8 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "incoming": {
+      "request_headers": {}
+    }
+  }
+}

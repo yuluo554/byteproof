@@ -1,0 +1,10 @@
+{
+  "mode": "attr",
+  "text": "abc",
+  "source_enc": [
+    "gbk"
+  ],
+  "target_enc": [
+    "big5"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "mode": "check",
+  "project": {
+    "name": "t",
+    "declared_deps": {
+      "demo-pkg": "^1.0.0"
+    },
+    "deps": {
+      "demo-pkg": {
+        "name": "demo-pkg",
+        "installed_version": "1.0.3",
+        "type": "module",
+        "exports": {
+          ".": [
+            {
+              "browser": "./br.js"
+            },
+            {
+              "electron": "./e.js"
+            }
+          ]
+        },
+        "files": {
+          "br.js": {
+            "text": "export default 1;\n",
+            "type": "module"
+          },
+          "e.js": {
+            "text": "export default 1;\n",
+            "type": "module"
+          }
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "src/a.mjs",
+      "text": "import x from \"demo-pkg\";\n"
+    }
+  ]
+}

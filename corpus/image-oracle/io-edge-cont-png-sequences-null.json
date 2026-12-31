@@ -1,0 +1,13 @@
+{
+  "mode": "container",
+  "facts": {
+    "kind": "png",
+    "png": {
+      "chunks": [
+        "IHDR",
+        "IEND"
+      ],
+      "fctl_sequences": null
+    }
+  }
+}

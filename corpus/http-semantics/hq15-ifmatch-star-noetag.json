@@ -1,0 +1,13 @@
+{
+  "mode": "conditional_evaluate",
+  "arguments": {
+    "method": "GET",
+    "request_headers": {
+      "if-match": "*"
+    },
+    "resource": {
+      "etag": null,
+      "last_modified": null
+    }
+  }
+}

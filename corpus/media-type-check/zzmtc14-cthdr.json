@@ -1,0 +1,33 @@
+{
+  "parts": [
+    {
+      "path": "0",
+      "content_type": "text/plain",
+      "content_type_header": "text/plain; name=\"a.txt\"",
+      "headers": [
+        {
+          "name": "Content-Disposition",
+          "value": "inline"
+        }
+      ],
+      "body": ""
+    },
+    {
+      "path": "1",
+      "content_type": "text/plain",
+      "content_type_header": "",
+      "boundary": "",
+      "headers": [
+        {
+          "name": "Content-Disposition",
+          "value": "inline; filename=\"a.txt\""
+        },
+        {
+          "name": "Content-ID",
+          "value": "<x@y>"
+        }
+      ],
+      "body": ""
+    }
+  ]
+}

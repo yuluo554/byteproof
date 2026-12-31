@@ -1,0 +1,9 @@
+{
+  "mode": "cors_evaluate",
+  "arguments": {
+    "method": "GET",
+    "url": "https://a/",
+    "response": {},
+    "is_preflight": false
+  }
+}

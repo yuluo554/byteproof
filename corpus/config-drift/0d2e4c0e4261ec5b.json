@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "path": "/data/foo",
+      "kind": "removed",
+      "left": {
+        "family": "string",
+        "raw": "x"
+      }
+    }
+  ]
+}

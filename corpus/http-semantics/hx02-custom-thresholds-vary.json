@@ -1,0 +1,73 @@
+{
+  "mode": "vary_match",
+  "arguments": {
+    "cached": {
+      "vary": [
+        "accept",
+        "accept"
+      ],
+      "request_headers_at_store": {
+        "accept": "Text/HTML"
+      }
+    },
+    "incoming": {
+      "request_headers": {
+        "accept": "text/html"
+      }
+    }
+  },
+  "thresholds": {
+    "severity": {
+      "CACHE_AGE_EXCEEDS_LIFETIME": "decisive",
+      "CACHE_EXPIRES_IN_PAST": "decisive",
+      "CACHE_HEURISTIC_FRESHNESS": "informational",
+      "CACHE_INVALID_AGE": "informational",
+      "CACHE_INVALID_MAX_AGE": "informational",
+      "CACHE_MAX_AGE_ZERO": "informational",
+      "CACHE_MUST_REVALIDATE_STALE": "decisive",
+      "CACHE_NO_CACHE": "decisive",
+      "CACHE_NO_STORE": "decisive",
+      "CACHE_STALE_WHILE_REVALIDATE": "decisive",
+      "COND_IF_MATCH_FAILED": "decisive",
+      "COND_IF_MODIFIED_SINCE_NOT_MODIFIED": "decisive",
+      "COND_IF_NONE_MATCH_MATCHED": "decisive",
+      "COND_IF_UNMODIFIED_SINCE_FAILED": "decisive",
+      "COND_IGNORED_INVALID_DATE": "informational",
+      "COND_WEAK_COMPARISON_USED": "informational",
+      "CORS_DISALLOWED_HEADER_NOT_EXPOSED": "decisive",
+      "CORS_MISSING_ALLOW_CREDENTIALS": "decisive",
+      "CORS_MISSING_ALLOW_HEADERS": "decisive",
+      "CORS_MISSING_ALLOW_METHODS": "decisive",
+      "CORS_MISSING_ALLOW_ORIGIN": "decisive",
+      "CORS_MODE_OPAQUE": "informational",
+      "CORS_NULL_ORIGIN": "informational",
+      "CORS_ORIGIN_MISMATCH": "decisive",
+      "CORS_PREFLIGHT_REQUIRED": "decisive",
+      "CORS_REDIRECT_NOT_SAME_ORIGIN": "decisive",
+      "CORS_WILDCARD_WITH_CREDENTIALS": "decisive",
+      "VARY_DUPLICATE_FIELD": "decisive",
+      "VARY_FIELD_MISMATCH": "informational",
+      "VARY_FIELD_MISSING": "decisive",
+      "VARY_STAR_NEVER_MATCHES": "decisive"
+    },
+    "vary_normalization": {
+      "default": {
+        "case_sensitive": true,
+        "fold_whitespace": false,
+        "sort_comma_segments": false,
+        "trim": false
+      },
+      "fields": {
+        "accept": {
+          "case_sensitive": true,
+          "fold_whitespace": false,
+          "sort_comma_segments": false,
+          "trim": false
+        }
+      }
+    },
+    "preflight_cache_key": {
+      "hex_prefix": 8
+    }
+  }
+}

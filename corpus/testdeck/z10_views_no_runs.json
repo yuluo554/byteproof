@@ -1,0 +1,183 @@
+{
+ "mode": "views",
+ "facts": {
+  "suites": [
+   {
+    "suite_id": 2,
+    "run_id": 4,
+    "name": "beta",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+   },
+   {
+    "suite_id": 1,
+    "run_id": 4,
+    "name": "alpha",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   {
+    "suite_id": 3,
+    "run_id": 1,
+    "name": "alpha",
+    "source_path": "x",
+    "time_ms": null,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  ],
+  "cases": [
+   {
+    "case_id": 1,
+    "suite_name": "alpha",
+    "classname": "c1",
+    "name": "slow_one"
+   },
+   {
+    "case_id": 2,
+    "suite_name": "alpha",
+    "classname": "c1",
+    "name": "flaky_one"
+   },
+   {
+    "case_id": 3,
+    "suite_name": "beta",
+    "classname": "c2",
+    "name": "bad_one"
+   },
+   {
+    "case_id": 4,
+    "suite_name": "",
+    "classname": "",
+    "name": "no_suite"
+   },
+   {
+    "case_id": 5,
+    "suite_name": "beta",
+    "classname": "c2",
+    "name": "bad_two"
+   }
+  ],
+  "occurrences": [
+   {
+    "run_id": 1,
+    "case_id": 1,
+    "status": "pass",
+    "time_ms": 100,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 1,
+    "status": "pass",
+    "time_ms": 100,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 3,
+    "case_id": 1,
+    "status": "pass",
+    "time_ms": 500,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 4,
+    "case_id": 1,
+    "status": "pass",
+    "time_ms": 500,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 1,
+    "case_id": 2,
+    "status": "pass",
+    "time_ms": 10,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 2,
+    "case_id": 2,
+    "status": "fail",
+    "time_ms": 20,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 3,
+    "case_id": 2,
+    "status": "pass",
+    "time_ms": 30,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 4,
+    "case_id": 2,
+    "status": "fail",
+    "time_ms": 40,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 1,
+    "case_id": 3,
+    "status": "pass",
+    "time_ms": 50,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 4,
+    "case_id": 3,
+    "status": "fail",
+    "time_ms": null,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 4,
+    "case_id": 4,
+    "status": "skip",
+    "time_ms": 1000,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   },
+   {
+    "run_id": 4,
+    "case_id": 5,
+    "status": "missing",
+    "time_ms": 5,
+    "failure_type": "",
+    "failure_message": "",
+    "stack_first_line": ""
+   }
+  ]
+ },
+ "run_id": 4
+}

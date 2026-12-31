@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "path": "/a",
+      "kind": "changed",
+      "left": {
+        "family": "null",
+        "state": "absent"
+      },
+      "right": {
+        "family": "null",
+        "state": "null"
+      }
+    },
+    {
+      "path": "/b",
+      "kind": "changed",
+      "left": {
+        "family": "null"
+      },
+      "right": {
+        "family": "null",
+        "state": "empty"
+      }
+    },
+    {
+      "path": "/c",
+      "kind": "changed",
+      "left": null,
+      "right": {
+        "family": "null",
+        "state": "empty"
+      }
+    },
+    {
+      "path": "/d",
+      "kind": "changed",
+      "left": {
+        "family": "string",
+        "raw": "x"
+      },
+      "right": {
+        "family": "null",
+        "state": "absent"
+      }
+    }
+  ]
+}

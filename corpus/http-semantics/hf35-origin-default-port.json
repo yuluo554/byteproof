@@ -1,0 +1,16 @@
+{
+  "mode": "cors_simulate_fetch",
+  "arguments": {
+    "method": "GET",
+    "url": "https://a.example.com:443/start",
+    "origin": "https://site.example.com:443",
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://site.example.com"
+      }
+    },
+    "redirects": [],
+    "is_preflight": false
+  }
+}
